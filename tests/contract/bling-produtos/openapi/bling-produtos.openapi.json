@@ -1,0 +1,2211 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Bling API",
+    "description": "A sessão abaixo contém a documentação das API's que o Bling disponibiliza.",
+    "version": "3.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.bling.com.br/Api/v3",
+      "description": "Ambiente de produção"
+    },
+    {
+      "url": "https://developer.bling.com.br/api/bling",
+      "description": "Ambiente de teste da documentação"
+    }
+  ],
+  "security": [
+    {
+      "OAuth2": [],
+      "OAuth2-Docs": []
+    }
+  ],
+  "paths": {
+    "/produtos": {
+      "get": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Obtém produtos",
+        "description": "Obtém produtos paginados.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/pagina"
+          },
+          {
+            "$ref": "#/components/parameters/limite"
+          },
+          {
+            "name": "criterio",
+            "in": "query",
+            "description": "Critério de listagem <br> `1` Últimos incluídos <br> `2` Ativos <br> `3` Inativos <br> `4` Excluídos <br> `5` Todos",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "description": "`T` Todos <br> `P` Produtos <br> `S` Serviços <br> `E` Composições <br> `PS` Produtos simples <br> `C` Com variações <br> `V` Variações",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "T",
+              "enum": [
+                "T",
+                "P",
+                "S",
+                "E",
+                "PS",
+                "C",
+                "V"
+              ]
+            }
+          },
+          {
+            "name": "idComponente",
+            "in": "query",
+            "description": "ID do componente. Utilizado quando o filtro **tipo** for `E`.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "example": 12345678
+            }
+          },
+          {
+            "name": "dataInclusaoInicial",
+            "in": "query",
+            "description": "Data de inclusão inicial",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "datetime",
+              "example": "2020-01-01 12:00:00"
+            }
+          },
+          {
+            "name": "dataInclusaoFinal",
+            "in": "query",
+            "description": "Data de inclusão final",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "datetime",
+              "example": "2020-01-01 13:00:00"
+            }
+          },
+          {
+            "name": "dataAlteracaoInicial",
+            "in": "query",
+            "description": "Data de alteração inicial",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "datetime",
+              "example": "2020-01-01 10:00:00"
+            }
+          },
+          {
+            "name": "dataAlteracaoFinal",
+            "in": "query",
+            "description": "Data de alteração final",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "datetime",
+              "example": "2020-01-01 11:00:00"
+            }
+          },
+          {
+            "name": "idCategoria",
+            "in": "query",
+            "description": "ID da categoria do produto",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "example": 12345678
+            }
+          },
+          {
+            "name": "idLoja",
+            "in": "query",
+            "description": "ID da loja",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "example": 12345678
+            }
+          },
+          {
+            "name": "nome",
+            "in": "query",
+            "description": "Nome do produto",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": " "
+            }
+          },
+          {
+            "name": "idsProdutos[]",
+            "in": "query",
+            "description": "IDs dos produtos",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "example": [
+                12345678,
+                87654321
+              ]
+            }
+          },
+          {
+            "name": "codigos[]",
+            "in": "query",
+            "description": "Códigos (SKU) dos produtos",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": [
+                "SKU1",
+                "SKU2"
+              ]
+            }
+          },
+          {
+            "name": "gtins[]",
+            "in": "query",
+            "description": "GTINs/EANs dos produtos",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": [
+                "7891234567890",
+                "7891234567891"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/filtroSaldoEstoque"
+          },
+          {
+            "$ref": "#/components/parameters/filtroSaldoEstoqueDeposito"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProdutosDadosBaseDTO"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Produtos",
+        "x-api-action": "ObterMultiplos"
+      },
+      "post": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Cria um produto",
+        "description": "Cria um produto.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutosDadosDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutosResponse_POST_PUT"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Produtos",
+        "x-api-action": "Criar"
+      },
+      "delete": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Remove múltiplos produtos",
+        "description": "Remove múltiplos produtos pelos IDs.",
+        "parameters": [
+          {
+            "name": "idsProdutos[]",
+            "in": "query",
+            "description": "IDs dos produtos",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "example": [
+                12345678,
+                87654321
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProdutosAlertasResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Produtos",
+        "x-api-action": "RemoverMultiplos"
+      }
+    },
+    "/produtos/{idProduto}": {
+      "get": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Obtém um produto",
+        "description": "Obtém um produto pelo ID.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idProduto"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProdutosDadosDTO"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Produtos",
+        "x-api-action": "Obter"
+      },
+      "put": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Altera um produto",
+        "description": "Altera um produto pelo ID.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idProduto"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutosDadosDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutosResponse_POST_PUT"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Produtos",
+        "x-api-action": "Alterar"
+      },
+      "delete": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Remove um produto",
+        "description": "Remove um produto pelo ID.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idProduto"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Produtos",
+        "x-api-action": "Remover"
+      },
+      "patch": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Altera parcialmente um produto",
+        "description": "Altera parcialmente um produto pelo ID. Somente os campos informados terão o valor alterado.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idProduto"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProdutosDadosPatchDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutosResponse_POST_PUT"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Produtos",
+        "x-api-action": "Alterar"
+      }
+    },
+    "/produtos/{idProduto}/situacoes": {
+      "patch": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Altera a situação de um produto",
+        "description": "Altera a situação de um produto pelo ID.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idProduto"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "situacao": {
+                    "description": "Situação do produto <br> `A` Ativo <br> `I` Inativo <br> 'E' Excluído",
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "I",
+                      "E"
+                    ],
+                    "example": "A"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Produtos",
+        "x-api-action": "AlterarSituacao"
+      }
+    },
+    "/produtos/situacoes": {
+      "post": {
+        "tags": [
+          "Produtos"
+        ],
+        "summary": "Altera a situação de múltiplos produtos",
+        "description": "Altera a situação de múltiplos produtos pelos IDs.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "idsProdutos": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "example": 12345678
+                    }
+                  },
+                  "situacao": {
+                    "description": "Situação do produto <br> `A` Ativo <br> `I` Inativo <br> 'E' Excluído",
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "I",
+                      "E"
+                    ],
+                    "example": "A"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProdutosAlertasResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Produtos",
+        "x-api-action": "AlterarSituacaoMultiplos"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProdutosAnexoDTO": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 12345678
+          }
+        },
+        "type": "object",
+        "readOnly": true
+      },
+      "ProdutosAnexoVinculoDTO": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 12345678
+          }
+        },
+        "type": "object",
+        "readOnly": true
+      },
+      "ProdutosCampoCustomizadoDTO": {
+        "required": [
+          "idCampoCustomizado"
+        ],
+        "properties": {
+          "idCampoCustomizado": {
+            "type": "integer",
+            "example": 123456789
+          },
+          "idVinculo": {
+            "type": "integer",
+            "example": "Utilize para atualizar o valor existente. Ex: 123456789"
+          },
+          "valor": {
+            "type": "string",
+            "example": "256GB"
+          },
+          "item": {
+            "type": "string",
+            "example": "Opção A"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosCategoriaDTO": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 123456789
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosComponenteDTO": {
+        "required": [
+          "produto",
+          "quantidade"
+        ],
+        "properties": {
+          "produto": {
+            "$ref": "#/components/schemas/ProdutosComponenteProdutoDTO"
+          },
+          "quantidade": {
+            "type": "number",
+            "format": "float",
+            "example": 2.1
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosComponenteProdutoDTO": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosDadosBaseDTO": {
+        "required": [
+          "nome",
+          "tipo",
+          "situacao",
+          "formato"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 123456789
+          },
+          "idProdutoPai": {
+            "description": "ID do produto pai, caso seja uma variação.",
+            "type": "integer",
+            "readOnly": true,
+            "example": 123456789
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Produto 1"
+          },
+          "codigo": {
+            "type": "string",
+            "example": "CODE_123"
+          },
+          "preco": {
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "precoCusto": {
+            "description": "Preço de custo do fornecedor padrão do produto.",
+            "type": "number",
+            "format": "float",
+            "readOnly": true,
+            "example": 1
+          },
+          "estoque": {
+            "$ref": "#/components/schemas/EstoqueGetAllResponseDTO"
+          },
+          "tipo": {
+            "description": "Tipo do produto <br> `S` Serviço <br> `P` Produto <br> `N` Serviço 06 21 22",
+            "type": "string",
+            "enum": [
+              "S",
+              "P",
+              "N"
+            ],
+            "example": "P"
+          },
+          "situacao": {
+            "description": "Situação do produto <br> `A` Ativo <br> `I` Inativo",
+            "type": "string",
+            "default": "A",
+            "enum": [
+              "A",
+              "I"
+            ],
+            "example": "A"
+          },
+          "formato": {
+            "description": "Formato do produto <br> `S` Simples <br> `V` Com variações <br> `E` Com composição <br>",
+            "type": "string",
+            "enum": [
+              "S",
+              "V",
+              "E"
+            ],
+            "example": "S"
+          },
+          "descricaoCurta": {
+            "type": "string",
+            "example": "Descrição curta"
+          },
+          "imagemURL": {
+            "description": "Link da primeira imagem de acordo com tipo de armazenamento definido.",
+            "type": "string",
+            "readOnly": true,
+            "example": "https://www.bling.com.br/imagens/imagens-produtos/123456789.jpg"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosDadosDTO": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProdutosDadosBaseDTO_GetByID"
+          },
+          {
+            "$ref": "#/components/schemas/ProdutosDados"
+          },
+          {
+            "properties": {
+              "variacoes": {
+                "type": "array",
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProdutosDadosBaseDTO_GetByID"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProdutosDados"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProdutosDadosVariacaoDTO"
+                    },
+                    {
+                      "properties": {
+                        "formato": {
+                          "description": "Formato do produto <br> `S` Simples <br> `E` Com composição <br>",
+                          "type": "string",
+                          "enum": [
+                            "S",
+                            "E"
+                          ],
+                          "example": "S"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "ProdutosDados": {
+        "properties": {
+          "dataValidade": {
+            "type": "string",
+            "format": "date",
+            "example": "2020-01-01"
+          },
+          "unidade": {
+            "type": "string",
+            "example": "UN"
+          },
+          "pesoLiquido": {
+            "description": "Peso líquido em KG",
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "pesoBruto": {
+            "description": "Peso bruto em KG",
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "volumes": {
+            "type": "integer",
+            "example": 1
+          },
+          "itensPorCaixa": {
+            "type": "number",
+            "format": "float",
+            "example": "1.00"
+          },
+          "gtin": {
+            "description": "Código GTIN (GTIN-8, GTIN-12, GTIN-13 ou GTIN-14) do produto que está sendo comercializado",
+            "type": "string",
+            "default": "",
+            "example": "1234567890123"
+          },
+          "gtinEmbalagem": {
+            "description": "Código GTIN (GTIN-8, GTIN-12 ou GTIN-13) da menor unidade comercializada no varejo",
+            "type": "string",
+            "default": "",
+            "example": "1234567890123"
+          },
+          "tipoProducao": {
+            "description": "Tipo da produção <br> `P` Própria <br> `T` Terceiros",
+            "type": "string",
+            "default": "P",
+            "enum": [
+              "P",
+              "T"
+            ],
+            "example": "P"
+          },
+          "condicao": {
+            "description": "Condição do produto <br> `0` Não especificado <br> `1` Novo <br> `2`Usado",
+            "type": "integer",
+            "default": 0,
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "example": 0
+          },
+          "freteGratis": {
+            "description": "Frete grátis <br> Valor default: `false`",
+            "type": "boolean",
+            "example": false
+          },
+          "marca": {
+            "type": "string",
+            "example": "Marca"
+          },
+          "descricaoComplementar": {
+            "type": "string",
+            "example": "Descrição complementar"
+          },
+          "linkExterno": {
+            "type": "string",
+            "example": "https://www.google.com"
+          },
+          "observacoes": {
+            "type": "string",
+            "example": "Observações"
+          },
+          "descricaoEmbalagemDiscreta": {
+            "description": "Descrição discreta do produto para utilizar na declaração de conteúdo.",
+            "type": "string",
+            "example": "Produto teste"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/ProdutosCategoriaDTO"
+          },
+          "estoque": {
+            "$ref": "#/components/schemas/ProdutosEstoqueDTO"
+          },
+          "fornecedor": {
+            "$ref": "#/components/schemas/ProdutoFornecedorDTO"
+          },
+          "actionEstoque": {
+            "description": "Ação de estoque ao transformar produto Simples em Variação <br> `Z` Irá zerar os saldos de estoque <br> `T` Transfere o estoque do produto pai para a primeira variação informada",
+            "type": "string",
+            "enum": [
+              "Z",
+              "T"
+            ],
+            "example": ""
+          },
+          "dimensoes": {
+            "$ref": "#/components/schemas/ProdutosDimensoesDTO"
+          },
+          "tributacao": {
+            "$ref": "#/components/schemas/ProdutosTributacaoDTO"
+          },
+          "midia": {
+            "$ref": "#/components/schemas/ProdutosMidiaDTO"
+          },
+          "linhaProduto": {
+            "$ref": "#/components/schemas/ProdutosLinhaProdutoDTO"
+          },
+          "estrutura": {
+            "$ref": "#/components/schemas/ProdutosEstruturaDTO"
+          },
+          "camposCustomizados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutosCampoCustomizadoDTO"
+            }
+          },
+          "artigoPerigoso": {
+            "description": "Indica se o produto é um artigo perigoso conforme regulamentação ANAC. Quando habilitado, adiciona automaticamente o código de serviço 095 nas etiquetas de envio.",
+            "type": "boolean",
+            "default": false,
+            "example": false
+          },
+          "duns": {
+            "description": "Códigos DUN (embalagem de distribuição, padrão DUN-14) do produto. Disponível apenas para empresas com o módulo Checkin de Recebimentos habilitado.",
+            "type": "array",
+            "items": {
+              "required": [
+                "codigo",
+                "quantidade"
+              ],
+              "properties": {
+                "codigo": {
+                  "type": "string",
+                  "maxLength": 14,
+                  "example": "123456"
+                },
+                "quantidade": {
+                  "type": "number",
+                  "format": "float",
+                  "example": 1.5
+                }
+              },
+              "type": "object"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosDados_Patch": {
+        "properties": {
+          "dataValidade": {
+            "type": "string",
+            "format": "date",
+            "example": "2020-01-01"
+          },
+          "unidade": {
+            "type": "string",
+            "example": "UN"
+          },
+          "pesoLiquido": {
+            "description": "Peso líquido em KG",
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "pesoBruto": {
+            "description": "Peso bruto em KG",
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "volumes": {
+            "type": "integer",
+            "example": 1
+          },
+          "itensPorCaixa": {
+            "type": "number",
+            "format": "float",
+            "example": "1.00"
+          },
+          "gtin": {
+            "description": "Código GTIN (GTIN-8, GTIN-12, GTIN-13 ou GTIN-14) do produto que está sendo comercializado",
+            "type": "string",
+            "default": "",
+            "example": "1234567890123"
+          },
+          "gtinEmbalagem": {
+            "description": "Código GTIN (GTIN-8, GTIN-12 ou GTIN-13) da menor unidade comercializada no varejo",
+            "type": "string",
+            "default": "",
+            "example": "1234567890123"
+          },
+          "tipoProducao": {
+            "description": "Tipo da produção <br> `P` Própria <br> `T` Terceiros",
+            "type": "string",
+            "default": "P",
+            "enum": [
+              "P",
+              "T"
+            ],
+            "example": "P"
+          },
+          "condicao": {
+            "description": "Condição do produto <br> `0` Não especificado <br> `1` Novo <br> `2`Usado",
+            "type": "integer",
+            "default": 0,
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "example": 0
+          },
+          "freteGratis": {
+            "description": "Frete grátis <br> Valor default: `false`",
+            "type": "boolean",
+            "example": false
+          },
+          "marca": {
+            "type": "string",
+            "example": "Marca"
+          },
+          "descricaoComplementar": {
+            "type": "string",
+            "example": "Descrição complementar"
+          },
+          "linkExterno": {
+            "type": "string",
+            "example": "https://www.google.com"
+          },
+          "observacoes": {
+            "type": "string",
+            "example": "Observações"
+          },
+          "descricaoEmbalagemDiscreta": {
+            "description": "Descrição discreta do produto para utilizar na declaração de conteúdo.",
+            "type": "string",
+            "example": "Produto teste"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/ProdutosCategoriaDTO"
+          },
+          "estoque": {
+            "$ref": "#/components/schemas/ProdutosEstoqueDTO"
+          },
+          "fornecedor": {
+            "$ref": "#/components/schemas/ProdutoFornecedorDTO"
+          },
+          "actionEstoque": {
+            "description": "Ação de estoque ao transformar produto Simples em Variação <br> `Z` Irá zerar os saldos de estoque <br> `T` Transfere o estoque do produto pai para a primeira variação informada",
+            "type": "string",
+            "enum": [
+              "Z",
+              "T"
+            ],
+            "example": ""
+          },
+          "dimensoes": {
+            "$ref": "#/components/schemas/ProdutosDimensoesDTO"
+          },
+          "tributacao": {
+            "$ref": "#/components/schemas/ProdutosTributacaoDTO"
+          },
+          "midia": {
+            "$ref": "#/components/schemas/ProdutosMidiaDTO"
+          },
+          "linhaProduto": {
+            "$ref": "#/components/schemas/ProdutosLinhaProdutoDTO"
+          },
+          "estrutura": {
+            "$ref": "#/components/schemas/ProdutosEstruturaDTO"
+          },
+          "camposCustomizados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutosCampoCustomizadoDTO"
+            }
+          },
+          "artigoPerigoso": {
+            "description": "Indica se o produto é um artigo perigoso conforme regulamentação ANAC. Quando habilitado, adiciona automaticamente o código de serviço 095 nas etiquetas de envio.",
+            "type": "boolean",
+            "default": false,
+            "example": false
+          },
+          "duns": {
+            "description": "Códigos DUN (embalagem de distribuição, padrão DUN-14) do produto. Disponível apenas para empresas com o módulo Checkin de Recebimentos habilitado.",
+            "type": "array",
+            "items": {
+              "required": [
+                "codigo",
+                "quantidade"
+              ],
+              "properties": {
+                "codigo": {
+                  "type": "string",
+                  "maxLength": 14,
+                  "example": "123456"
+                },
+                "quantidade": {
+                  "type": "number",
+                  "format": "float",
+                  "example": 1.5
+                }
+              },
+              "type": "object"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosDadosBaseDTO_GetByID": {
+        "required": [
+          "nome",
+          "tipo",
+          "situacao",
+          "formato"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 123456789
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Produto 1"
+          },
+          "codigo": {
+            "type": "string",
+            "example": "CODE_123"
+          },
+          "preco": {
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "tipo": {
+            "description": "Tipo do produto <br> `S` Serviço <br> `P` Produto <br> `N` Serviço 06 21 22",
+            "type": "string",
+            "enum": [
+              "S",
+              "P",
+              "N"
+            ],
+            "example": "P"
+          },
+          "situacao": {
+            "description": "Situação do produto <br> `A` Ativo <br> `I` Inativo",
+            "type": "string",
+            "default": "A",
+            "enum": [
+              "A",
+              "I"
+            ],
+            "example": "A"
+          },
+          "formato": {
+            "description": "Formato do produto <br> `S` Simples <br> `V` Com variações <br> `E` Com composição <br>",
+            "type": "string",
+            "enum": [
+              "S",
+              "V",
+              "E"
+            ],
+            "example": "S"
+          },
+          "descricaoCurta": {
+            "type": "string",
+            "example": "Descrição curta"
+          },
+          "imagemURL": {
+            "description": "Link da primeira imagem de acordo com tipo de armazenamento definido.",
+            "type": "string",
+            "readOnly": true,
+            "example": "https://www.bling.com.br/imagens/imagens-produtos/123456789.jpg"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosDadosBaseDTO_Patch": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 123456789
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Produto 1"
+          },
+          "codigo": {
+            "type": "string",
+            "example": "CODE_123"
+          },
+          "preco": {
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "tipo": {
+            "description": "Tipo do produto <br> `S` Serviço <br> `P` Produto <br> `N` Serviço 06 21 22",
+            "type": "string",
+            "enum": [
+              "S",
+              "P",
+              "N"
+            ],
+            "example": "P"
+          },
+          "situacao": {
+            "description": "Situação do produto <br> `A` Ativo <br> `I` Inativo",
+            "type": "string",
+            "default": "A",
+            "enum": [
+              "A",
+              "I"
+            ],
+            "example": "A"
+          },
+          "formato": {
+            "description": "Formato do produto <br> `S` Simples <br> `V` Com variações <br> `E` Com composição <br>",
+            "type": "string",
+            "enum": [
+              "S",
+              "V",
+              "E"
+            ],
+            "example": "S"
+          },
+          "descricaoCurta": {
+            "type": "string",
+            "example": "Descrição curta"
+          },
+          "imagemURL": {
+            "description": "Link da primeira imagem de acordo com tipo de armazenamento definido.",
+            "type": "string",
+            "readOnly": true,
+            "example": "https://www.bling.com.br/imagens/imagens-produtos/123456789.jpg"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosDadosPatchDTO": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProdutosDadosBaseDTO_Patch"
+          },
+          {
+            "$ref": "#/components/schemas/ProdutosDados_Patch"
+          },
+          {
+            "properties": {
+              "variacoes": {
+                "type": "array",
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProdutosDadosBaseDTO_Patch"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProdutosDados_Patch"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProdutosDadosVariacaoDTO_Patch"
+                    },
+                    {
+                      "properties": {
+                        "formato": {
+                          "description": "Formato do produto <br> `S` Simples <br> `E` Com composição <br>",
+                          "type": "string",
+                          "enum": [
+                            "S",
+                            "E"
+                          ],
+                          "example": "S"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "ProdutosDadosVariacaoDTO": {
+        "required": [
+          "variacao"
+        ],
+        "properties": {
+          "variacao": {
+            "$ref": "#/components/schemas/ProdutosVariacaoDTO"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosDadosVariacaoDTO_Patch": {
+        "properties": {
+          "variacao": {
+            "$ref": "#/components/schemas/ProdutosVariacaoDTO"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosDimensoesDTO": {
+        "properties": {
+          "largura": {
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "altura": {
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "profundidade": {
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "unidadeMedida": {
+            "description": "`0` Metros <br> `1` Centímetros <br> `2` Milímetros",
+            "type": "integer",
+            "enum": [
+              "0",
+              "1",
+              "2"
+            ],
+            "example": 1
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosEstoqueDTO": {
+        "properties": {
+          "minimo": {
+            "type": "number",
+            "format": "float",
+            "example": 1
+          },
+          "maximo": {
+            "type": "number",
+            "format": "float",
+            "example": 100
+          },
+          "crossdocking": {
+            "type": "integer",
+            "example": 1
+          },
+          "localizacao": {
+            "type": "string",
+            "example": "14A"
+          },
+          "saldoVirtualTotal": {
+            "description": "Saldo em estoque atual, considerando a reserva de estoque.",
+            "type": "number",
+            "format": "float",
+            "readOnly": true,
+            "example": "1.0"
+          }
+        },
+        "type": "object"
+      },
+      "EstoqueGetAllResponseDTO": {
+        "properties": {
+          "saldoVirtualTotal": {
+            "description": "Saldo em estoque atual, considerando a reserva de estoque.",
+            "type": "number",
+            "format": "float",
+            "readOnly": true,
+            "example": "1.0"
+          }
+        },
+        "type": "object",
+        "readOnly": true
+      },
+      "ProdutosEstruturaDTO": {
+        "required": [
+          "tipoEstoque",
+          "lancamentoEstoque",
+          "componentes"
+        ],
+        "properties": {
+          "tipoEstoque": {
+            "description": "`F` Físico<br> `V` Virtual",
+            "type": "string",
+            "enum": [
+              "F",
+              "V"
+            ],
+            "example": "F"
+          },
+          "lancamentoEstoque": {
+            "description": "`A` Produto e Componente<br> `M` Componente<br> `P` Produto",
+            "type": "string",
+            "enum": [
+              "A",
+              "M",
+              "P"
+            ],
+            "example": "A"
+          },
+          "componentes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutosComponenteDTO"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "FornecedorContatoDTO": {
+        "properties": {
+          "id": {
+            "description": "ID do contato",
+            "type": "integer",
+            "example": 123456789
+          },
+          "nome": {
+            "description": "Nome do contato",
+            "type": "string",
+            "example": "Fornecedor padrão"
+          }
+        },
+        "type": "object",
+        "readOnly": true
+      },
+      "ProdutoFornecedorDTO": {
+        "properties": {
+          "id": {
+            "description": "ID do vínculo entre Produto e Fornecedor",
+            "type": "integer",
+            "example": 123456789
+          },
+          "contato": {
+            "$ref": "#/components/schemas/FornecedorContatoDTO"
+          },
+          "codigo": {
+            "description": "Código do produto no fornecedor",
+            "type": "string",
+            "example": "SKU-FORNECEDOR"
+          },
+          "precoCusto": {
+            "description": "Preço de custo do produto no fornecedor",
+            "type": "number",
+            "format": "float",
+            "example": 55.55
+          },
+          "precoCompra": {
+            "description": "Preço de compra do produto no fornecedor",
+            "type": "number",
+            "format": "float",
+            "example": 55.55
+          }
+        },
+        "type": "object",
+        "readOnly": true
+      },
+      "ProdutosGrupoProdutoDTO": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 123456789
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosImagemDTO": {
+        "required": [
+          "link"
+        ],
+        "properties": {
+          "link": {
+            "type": "string",
+            "example": "https://shutterstock.com/lalala123"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosImagemInternaDTO": {
+        "required": [
+          "link",
+          "linkMiniatura",
+          "validade",
+          "ordem",
+          "anexo",
+          "anexoVinculo"
+        ],
+        "properties": {
+          "link": {
+            "type": "string",
+            "example": "https://www.bling.com.br/imagens/miniatura.jpg"
+          },
+          "linkMiniatura": {
+            "type": "string",
+            "readOnly": true,
+            "example": "https://www.bling.com.br/imagens/miniatura.jpg"
+          },
+          "validade": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2020-01-01 00:00:00"
+          },
+          "ordem": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 1
+          },
+          "anexo": {
+            "$ref": "#/components/schemas/ProdutosAnexoDTO"
+          },
+          "anexoVinculo": {
+            "$ref": "#/components/schemas/ProdutosAnexoVinculoDTO"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosImagensDTO": {
+        "properties": {
+          "imagensURL": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutosImagemDTO"
+            },
+            "writeOnly": true
+          },
+          "externas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutosImagemDTO"
+            },
+            "readOnly": true
+          },
+          "internas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProdutosImagemInternaDTO"
+            },
+            "readOnly": true
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosLinhaProdutoDTO": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosMidiaDTO": {
+        "required": [
+          "video",
+          "imagens"
+        ],
+        "properties": {
+          "video": {
+            "$ref": "#/components/schemas/ProdutosVideoDTO"
+          },
+          "imagens": {
+            "$ref": "#/components/schemas/ProdutosImagensDTO"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosProdutoPaiDTO": {
+        "required": [
+          "cloneInfo"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 12345678
+          },
+          "cloneInfo": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosTributacaoDTO": {
+        "properties": {
+          "origem": {
+            "type": "integer",
+            "example": 0
+          },
+          "nFCI": {
+            "type": "string",
+            "example": ""
+          },
+          "ncm": {
+            "type": "string",
+            "example": ""
+          },
+          "cest": {
+            "type": "string",
+            "example": ""
+          },
+          "codigoListaServicos": {
+            "type": "string",
+            "example": ""
+          },
+          "spedTipoItem": {
+            "type": "string",
+            "example": ""
+          },
+          "codigoItem": {
+            "type": "string",
+            "example": ""
+          },
+          "percentualTributos": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "valorBaseStRetencao": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "valorStRetencao": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "valorICMSSubstituto": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "codigoExcecaoTipi": {
+            "type": "string",
+            "example": ""
+          },
+          "classeEnquadramentoIpi": {
+            "type": "string",
+            "example": ""
+          },
+          "valorIpiFixo": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "codigoSeloIpi": {
+            "type": "string",
+            "example": ""
+          },
+          "valorPisFixo": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "valorCofinsFixo": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "codigoANP": {
+            "type": "string",
+            "example": ""
+          },
+          "descricaoANP": {
+            "type": "string",
+            "example": ""
+          },
+          "percentualGLP": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "percentualGasNacional": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "percentualGasImportado": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "valorPartida": {
+            "type": "number",
+            "format": "float",
+            "example": 0
+          },
+          "tipoArmamento": {
+            "description": "Preencher quando a classificação do produto for armamento <br> `0` Uso permitido <br> `1` Uso restrito",
+            "type": "integer",
+            "default": 0,
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "descricaoCompletaArmamento": {
+            "type": "string",
+            "example": ""
+          },
+          "dadosAdicionais": {
+            "description": "Campo referente a tag infAdProd da nota fiscal",
+            "type": "string",
+            "example": ""
+          },
+          "grupoProduto": {
+            "$ref": "#/components/schemas/ProdutosGrupoProdutoDTO"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosVariacaoDTO": {
+        "required": [
+          "nome",
+          "atributos",
+          "ordem",
+          "produtoPai"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string",
+            "example": "Tamanho:G;Cor:Verde"
+          },
+          "ordem": {
+            "type": "integer",
+            "example": 1
+          },
+          "produtoPai": {
+            "$ref": "#/components/schemas/ProdutosProdutoPaiDTO"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosVideoDTO": {
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "example": "https://www.youtube.com/watch?v=1"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosResponse_POST_PUT": {
+        "properties": {
+          "data": {
+            "properties": {
+              "id": {
+                "description": "ID do produto",
+                "type": "number",
+                "example": 6423817751
+              },
+              "variations": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "properties": {
+                      "deleted": {
+                        "type": "array",
+                        "items": {
+                          "properties": {
+                            "id": {
+                              "description": "ID do produto",
+                              "type": "integer",
+                              "example": 6423817579
+                            },
+                            "variations": {
+                              "type": "object"
+                            },
+                            "warnings": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "example": "Mensagem de aviso."
+                              }
+                            }
+                          },
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "updated": {
+                        "type": "array",
+                        "items": {
+                          "properties": {
+                            "id": {
+                              "description": "ID do produto",
+                              "type": "integer",
+                              "example": 6423817579
+                            },
+                            "variations": {
+                              "type": "object"
+                            },
+                            "warnings": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "example": "Mensagem de aviso."
+                              }
+                            }
+                          },
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "saved": {
+                        "type": "array",
+                        "items": {
+                          "properties": {
+                            "id": {
+                              "description": "ID do produto",
+                              "type": "integer",
+                              "example": 6423817579
+                            },
+                            "variations": {
+                              "type": "object"
+                            },
+                            "warnings": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "example": "Mensagem de aviso."
+                              }
+                            }
+                          },
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "type": "object"
+                  }
+                ]
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "example": "Mensagem de aviso."
+                }
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "ProdutosAlertasResponse": {
+        "properties": {
+          "alertas": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "example": 12345678
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              ]
+            }
+          }
+        },
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "required": [
+          "error.type",
+          "message",
+          "description"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          }
+        },
+        "type": "object"
+      },
+      "Error": {
+        "required": [
+          "type",
+          "message",
+          "description"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "BAD_REQUEST",
+              "VALIDATION_ERROR",
+              "MISSING_REQUIRED_FIELD_ERROR",
+              "EMPTY_REQUEST_BODY",
+              "INVALID_REQUEST_BODY",
+              "INVALID_APIKEY_ERROR",
+              "UNAUTHORIZED",
+              "UNAUTHENTICATED",
+              "FORBIDDEN",
+              "RESOURCE_NOT_FOUND",
+              "METHOD_NOT_ALLOWED",
+              "TOO_MANY_REQUESTS",
+              "UNKNOWN_ERROR",
+              "SERVER_ERROR",
+              "NOT_IMPLEMENTED"
+            ],
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "example": "Não foi possível salvar a venda"
+          },
+          "description": {
+            "type": "string",
+            "example": "A venda não pode ser salva, pois ocorreram problemas em sua validação."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorField"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "ErrorField": {
+        "required": [
+          "code",
+          "msg"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 49
+          },
+          "msg": {
+            "type": "string",
+            "example": "Uma ou mais parcelas da venda possuem erros de validação"
+          },
+          "element": {
+            "type": "string",
+            "example": "parcelas"
+          },
+          "namespace": {
+            "description": "Referência ao objeto com erro.",
+            "type": "string",
+            "example": "VENDAS"
+          },
+          "collection": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorFieldCollection"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "ErrorFieldCollection": {
+        "required": [
+          "index",
+          "code",
+          "msg"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "example": 1
+          },
+          "code": {
+            "type": "integer",
+            "example": 12
+          },
+          "msg": {
+            "type": "string",
+            "example": "Id da forma de pagamento inválido."
+          },
+          "element": {
+            "type": "string",
+            "example": "formaPagamento"
+          },
+          "namespace": {
+            "description": "Referência ao objeto com erro.",
+            "type": "string",
+            "example": "VENDAS"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "parameters": {
+      "pagina": {
+        "name": "pagina",
+        "in": "query",
+        "description": "N° da página da listagem",
+        "schema": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 1
+        }
+      },
+      "limite": {
+        "name": "limite",
+        "in": "query",
+        "description": "Quantidade de registros que devem ser exibidos por página",
+        "schema": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 1
+        }
+      },
+      "filtroSaldoEstoque": {
+        "name": "filtroSaldoEstoque",
+        "in": "query",
+        "description": "Filtra o saldo em estoque <br> `0` zerado <br> `1` positivo <br> `2` negativo <br><br> Com o módulo multiempresa ativo, ao consultar todos os depósitos ou o depósito virtual, o saldo filtrado é o `saldoMultiempresa` do depósito virtual (consolidado do grupo, descontando as reservas de estoque) somado ao saldo físico dos depósitos locais não vinculados ao multiempresa.",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "default": 1,
+          "enum": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      "filtroSaldoEstoqueDeposito": {
+        "name": "filtroSaldoEstoqueDeposito",
+        "in": "query",
+        "description": "ID do depósito para considerar no filtro de saldo em estoque. Se omitido, considera todos os depósitos.",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "example": 12345678
+        }
+      },
+      "idProduto": {
+        "name": "idProduto",
+        "in": "path",
+        "description": "ID do produto",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 12345678
+        }
+      }
+    },
+    "securitySchemes": {
+      "OAuth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://bling.com.br/Api/v3/oauth/authorize",
+            "tokenUrl": "https://bling.com.br/Api/v3/oauth/token",
+            "refreshUrl": "https://bling.com.br/Api/v3/oauth/token",
+            "scopes": {}
+          }
+        }
+      },
+      "OAuth2-Docs": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://bling.com.br/Api/v3/oauth/authorize",
+            "tokenUrl": "https://developer.bling.com.br/api/bling/oauth/token",
+            "refreshUrl": "https://developer.bling.com.br/api/bling/oauth/token",
+            "scopes": {}
+          }
+        }
+      }
+    }
+  }
+}
