@@ -1,0 +1,18 @@
+{
+  "source": {
+    "url": "https://developer.bling.com.br/build/assets/openapi-Dfpp2fup.json",
+    "sha256": "675a1d03b7a2b06c10d0fb557bd57d4ef3e021df1befa281d42259470780b36f",
+    "bytes": 1164678,
+    "fetchedAt": "2026-11-25T03:08:15.261Z"
+  },
+  "slice": {
+    "path": "openapi/bling-produtos.openapi.json",
+    "tag": "Produtos",
+    "sha256": "3efc9d6e676b3107381f05a0e8e107237f5d9e33a5c154aa00d3c4f77ee81600",
+    "bytes": 62456,
+    "paths": 4,
+    "operations": 9,
+    "components": 44
+  },
+  "generator": "scripts/extract-openapi.mjs"
+}
