@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Mock local da API de Produtos do Bling v3 com JSON Server 0.17.4.",
+  "description": "Mock local da API do Bling v3 (Produtos, Depósitos e Estoques) com JSON Server 0.17.4.",
   "engines": {
     "node": ">=20"
   },

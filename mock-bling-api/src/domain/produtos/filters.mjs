@@ -7,7 +7,7 @@ import { saldoNoDeposito } from './projections.mjs';
 const CRITERIOS = [1, 2, 3, 4, 5];
 const TIPOS = ['T', 'P', 'S', 'E', 'PS', 'C', 'V'];
 
-function readScalar(query, name) {
+export function readScalar(query, name) {
   const value = query?.[name];
   if (value === undefined) return undefined;
   if (Array.isArray(value)) return value[0];
@@ -30,7 +30,7 @@ export function readArrayQuery(query, name) {
   return values;
 }
 
-function parseInteger(value, name, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
+export function parseInteger(value, name, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
   if (typeof value !== 'string' && typeof value !== 'number') {
     throw invalidField(name, 'Deve ser um inteiro.');
   }

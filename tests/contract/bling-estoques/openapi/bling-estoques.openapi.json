@@ -1,0 +1,970 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Bling API",
+    "description": "A sessão abaixo contém a documentação das API's que o Bling disponibiliza.",
+    "version": "3.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.bling.com.br/Api/v3",
+      "description": "Ambiente de produção"
+    },
+    {
+      "url": "https://developer.bling.com.br/api/bling",
+      "description": "Ambiente de teste da documentação"
+    }
+  ],
+  "security": [
+    {
+      "OAuth2": [],
+      "OAuth2-Docs": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Depósitos"
+    },
+    {
+      "name": "Estoques"
+    }
+  ],
+  "paths": {
+    "/depositos": {
+      "get": {
+        "tags": [
+          "Depósitos"
+        ],
+        "summary": "Obtém depósitos",
+        "description": "Obtém depósitos paginados.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/pagina"
+          },
+          {
+            "$ref": "#/components/parameters/limite"
+          },
+          {
+            "name": "descricao",
+            "in": "query",
+            "description": "Descrição do depósito",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "Geral"
+            }
+          },
+          {
+            "name": "situacao",
+            "in": "query",
+            "description": "`0` Inativo <br> `1` Ativo",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "enum": [
+                0,
+                1
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DepositosDadosDTO"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Depositos",
+        "x-api-action": "ObterMultiplos"
+      },
+      "post": {
+        "tags": [
+          "Depósitos"
+        ],
+        "summary": "Cria um depósito",
+        "description": "Cria um depósito. Até 100 depósitos podem ser criados.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositosDadosDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BasePostResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Depositos",
+        "x-api-action": "Criar"
+      }
+    },
+    "/depositos/{idDeposito}": {
+      "get": {
+        "tags": [
+          "Depósitos"
+        ],
+        "summary": "Obtém um depósito",
+        "description": "Obtém um depósito pelo ID.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idDeposito"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DepositosDadosDTO"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Depositos",
+        "x-api-action": "Obter"
+      },
+      "put": {
+        "tags": [
+          "Depósitos"
+        ],
+        "summary": "Altera um depósito",
+        "description": "Altera um depósito pelo ID.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idDeposito"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositosDadosDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/BasePostResponse"
+                    },
+                    {
+                      "properties": {
+                        "alertas": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ErrorField"
+                          }
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Depositos",
+        "x-api-action": "Alterar"
+      }
+    },
+    "/estoques/saldos/{idDeposito}": {
+      "get": {
+        "tags": [
+          "Estoques"
+        ],
+        "summary": "Obtém o saldo em estoque de produtos por depósito",
+        "description": "Obtém o saldo em estoque de produtos pelo ID do depósito.",
+        "parameters": [
+          {
+            "name": "idDeposito",
+            "in": "path",
+            "description": "ID do depósito",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 12345678
+            }
+          },
+          {
+            "name": "idsProdutos[]",
+            "in": "query",
+            "description": "IDs dos produtos. Com saldo multiempresa ativo, máximo de 100 por requisição.",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "example": [
+                12345678,
+                87654321
+              ]
+            }
+          },
+          {
+            "name": "codigos[]",
+            "in": "query",
+            "description": "Códigos dos produtos",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": [
+                "SKU1",
+                "SKU2"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/filtroSaldoEstoque"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EstoquesSaldosBaseDTO"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Estoques",
+        "x-api-action": "ObterSaldosEstoqueDeposito"
+      }
+    },
+    "/estoques/saldos": {
+      "get": {
+        "tags": [
+          "Estoques"
+        ],
+        "summary": "Obtém o saldo em estoque de produtos",
+        "description": "Obtém o saldo em estoque de produtos, em todos os depósitos.",
+        "parameters": [
+          {
+            "name": "idsProdutos[]",
+            "in": "query",
+            "description": "IDs dos produtos. Com saldo multiempresa ativo, máximo de 100 por requisição.",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "example": [
+                12345678,
+                87654321
+              ]
+            }
+          },
+          {
+            "name": "codigos[]",
+            "in": "query",
+            "description": "Códigos dos produtos",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": [
+                "SKU1",
+                "SKU2"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/filtroSaldoEstoque"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/EstoquesSaldosBaseDTO"
+                          },
+                          {
+                            "$ref": "#/components/schemas/EstoquesSaldosDTO"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Estoques",
+        "x-api-action": "ObterSaldosEstoque"
+      }
+    },
+    "/estoques": {
+      "post": {
+        "tags": [
+          "Estoques"
+        ],
+        "summary": "Cria um registro de estoque",
+        "description": "Cria um registro de estoque.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EstoquesDadosDTO"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EstoquesDadosBaseDTO"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BasePostResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Estoques",
+        "x-api-action": "Criar"
+      }
+    },
+    "/estoques/{idEstoque}": {
+      "put": {
+        "tags": [
+          "Estoques"
+        ],
+        "summary": "Altera um registro de estoque",
+        "description": "Altera um registro de estoque pelo ID.",
+        "parameters": [
+          {
+            "name": "idEstoque",
+            "in": "path",
+            "description": "ID do estoque",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 12345678
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstoquesDadosEdicaoDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content."
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-api-resource": "Estoques",
+        "x-api-action": "Alterar"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BasePostResponse": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12345678
+          }
+        },
+        "type": "object"
+      },
+      "DepositosDadosDTO": {
+        "required": [
+          "descricao",
+          "situacao",
+          "padrao",
+          "desconsiderarSaldo"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 12345678
+          },
+          "descricao": {
+            "type": "string",
+            "example": "Depósito Geral"
+          },
+          "situacao": {
+            "description": "`0` Inativo <br> `1` Ativo",
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 1
+          },
+          "padrao": {
+            "type": "boolean",
+            "example": false
+          },
+          "desconsiderarSaldo": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "type": "object"
+      },
+      "EstoquesDadosBaseDTO": {
+        "required": [
+          "quantidade",
+          "operacao"
+        ],
+        "properties": {
+          "operacao": {
+            "description": "`B` Balanço <br> `E` Entrada <br> `S` Saída",
+            "type": "string",
+            "enum": [
+              "B",
+              "E",
+              "S"
+            ],
+            "example": "B"
+          },
+          "preco": {
+            "description": "Preço unitário",
+            "type": "number",
+            "format": "float",
+            "example": 1500.75
+          },
+          "custo": {
+            "description": "Custo unitário",
+            "type": "number",
+            "format": "float",
+            "example": 1500.75
+          },
+          "quantidade": {
+            "type": "number",
+            "format": "float",
+            "example": 50.75
+          },
+          "observacoes": {
+            "type": "string",
+            "example": "Observações de estoque"
+          }
+        },
+        "type": "object"
+      },
+      "EstoquesDadosDTO": {
+        "required": [
+          "produto",
+          "deposito"
+        ],
+        "properties": {
+          "produto": {
+            "$ref": "#/components/schemas/EstoquesProdutoDTO"
+          },
+          "deposito": {
+            "$ref": "#/components/schemas/EstoquesDepositoBaseDTO"
+          }
+        },
+        "type": "object"
+      },
+      "EstoquesDadosEdicaoDTO": {
+        "properties": {
+          "preco": {
+            "description": "Preço unitário de compra ou venda.",
+            "type": "number",
+            "format": "float",
+            "example": 100
+          },
+          "precoCusto": {
+            "description": "Preço unitário de custo.",
+            "type": "number",
+            "format": "float",
+            "example": 120
+          },
+          "observacoes": {
+            "type": "string",
+            "example": "Observações de estoque."
+          }
+        },
+        "type": "object"
+      },
+      "EstoquesDepositoBaseDTO": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12345678
+          }
+        },
+        "type": "object"
+      },
+      "EstoquesDepositoDTO": {
+        "properties": {
+          "saldoFisico": {
+            "description": "Saldo físico do produto",
+            "type": "number",
+            "format": "float",
+            "example": 1250.75
+          },
+          "saldoVirtual": {
+            "description": "Saldo do produto desconsiderando produtos reservados",
+            "type": "number",
+            "format": "float",
+            "example": 1250.75
+          },
+          "saldoMultiempresa": {
+            "description": "Saldo consolidado multiempresa. Presente apenas no depósito virtual quando o módulo multiempresa está ativo; 0 para produto que não pertence ao grupo. Sempre considera as reservas de estoque, descontando os produtos reservados.",
+            "type": "number",
+            "format": "float",
+            "example": 2500.5
+          }
+        },
+        "type": "object"
+      },
+      "EstoquesProdutoDTO": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12345678
+          },
+          "codigo": {
+            "type": "string",
+            "readOnly": true,
+            "example": "12345678"
+          }
+        },
+        "type": "object"
+      },
+      "EstoquesSaldosBaseDTO": {
+        "properties": {
+          "produto": {
+            "$ref": "#/components/schemas/EstoquesProdutoDTO"
+          },
+          "saldoFisicoTotal": {
+            "description": "Saldo físico total do produto",
+            "type": "number",
+            "format": "float",
+            "example": 1500.75
+          },
+          "saldoVirtualTotal": {
+            "description": "Saldo total do produto desconsiderando produtos reservados",
+            "type": "number",
+            "format": "float",
+            "example": 1500.75
+          },
+          "saldoMultiempresa": {
+            "description": "Saldo consolidado multiempresa do depósito virtual. Presente apenas no depósito virtual quando o módulo multiempresa está ativo; 0 para produto que não pertence ao grupo. Limitado a 100 produtos por requisição. Sempre considera as reservas de estoque, descontando os produtos reservados.",
+            "type": "number",
+            "format": "float",
+            "example": 2500.5
+          }
+        },
+        "type": "object"
+      },
+      "EstoquesSaldosDTO": {
+        "properties": {
+          "depositos": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EstoquesDepositoBaseDTO"
+                },
+                {
+                  "$ref": "#/components/schemas/EstoquesDepositoDTO"
+                }
+              ]
+            }
+          }
+        },
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "required": [
+          "error.type",
+          "message",
+          "description"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          }
+        },
+        "type": "object"
+      },
+      "Error": {
+        "required": [
+          "type",
+          "message",
+          "description"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "BAD_REQUEST",
+              "VALIDATION_ERROR",
+              "MISSING_REQUIRED_FIELD_ERROR",
+              "EMPTY_REQUEST_BODY",
+              "INVALID_REQUEST_BODY",
+              "INVALID_APIKEY_ERROR",
+              "UNAUTHORIZED",
+              "UNAUTHENTICATED",
+              "FORBIDDEN",
+              "RESOURCE_NOT_FOUND",
+              "METHOD_NOT_ALLOWED",
+              "TOO_MANY_REQUESTS",
+              "UNKNOWN_ERROR",
+              "SERVER_ERROR",
+              "NOT_IMPLEMENTED"
+            ],
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "example": "Não foi possível salvar a venda"
+          },
+          "description": {
+            "type": "string",
+            "example": "A venda não pode ser salva, pois ocorreram problemas em sua validação."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorField"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "ErrorField": {
+        "required": [
+          "code",
+          "msg"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 49
+          },
+          "msg": {
+            "type": "string",
+            "example": "Uma ou mais parcelas da venda possuem erros de validação"
+          },
+          "element": {
+            "type": "string",
+            "example": "parcelas"
+          },
+          "namespace": {
+            "description": "Referência ao objeto com erro.",
+            "type": "string",
+            "example": "VENDAS"
+          },
+          "collection": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorFieldCollection"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "ErrorFieldCollection": {
+        "required": [
+          "index",
+          "code",
+          "msg"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "example": 1
+          },
+          "code": {
+            "type": "integer",
+            "example": 12
+          },
+          "msg": {
+            "type": "string",
+            "example": "Id da forma de pagamento inválido."
+          },
+          "element": {
+            "type": "string",
+            "example": "formaPagamento"
+          },
+          "namespace": {
+            "description": "Referência ao objeto com erro.",
+            "type": "string",
+            "example": "VENDAS"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "parameters": {
+      "pagina": {
+        "name": "pagina",
+        "in": "query",
+        "description": "N° da página da listagem",
+        "schema": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 1
+        }
+      },
+      "limite": {
+        "name": "limite",
+        "in": "query",
+        "description": "Quantidade de registros que devem ser exibidos por página",
+        "schema": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 1
+        }
+      },
+      "idDeposito": {
+        "name": "idDeposito",
+        "in": "path",
+        "description": "ID do depósito",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 12345678
+        }
+      },
+      "filtroSaldoEstoque": {
+        "name": "filtroSaldoEstoque",
+        "in": "query",
+        "description": "Filtra o saldo em estoque <br> `0` zerado <br> `1` positivo <br> `2` negativo <br><br> Com o módulo multiempresa ativo, ao consultar todos os depósitos ou o depósito virtual, o saldo filtrado é o `saldoMultiempresa` do depósito virtual (consolidado do grupo, descontando as reservas de estoque) somado ao saldo físico dos depósitos locais não vinculados ao multiempresa.",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "default": 1,
+          "enum": [
+            0,
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "securitySchemes": {
+      "OAuth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://bling.com.br/Api/v3/oauth/authorize",
+            "tokenUrl": "https://bling.com.br/Api/v3/oauth/token",
+            "refreshUrl": "https://bling.com.br/Api/v3/oauth/token",
+            "scopes": {}
+          }
+        }
+      },
+      "OAuth2-Docs": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://bling.com.br/Api/v3/oauth/authorize",
+            "tokenUrl": "https://developer.bling.com.br/api/bling/oauth/token",
+            "refreshUrl": "https://developer.bling.com.br/api/bling/oauth/token",
+            "scopes": {}
+          }
+        }
+      }
+    }
+  }
+}

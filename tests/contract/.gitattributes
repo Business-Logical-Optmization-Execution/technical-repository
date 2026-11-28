@@ -1,0 +1,2 @@
+# Os recortes OpenAPI são conferidos por SHA-256: o checkout não pode trocar LF por CRLF.
+*/openapi/*.json text eol=lf
