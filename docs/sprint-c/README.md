@@ -68,7 +68,17 @@ Decididas em 28/11/2026 e registradas no plano V1. O texto completo está no ap�
 
 ## Regra comum de cada guia
 
-Cada arquivo informa: card e responsável; “Posso começar quando”; “Posso concluir quando”; destinatário da entrega; caminhos reais; passos **Faça / Confira**; exemplo curto com resultado esperado; teste; e alternativa simples.
+Cada guia segue o mesmo formato:
+
+1. **Cabeçalho:** card, responsável, contrato e quem recebe a entrega, seguido de um parágrafo sobre o que é o exercício.
+2. **Posso começar quando** e **Posso concluir quando**.
+3. **Como pedir ao agente:** começar a conversa, enunciado guiado, enunciado de um passo, dica, "travei" e correção. Só os exercícios de infraestrutura (🧱: B0, F0 e a configuração do Playwright) aceitam pedir a implementação.
+4. **Arquivos:** o que criar, modificar, deletar, usar sem mudar e não mexer, com o caminho real.
+5. **Regras** (R1, R2...): o que o código precisa obedecer.
+6. **Passo a passo:** cada passo diz qual regra aplica e traz um exemplo do que conferir; onde costuma travar, diz o sintoma e a causa.
+7. **Alternativa simples.**
+
+Exemplos de código, respostas da API e comandos de terminal ficam em blocos com a tag `json`.
 
 - **Contrato:** referencie o plano; não invente uma segunda versão de DTO.
 - **Arquivos compartilhados:** as funções de API do front nascem em [F0](Joao/F0-dados-api-mock.md), exceto `listarAvisos`, `criarAviso` e `resolverAviso`, criadas por Tiago em [F8](Tiago/F8-avisos.md). As entidades do back nascem em [B3](Alexandre/B3-banco-v6.md). Quem precisar mudar esses arquivos combina com o dono antes.

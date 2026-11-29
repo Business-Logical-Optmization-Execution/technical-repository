@@ -2,60 +2,92 @@
 
 **Card:** #95 · **Responsável:** João (esta parte)  
 **Contrato:** [I2 e Apêndice E.4](../../PLANO-V1-BLING.md#exercício-i2--integração-por-rota-)  
-**Entrega para:** [Mauro, que consolida #95](../Mauro/95-consolidacao.md), e todo o grupo durante I2
+**Entrega para:** [Mauro, que consolida o #95](../Mauro/95-consolidacao.md), e todo o grupo durante o I2
+
+Documentação de como o front escolhe para onde vai cada chamada: mock do front, Spring local ou stack do Docker. O grupo consulta essa seção toda vez que uma rota passa para o Spring.
 
 ## Posso começar quando
 
-Agora: o proxy já existe em [`frontend/vite.config.js`](../../../frontend/vite.config.js). A tabela por rota é atualizada conforme os exercícios B ficam prontos.
+Agora: o proxy já existe em [`frontend/vite.config.js`](../../../frontend/vite.config.js). A tabela por rota é preenchida conforme os exercícios B ficam prontos.
 
 ## Posso concluir quando
 
-A documentação explica os três ambientes, como trocar uma rota de destino, como confirmar o destino de uma requisição e a tabela de rotas com o estado real, e Mauro a incorporou ao documento consolidado.
+A seção explica os ambientes, como trocar o destino de uma rota, como confirmar o destino, e traz a tabela por rota com o estado real; Mauro a incorporou ao documento consolidado.
 
-## O que documentar
+## Como pedir ao agente
 
-1. **Três ambientes**
+| O quê | Como pedir |
+|---|---|
+| Começar uma conversa | *"Leia docs/PLANO-V1-BLING.md, frontend/vite.config.js e docs/sprint-c/Joao/95-proxy-ambientes.md. Vou documentar o proxy."* |
+| Enunciado guiado | *"Enunciado da documentação de proxy e ambientes (#95)."* |
+| Entender o proxy | *"Explique como o vite.config.js escolhe entre o mock e o Spring."* |
+| Travei | *"Apontei produtos para o Spring e a tela não mudou. Fiz isto: (descreva). O que conferir?"* |
+| Correção | *"Revise minha seção de proxy contra o guia #95."* |
+
+## Arquivos
+
+| Ação | Arquivo |
+|---|---|
+| Modificar | `frontend/README.md` (seção "Apontar rotas para o Spring", que já existe) |
+| Usar sem mudar | `frontend/vite.config.js` e `frontend/.env.local` (não versionado) |
+
+## Regras
+
+**R1. Ambientes.**
 
 | Ambiente | Como sobe | Para onde vai `/api` |
 |---|---|---|
-| Front com mock | `npm run dev:mock` em `frontend` | Tudo para o json-server (`:3001`), exceto as rotas de `ROTAS_NO_SPRING` |
-| Front com Spring local | `npm run dev:mock` + back na `:8080` + mock do Bling na `:3002` | As rotas de `ROTAS_NO_SPRING` vão ao Spring; o resto, ao json-server |
-| Só o Vite | `npm run dev` + back na `:8080` | Só funcionam as rotas de `ROTAS_NO_SPRING`; as demais falham com erro de proxy. Serve para conferir o destino |
-| Stack do Docker | Compose da raiz, front em `http://localhost:8081` | Tudo vai ao Spring pelo nginx; o Spring fala com o mock do Bling |
+| Front com mock | `npm run dev:mock` | Tudo para o json-server (`:3001`), exceto as rotas de `ROTAS_NO_SPRING` |
+| Front com Spring local | `npm run dev:mock` + back na `:8080` + mock do Bling na `:3002` | Rotas de `ROTAS_NO_SPRING` para o Spring; o resto, para o json-server |
+| Só o Vite | `npm run dev` + back na `:8080` | Só funcionam as rotas de `ROTAS_NO_SPRING`; serve para conferir o destino |
+| Stack do Docker | Compose da raiz, front em `http://localhost:8081` | Tudo para o Spring, pelo nginx |
 
-2. **Como o proxy escolhe o destino.** Cada nome em `ROTAS_NO_SPRING` vira um prefixo `/api/<rota>` apontado para `SPRING_API_URL`; o `/api` genérico vai para `MOCK_API_URL`. A ordem importa: os prefixos do Spring são registrados antes.
+**R2. Como o proxy escolhe.** Cada nome em `ROTAS_NO_SPRING` vira o prefixo `/api/<rota>` apontado para `SPRING_API_URL`; o resto vai para `MOCK_API_URL`. O Vite lê o `.env.local` só ao iniciar: reinicie depois de editar.
 
-```bash
-# frontend/.env.local (não versionado)
+**R3. Como confirmar o destino.** A aba Network mostra só `localhost:5173/api/...`. Rode só o Vite com o Spring no ar: o que ainda depende do mock falha com erro de proxy. Não pare o json-server dentro do `npm run dev:mock`, porque o `concurrently -k` derruba o Vite junto.
+
+**R4. Jornada com duas rotas.** Só vale quando as duas vão para o mesmo destino. Entrada de 5 no Spring seguida de um Detalhe lido no mock não prova o saldo 7.
+
+**R5. E2E contra o mock.** O perfil de Playwright contra o Vite força `ROTAS_NO_SPRING` vazio (configurado por [Mauro](../Mauro/F0-playwright.md)).
+
+**R6. Tabela com estado real.** "Testada em" e "por quem" só depois de executar.
+
+## Passo a passo
+
+**1. Ambientes e regra do proxy (R1, R2).** Escreva a seção com a tabela de R1 e um exemplo de `.env.local`:
+
+```json
 MOCK_API_URL=http://localhost:3001
 SPRING_API_URL=http://localhost:8080
 ROTAS_NO_SPRING=auth,usuarios,perfis-acesso,produtos
 ```
 
-Esperado: `GET /api/produtos?termo=nivel` vai ao Spring; `GET /api/movimentacoes` continua no mock.
+Com esse arquivo, `GET /api/produtos?termo=nivel` vai para o Spring e `GET /api/movimentacoes` continua no mock.
 
-3. **Como confirmar o destino.** Reinicie o Vite após editar `.env.local`. A aba Network mostra só `localhost:5173/api/...`, não o destino do proxy. Para conferir, rode só o Vite (`npm run dev`) com o Spring no ar: o que ainda depende do mock falha com erro de proxy. Não adianta parar o json-server dentro do `npm run dev:mock`, porque o `concurrently -k` derruba o Vite junto. Também vale olhar o log do Spring ou do `server.cjs`.
-4. **Jornada que cruza rotas.** Escrever em uma rota e ler em outra só é válido quando as duas vão ao mesmo destino. Uma entrada de 5 no Spring seguida de um Detalhe lido no mock não prova o saldo de 7: `movimentacoes` e `produtos` precisam estar ambos em `ROTAS_NO_SPRING`. Detalhes em [I2](../Mauro/I2-integracao.md).
-5. **E2E contra o mock.** O perfil de Playwright contra o Vite força `ROTAS_NO_SPRING` vazio, mesmo que o `.env.local` aponte rotas para o Spring. Isso é configurado por [Mauro](../Mauro/F0-playwright.md); a documentação só explica o motivo.
-6. **Tabela por rota.** Copie a tabela de I2 e acrescente as colunas “testada contra o Spring em” e “por quem”. Preencha só o que foi executado.
+**2. Conferir o destino (R3).**
 
-| Exercício pronto | Acrescentar | Testada contra o Spring em | Por quem |
-|---|---|---|---|
-| B4 e B5 | `produtos` | — | — |
-| B6 | `movimentacoes` | — | — |
-| B7 | `analise-estoque`, `dashboard`, `configuracoes` | — | — |
-| B8 | `avisos-falta` | — | — |
-| B9 | `auditoria` (`usuarios` já está no Spring desde o E.4; retestar Usuários) | — | — |
-| B1 | `bling` | — | — |
+```json
+cd frontend
+npm run dev
+```
 
-## Passo de validação após apontar uma rota
+**3. Jornada e E2E (R4, R5).** Explique os dois pontos com o exemplo da entrada de 5 → detalhe com 7.
 
-Para cada rota nova: acrescente o nome, reinicie o Vite, confirme o destino como no item 3, abra as telas da linha da tabela e confira na aba Network que a resposta tem o formato do Apêndice A. Anote data e autor somente depois de executar.
+**4. Tabela por rota (R6).**
 
-## Fora desta parte
+```json
+[ { "pronto": "B4 e B5", "rotas": "produtos", "testadaEm": "", "porQuem": "" },
+  { "pronto": "B6", "rotas": "movimentacoes", "testadaEm": "", "porQuem": "" },
+  { "pronto": "B7", "rotas": "analise-estoque, dashboard, configuracoes", "testadaEm": "", "porQuem": "" },
+  { "pronto": "B8", "rotas": "avisos-falta", "testadaEm": "", "porQuem": "" },
+  { "pronto": "B9", "rotas": "auditoria (usuarios já está no Spring desde o E.4; retestar)", "testadaEm": "", "porQuem": "" },
+  { "pronto": "B1", "rotas": "bling", "testadaEm": "", "porQuem": "" } ]
+```
 
-Swagger e README do back são produzidos por [Lesly em B10](../Lesly/B10-cobertura-documentacao.md) e só referenciados aqui. Fluxos por perfil ficam com [ClauDiana](../ClauDiana/95-fluxos-perfil.md).
+**5. Validação de cada rota nova.** Acrescente o nome, reinicie o Vite, confirme o destino (R3), abra as telas da linha e confira na aba Network que a resposta tem o formato do Apêndice A. Só então anote data e autor.
+
+**6. Entregar a Mauro.** Mande o link da seção. Swagger e README do back são de [Lesly em B10](../Lesly/B10-cobertura-documentacao.md); fluxos por perfil, de [ClauDiana](../ClauDiana/95-fluxos-perfil.md).
 
 ## Alternativa simples
 
-Uma seção em Markdown com a tabela e os comandos é suficiente. Não crie script para alternar ambientes.
+Uma seção em Markdown com a tabela e os comandos. Não crie script para alternar ambientes.

@@ -4,70 +4,108 @@
 **Contrato:** [F5, A.1 e A.6](../../PLANO-V1-BLING.md#exercício-f5--saída-e-erros-do-bling)  
 **Entrega para:** Alexandre (B6 devolve o `resultado` que esta tela lê), Mauro (I2 de `movimentacoes`) e UAT
 
+Agora a movimentação depende de um terceiro, o Bling. Os erros dele precisam de mensagem própria, não podem apagar o que a pessoa digitou e, principalmente, a tela **nunca** pode oferecer reenvio quando a escrita pode já ter sido aplicada.
+
 ## Posso começar quando
 
-O PR de demais rotas de [F0](../Joao/F0-dados-api-mock.md) estiver na `development`. Os casos de erro são simulados no teste e não esperam o Spring.
+A fatia de movimentações do PR 2 de [F0](../Joao/F0-dados-api-mock.md) estiver na `development`. Os casos de erro são simulados no teste e não esperam o Spring.
 
 ## Posso concluir quando
 
-Saída só tem Avaria e Outro, o modal usa `obterMensagemErro`, os dados digitados sobrevivem a qualquer erro, “Tentar de novo” só aparece quando o back confirmou que nada foi lançado e `e2e/movimentacoes.spec.js` passa.
+Saída só tem Avaria e Outro, o modal usa `obterMensagemErro`, os dados sobrevivem a qualquer erro, "Tentar de novo" só aparece quando nada foi lançado, o 201 com aviso é tratado como sucesso e `e2e/movimentacoes.spec.js` passa.
 
-## Caminhos
+## Como pedir ao agente
 
-- [`entities/movimentacao/config/motivos.js`](../../../frontend/src/entities/movimentacao/config/motivos.js): hoje tem cinco motivos
-- [`features/registrar-movimentacao/ui/ModalConfirmarMovimentacao.jsx`](../../../frontend/src/features/registrar-movimentacao/ui/ModalConfirmarMovimentacao.jsx): hoje lê `erro.response?.data?.mensagem`; erros de campo fecham o modal, e qualquer outro erro mostra “Tentar de novo”
-- `features/registrar-movimentacao/model/useConfirmacaoMovimentacao.js` e [`shared/api/erros.js`](../../../frontend/src/shared/api/erros.js)
+Diga sempre em qual passo você está e cole o erro inteiro. O agente está em modo professor ([frontend/CLAUDE.md](../../../frontend/CLAUDE.md)): ele dá enunciado, dica e correção, não a solução.
 
-## Faça e confira
+| O quê | Como pedir |
+|---|---|
+| Começar uma conversa | *"Leia docs/PLANO-V1-BLING.md, frontend/CLAUDE.md e docs/sprint-c/Tiago/F5-saida-erros.md. Vou fazer o exercício F5."* |
+| Enunciado guiado | *"Enunciado do exercício F5."* |
+| Enunciado de um passo | *"Enunciado guiado do passo 3 do F5."* |
+| Dica | *"Dica para decidir a ação pelo resultado no passo 3 do F5, sem mostrar a resposta."* |
+| Travei | *"Travei no passo 5 do F5. O teste deu este erro: (cole o erro inteiro)."* |
+| Correção | *"Corrija o exercício F5."* |
 
-1. **Faça:** deixe só `AVARIA` (“Avaria”) e `OUTRO` (“Outro”) em `MOTIVOS_SAIDA`; “Outro” continua exigindo descrição.
-   **Confira:** o seletor de motivo da saída mostra só as duas opções.
-2. **Faça:** no modal, troque a leitura direta de `erro.response.data` por `obterMensagemErro`.
-3. **Faça:** decida a ação pelo `resultado` do envelope de A.1:
+## Arquivos
 
-| Situação | Mensagem | Ação oferecida |
-|---|---|---|
-| 422 de regra ou `resultado: "NAO_APLICADO"` | A do back | “Tentar de novo” ou voltar e corrigir |
-| `resultado: "INCERTO"` (503) | A do back | Conferir o saldo no Detalhe; **sem** reenvio |
-| **201** com `aviso` (`PARCIAL`) | A `aviso.mensagem` no lugar do toast normal, com a quantidade de `quantidadeDepois` | Fecha o modal como sucesso; **sem** reenvio |
-| POST sem resposta (rede ou timeout) | “Não foi possível confirmar se a movimentação foi registrada. Seus dados foram mantidos; confira a quantidade no Detalhe.” | Conferir o saldo; **sem** reenvio |
+Base: `frontend/`.
 
-   **Confira:** em nenhum caso incerto aparece um botão que repete o POST.
-   **Pense:** `obterMensagemErro` devolve “Tente de novo” quando não há resposta. Por que essa frase está certa para uma leitura e errada aqui?
-4. **Faça:** preserve tipo, quantidade, motivo e observação no modal em todos os erros.
-   **Confira:** depois do erro, “Voltar” mostra o formulário preenchido.
+| Ação | Arquivo |
+|---|---|
+| Modificar | `src/entities/movimentacao/config/motivos.js` (`MOTIVOS_SAIDA`) |
+| Modificar | `src/features/registrar-movimentacao/ui/ModalConfirmarMovimentacao.jsx` (hoje lê `erro.response?.data?.mensagem`; erros de campo fecham o modal e os demais mostram "Tentar de novo") |
+| Modificar | `src/features/registrar-movimentacao/model/useConfirmacaoMovimentacao.js` e `useRegistrarMovimentacao.js` |
+| Criar | `e2e/movimentacoes.spec.js` |
+| Usar sem mudar | `obterMensagemErro` e `obterErrosDeCampo` em `src/shared/api/erros.js`; `useToast` de `src/shared/ui` |
 
-## Divergência com o brief
+## Regras
 
-O brief oferece “Tentar de novo” no erro de rede: no estado de erro do modal e na mensagem “Não foi possível registrar. Seus dados foram mantidos.”. Para POST sem resposta, siga o A.1 do plano: a escrita pode ter sido aplicada, então a tela orienta a conferência e não oferece reenvio. “Tentar de novo” continua valendo para leituras e para `NAO_APLICADO`.
+**R1. Motivos.** Só `AVARIA` ("Avaria") e `OUTRO` ("Outro"); "Outro" continua exigindo descrição.
 
-## Formato das respostas
+**R2. Mensagem.** O modal usa `obterMensagemErro`, não `erro.response.data` direto.
 
-Decidido em 28/11 ([A.1](../../PLANO-V1-BLING.md#a1-formato-de-erro); resumo nas [decisões de contrato](../README.md#decisões-de-contrato)):
+**R3. Formato das respostas (A.1).**
 
-```text
-NAO_APLICADO → erro (catch): status de A.1 (422, 400, 429, 503...), erros[] e resultado
-INCERTO      → erro (catch): 503 (tempo esgotado), resultado e produtoId
-PARCIAL      → sucesso (then): 201 com id: null e aviso; o Bling lançou, o histórico do Portal não gravou
-Sem resposta → erro sem response: tratar como INCERTO
+```json
+{ "NAO_APLICADO": "erro (catch): status de A.1 (422, 400, 429, 503...), erros[] e resultado",
+  "INCERTO": "erro (catch): 503 (tempo esgotado), resultado e produtoId",
+  "PARCIAL": "sucesso (then): 201 com id null e aviso; o Bling lançou, o histórico do Portal não gravou",
+  "semResposta": "erro sem response: tratar como INCERTO" }
 ```
-
-**Pense:** onde o seu hook precisa olhar o `aviso`, no sucesso ou no erro?
 
 Decida pelo campo `resultado` e pela ausência de resposta, não pelo número do status: um 503 pode ser `NAO_APLICADO` (conexão recusada) ou `INCERTO` (tempo esgotado).
 
-## Testar a falha só no POST
+**R4. Ação por caso.**
 
-O produto precisa carregar normalmente antes; por isso **não** use `MOCK_FALHA_BLING`, que derruba também a leitura.
+| Situação | Mensagem | Ação |
+|---|---|---|
+| 422 de regra ou `NAO_APLICADO` | A do back | "Tentar de novo" ou voltar e corrigir |
+| `INCERTO` (503) | A do back | Conferir o saldo no Detalhe; **sem** reenvio |
+| POST sem resposta | "Não foi possível confirmar se a movimentação foi registrada. Seus dados foram mantidos; confira a quantidade no Detalhe." | Conferir o saldo; **sem** reenvio |
+| 201 com `aviso` (`PARCIAL`) | A `aviso.mensagem`, com a quantidade de `quantidadeDepois` | Fecha o modal como sucesso; **sem** reenvio |
 
-No teste, abra o Detalhe com o mock normal e só então intercepte com `page.route` as chamadas a `/api/movimentacoes`: responda à de método POST com o erro do cenário e deixe as demais seguirem. Escreva um cenário para `NAO_APLICADO` (com “Tentar de novo”), outro para `INCERTO` ou para a requisição abortada (sem reenvio) e um para o 201 com `aviso` (mensagem do aviso, sem reenvio). No corpo simulado, use o formato de A.1 mostrado acima. O `page.route` prova a tela; a escrita real é testada em I2.
+**R5. Dados preservados.** Tipo, quantidade, motivo e observação continuam no modal em todo erro.
 
-## Teste
+**R6. Divergência com o brief.** O brief oferece "Tentar de novo" no erro de rede (estado do modal e "Não foi possível registrar. Seus dados foram mantidos."). Para POST sem resposta, vale o A.1: a escrita pode ter sido aplicada. "Tentar de novo" continua valendo para leituras e para `NAO_APLICADO`.
 
-`e2e/movimentacoes.spec.js`: entrada de 5 no Nível de Alumínio mostra o toast com “7 un.”; saída de 100 bloqueia o botão; o motivo só oferece Avaria e Outro; os dois cenários de falha no POST acima.
+## Passo a passo
 
-A entrada muda o saldo usado por F2, F4 e #81: no fim, faça um ajuste de volta para 2 ou use um produto criado no cenário ([regra de isolamento](../Mauro/F0-playwright.md#estado-isolado-por-cenário)). Depende do [Playwright de Mauro](../Mauro/F0-playwright.md).
+**1. Motivos (R1).** Confira: a saída oferece só Avaria e Outro.
+
+**2. Mensagem (R2).** Troque a leitura direta por `obterMensagemErro`. Pense: `obterMensagemErro` devolve "Tente de novo" quando não há resposta. Por que essa frase serve para uma leitura e não para este POST?
+
+**3. Ação pelo resultado (R3, R4).** Crie uma função pequena que olha `erro.response?.data?.resultado` e a ausência de `erro.response`. Exemplos do que a tela recebe:
+
+```json
+[ { "status": 422, "corpo": { "status": 422, "mensagem": "Não dá para tirar 100 un.: a quantidade atual é 2 un.", "erros": [], "resultado": "NAO_APLICADO" }, "tela": "Tentar de novo ou corrigir" },
+  { "status": 503, "corpo": { "status": 503, "mensagem": "O Bling não confirmou o lançamento. Confira a quantidade antes de registrar de novo.", "erros": [], "resultado": "INCERTO", "produtoId": 6423817762 }, "tela": "conferir, sem reenvio" },
+  { "status": 201, "corpo": { "id": null, "quantidadeDepois": 1, "aviso": { "resultado": "PARCIAL", "mensagem": "Lançado no Bling, mas o histórico do Portal não foi gravado. Não registre de novo." } }, "tela": "sucesso com o aviso" } ]
+```
+
+Pense: onde o hook precisa olhar o `aviso`, no sucesso ou no erro?
+
+**4. Dados preservados (R5).** Confira: depois do erro, "Voltar" mostra o formulário preenchido.
+
+**5. Teste `e2e/movimentacoes.spec.js`.** O produto precisa carregar normalmente antes; por isso **não** use `MOCK_FALHA_BLING`, que derruba também a leitura. Abra o Detalhe com o mock normal e só então intercepte com `page.route` as chamadas a `/api/movimentacoes`: responda à de método POST com o caso do cenário e deixe as demais seguirem.
+
+| Cenário | Confira |
+|---|---|
+| Entrada de 5 no Nível | Toast com "7 un." |
+| Saída de 100 | Botão bloqueado |
+| Motivo da saída | Só Avaria e Outro |
+| POST responde `NAO_APLICADO` | Mensagem do back, "Tentar de novo", dados mantidos |
+| POST responde `INCERTO` ou é abortado | Orientação de conferir, sem botão de reenvio |
+| POST responde 201 com `aviso` | Mensagem do aviso, sem reenvio |
+
+A entrada muda o saldo usado por F2, F4 e #81: no fim, ajuste de volta para 2 ou use um produto criado no cenário ([regra de isolamento](../Mauro/F0-playwright.md#estado-isolado-por-cenário)).
+
+```json
+npm run lint
+npm run build
+npm run e2e
+```
 
 ## Alternativa simples
 
-Uma função pequena que olha `erro.response?.data?.resultado` e a ausência de `erro.response` decide a ação. Não crie biblioteca de repetição automática.
+Uma função pequena que decide a ação pelo `resultado`. Não crie biblioteca de repetição automática.

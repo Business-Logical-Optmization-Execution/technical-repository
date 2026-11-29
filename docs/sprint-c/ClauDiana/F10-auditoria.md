@@ -2,59 +2,101 @@
 
 **Cards:** #86, #88 · **Responsável:** ClauDiana  
 **Contrato:** [F10 e A.11](../../PLANO-V1-BLING.md#exercício-f10--auditoria)  
-**Função de API:** `listarAuditoria(filtros)` na entidade `auditoria`, criada em [F0](../Joao/F0-dados-api-mock.md)  
 **Figma:** layout do TL11 (Histórico, `3:41512`)  
 **Entrega para:** Mauro (I2 de `auditoria`, roteiro I3) e Alexandre (UAT)
 
+Uma tela nova, só para Administrador, com o registro das ações que não são movimento de estoque. Mesma estrutura do Histórico (filtros na URL, lista em frases, carregar mais), aplicada a outro tipo de registro. Auditoria é obrigatória e não entra em corte de prazo.
+
 ## Posso começar quando
 
-O PR de demais rotas de F0 entregar `GET /auditoria` com eventos de exemplo. A consulta real no Spring é de [B9, de Alexandre](../Alexandre/B9-auditoria.md).
+A fatia de auditoria do PR 2 de [F0](../Joao/F0-dados-api-mock.md) entregar `GET /auditoria` com eventos de exemplo e `listarAuditoria`. A consulta real no Spring é de [B9](../Alexandre/B9-auditoria.md).
 
 ## Posso concluir quando
 
-Rota `/auditoria` só para Admin, item de menu, filtros Usuário, Ação e Período na URL, linhas em frase, carregar 25 por vez, três estados e `e2e/auditoria.spec.js` passando. Auditoria é obrigatória e não entra em corte de prazo.
+Rota `/auditoria` só para Admin, item de menu, filtros Usuário, Ação e Período na URL, linhas em frase, carregar 25 por vez, três estados e `e2e/auditoria.spec.js` passando.
 
-## Caminhos
+## Como pedir ao agente
 
-- `entities/auditoria` (frases e rótulos das ações)
-- `pages/auditoria/` (nova); use [`pages/historico`](../../../frontend/src/pages/historico/) como referência de filtros e lista
-- [`widgets/cabecalho/config/itensMenu.js`](../../../frontend/src/widgets/cabecalho/config/itensMenu.js) e `shared/config/rotas.js`
+Diga sempre em qual passo você está e cole o erro inteiro. O agente está em modo professor ([frontend/CLAUDE.md](../../../frontend/CLAUDE.md)): ele dá enunciado, dica e correção, não a solução.
 
-## Faça e confira
+| O quê | Como pedir |
+|---|---|
+| Começar uma conversa | *"Leia docs/PLANO-V1-BLING.md, frontend/CLAUDE.md e docs/sprint-c/ClauDiana/F10-auditoria.md. Vou fazer o exercício F10."* |
+| Enunciado guiado | *"Enunciado do exercício F10."* |
+| Enunciado de um passo | *"Enunciado guiado do passo 3 do F10."* |
+| Dica | *"Dica para montar a frase de cada ação no passo 3 do F10, sem mostrar a resposta."* |
+| Travei | *"Travei no passo 4 do F10. O erro é este: (cole o erro inteiro)."* |
+| Correção | *"Corrija o exercício F10."* |
 
-1. **Faça:** crie a rota dentro de `ExigeAdmin` e o item “Auditoria” com selo ADMIN.
-   **Confira:** Ronaldo (Operador) não vê o item e recebe “Acesso negado” ao digitar `/auditoria`; Márcia vê a página.
-2. **Faça:** liste com `listarAuditoria({ limite: 25 })`, mais recente primeiro.
-3. **Faça:** em `entities/auditoria`, escreva a frase de cada ação a partir de `usuario`, `acao`, `alvo` e `detalhe`, com a data relativa.
-   **Confira:**
+## Arquivos
 
-```text
-{ acao: "PRODUTO_EDITADO", usuario: { nome: "Márcia" },
-  alvo: { descricao: "000402 – Nível de Alumínio 60 cm" }, detalhe: "Estoque mínimo: 3 → 1" }
-→ "Márcia editou 000402 – Nível de Alumínio 60 cm: Estoque mínimo: 3 → 1 · hoje 16:10"
+Base: `frontend/`.
+
+| Ação | Arquivo |
+|---|---|
+| Criar | `src/entities/auditoria/lib/frases.js` e `src/entities/auditoria/config/acoes.js` (rótulos); exportar no `index.js` (a API vem de F0) |
+| Criar | `src/pages/auditoria/index.js`, `ui/AuditoriaPage.jsx`, `ui/FiltrosAuditoria.jsx`, `ui/ListaAuditoria.jsx` (+ `.module.css`) |
+| Modificar | `src/app/router/router.jsx` (rota dentro de `ExigeAdmin`), `src/shared/config/rotas.js` (`auditoria: '/auditoria'`), `src/widgets/cabecalho/config/itensMenu.js` |
+| Criar | `e2e/auditoria.spec.js` |
+| Usar como modelo | `src/pages/historico/` (filtros na URL, lista e carregar mais) |
+
+## Regras
+
+**R1. Acesso.** Rota `/auditoria` só para Admin; item "Auditoria" com selo ADMIN. Operador não vê o item e recebe "Acesso negado" pela URL.
+
+**R2. Lista.** `listarAuditoria({ limite: 25 })`, mais recente primeiro. "Carregar mais" aumenta o limite em 25 (A.11 não tem página).
+
+**R3. Frase.** Autor, verbo, alvo e detalhe, com a data relativa. O texto exato segue o tom do brief.
+
+**R4. Filtros na URL.** Usuário, Ação (as oito de A.11 com rótulo legível) e Período (`de`, `ate`).
+
+**R5. Estados.** Carregando; erro com "Tentar de novo"; vazio.
+
+**R6. Frases no lugar certo.** As frases da auditoria ficam em `entities/auditoria`, separadas das do Histórico.
+
+## Passo a passo
+
+**1. Rota e menu (R1).** Confira com Ronaldo e com Márcia.
+
+**2. Lista (R2).**
+
+```json
+{ "chamada": "listarAuditoria({ limite: 25 })",
+  "item": { "id": 4, "acao": "PRODUTO_EDITADO", "dataHora": "2026-11-28T16:10:00", "usuario": { "id": 1, "nome": "Márcia" },
+            "alvo": { "tipo": "PRODUTO", "id": 6423817762, "descricao": "000402 – Nível de Alumínio 60 cm" }, "detalhe": "Estoque mínimo: 3 → 1" } }
 ```
 
-   O texto exato segue o tom do brief; o importante é ter autor, verbo, alvo e detalhe.
-   **Pense:** as frases do Histórico estão em `entities/movimentacao`; por que as da Auditoria não ficam lá?
-4. **Faça:** filtros Usuário, Ação (as oito de A.11 com rótulo legível) e Período, guardados na URL.
-   **Confira:** recarregar mantém os filtros; filtrar por `USUARIO_DESATIVADO` deixa só essas linhas.
-5. **Faça:** “Carregar mais” aumenta o limite em 25; estados de carregando, erro com “Tentar de novo” e vazio.
+**3. Frase (R3, R6).** Pense: as frases do Histórico estão em `entities/movimentacao`; por que as da Auditoria não ficam lá?
 
-## Exemplo verificável
-
-Como Márcia: edite o mínimo do Nível de Alumínio para 1 e desative um **usuário criado no próprio teste**. Não use o Valdir: F8 depende dele, e o contrato não tem reativação de usuário.
-
-```text
-Esperado no topo: frase de USUARIO_DESATIVADO (usuário de teste) e frase de PRODUTO_EDITADO (Nível de Alumínio)
-Filtro Ação = Produto editado → só a frase do Nível de Alumínio
+```json
+{ "item": "o do passo 2", "frase": "Márcia editou 000402 – Nível de Alumínio 60 cm: Estoque mínimo: 3 → 1 · hoje 16:10" }
 ```
 
-No fim, volte o mínimo do Nível para 3, porque F4 e #81 usam o valor do seed.
+**4. Filtros (R4).** Use o Histórico como modelo.
 
-## Teste
+```json
+[ { "url": "/auditoria?acao=USUARIO_DESATIVADO", "chamada": "listarAuditoria({ acao: 'USUARIO_DESATIVADO', limite: 25 })" },
+  { "url": "/auditoria?usuarioId=1&de=2026-11-28&ate=2026-11-28", "chamada": "listarAuditoria({ usuarioId: 1, de: '2026-11-28', ate: '2026-11-28', limite: 25 })" } ]
+```
 
-`e2e/auditoria.spec.js`: depois de editar um produto e desativar um usuário criado no teste, as duas frases aparecem no topo, e o filtro por ação deixa só uma. Siga a [regra de isolamento](../Mauro/F0-playwright.md#estado-isolado-por-cenário). Depende do [Playwright de Mauro](../Mauro/F0-playwright.md).
+**5. Estados (R5).** Confira os três, com o mock parado para o erro.
+
+**6. Teste `e2e/auditoria.spec.js`.**
+
+| Cenário | Confira |
+|---|---|
+| Editar o mínimo do Nível e desativar um **usuário criado no teste** | As duas frases no topo |
+| Filtro Ação = Produto editado | Só a frase do Nível |
+| Fim do teste | Mínimo do Nível de volta para 3 |
+
+Não desative o Valdir: F8 depende dele e não há reativação de usuário ([regra de isolamento](../Mauro/F0-playwright.md#estado-isolado-por-cenário)).
+
+```json
+npm run lint
+npm run build
+npm run e2e
+```
 
 ## Alternativa simples
 
-Repita a estrutura do Histórico (filtros na URL, lista, carregar mais) com outra entidade. Não generalize Histórico e Auditoria num só componente: os dados e as frases evoluem separadamente.
+Repita a estrutura do Histórico com outra entidade. Não generalize Histórico e Auditoria num componente só: os dados e as frases evoluem separados.

@@ -4,53 +4,93 @@
 **Contrato:** [F2 e A.4](../../PLANO-V1-BLING.md#exercício-f2--produto-do-bling)  
 **Entrega para:** ClauDiana (F4, F7), João (F9, #81) e Tiago (#81, reposição)
 
+O produto mudou de forma: a localização virou um texto só, o saldo pode ser negativo e o mínimo pode ser herdado. O ajuste fica concentrado na entidade `produto`, e as telas que a usam nem percebem.
+
 ## Posso começar quando
 
-Agora, preparando as mudanças pelo exemplo de A.4. A branch parte do hash da [base comum](../Alexandre/00-base-comum.md), e a validação no navegador usa o PR de leitura de [F0 de João](../Joao/F0-dados-api-mock.md).
+Agora, preparando as mudanças pelo exemplo de A.4. A branch parte do hash da [base comum](../Alexandre/00-base-comum.md), e a validação no navegador usa o PR de leitura de [F0](../Joao/F0-dados-api-mock.md).
 
 ## Posso concluir quando
 
-A entidade trabalha com uma localização em texto, reconhece saldo negativo, o selo “Negativo” tem texto e ícone, o cartão mostra o mínimo herdado e `e2e/produto.spec.js` passa. Conclua a mudança de formato do `CartaoProduto` **antes** de integrar a edição de [F7](F7-editar-inativar.md).
+A entidade trabalha com uma localização em texto, reconhece saldo negativo, o selo "Negativo" tem texto e ícone, o cartão mostra o mínimo herdado e `e2e/produto.spec.js` passa. Termine F2 **antes** de integrar a edição de [F7](F7-editar-inativar.md): os dois mexem no `CartaoProduto`.
 
-## Caminhos
+## Como pedir ao agente
 
-- [`entities/produto/model/situacao.js`](../../../frontend/src/entities/produto/model/situacao.js): hoje `quantidade <= 0` vira `ZERADO`
-- `entities/produto/lib/formatarLocalizacoes.js` e [`entities/produto/ui/SeloSituacao.jsx`](../../../frontend/src/entities/produto/ui/SeloSituacao.jsx)
-- [`widgets/cartao-produto/ui/CartaoProduto.jsx`](../../../frontend/src/widgets/cartao-produto/ui/CartaoProduto.jsx)
+Diga sempre em qual passo você está e cole o erro inteiro. O agente está em modo professor ([frontend/CLAUDE.md](../../../frontend/CLAUDE.md)): ele dá enunciado, dica e correção, não a solução.
 
-## Faça e confira
+| O quê | Como pedir |
+|---|---|
+| Começar uma conversa | *"Leia docs/PLANO-V1-BLING.md, frontend/CLAUDE.md e docs/sprint-c/ClauDiana/F2-produto-bling.md. Vou fazer o exercício F2."* |
+| Enunciado guiado | *"Enunciado do exercício F2."* |
+| Enunciado de um passo | *"Enunciado guiado do passo 2 do F2."* |
+| Dica | *"Dica para o passo 3 do F2, sem mostrar a resposta."* |
+| Travei | *"Travei no passo 1 do F2. O erro é este: (cole o erro inteiro)."* |
+| Correção | *"Corrija o exercício F2."* |
 
-1. **Faça:** troque `localizacoes` (lista) por `localizacao` (texto). Renomeie `formatarLocalizacoes` para `formatarLocalizacao`, atualize o `index.js` e quem a usa.
-   **Confira:** o Detalhe do Nível de Alumínio mostra “D2”; produto com `localizacao: null` mostra o texto de ausência já usado no cartão, não “null”.
-2. **Faça:** em `calcularSituacao`, acrescente `NEGATIVO` para quantidade menor que zero, antes de `ZERADO`; em `ordenarPorCriticidade`, ponha `NEGATIVO` antes de `ZERADO` e, em empate, ordene pelo nome e depois pelo ID, como o back faz em A.5.
-   **Confira:**
+## Arquivos
 
-```js
-calcularSituacao({ quantidade: -1, estoqueMinimoEfetivo: 10 }) // 'NEGATIVO'
-calcularSituacao({ quantidade: 0,  estoqueMinimoEfetivo: 10 }) // 'ZERADO'
-calcularSituacao({ quantidade: 2,  estoqueMinimoEfetivo: 3 })  // 'BAIXO'
+Base: `frontend/`.
+
+| Ação | Arquivo |
+|---|---|
+| Modificar | `src/entities/produto/model/situacao.js` (`calcularSituacao` e `ordenarPorCriticidade`) |
+| Criar | `src/entities/produto/lib/formatarLocalizacao.js` |
+| Deletar | `src/entities/produto/lib/formatarLocalizacoes.js` |
+| Modificar | `src/entities/produto/index.js` (exports novos) |
+| Modificar | `src/entities/produto/ui/SeloSituacao.jsx` (selo "Negativo") |
+| Modificar | `src/widgets/cartao-produto/ui/CartaoProduto.jsx` e quem usava `formatarLocalizacoes` |
+| Criar | `e2e/produto.spec.js` |
+
+## Regras
+
+**R1. Localização é texto.** `localizacoes` (lista) vira `localizacao` (texto ou `null`). A função passa a se chamar `formatarLocalizacao`.
+
+**R2. Situações.** `NEGATIVO` se `quantidade < 0` (antes de `ZERADO`); `ZERADO` se `== 0`; `BAIXO` se `0 < quantidade <= estoqueMinimoEfetivo`; senão `OK`. Em `ordenarPorCriticidade`, `NEGATIVO` vem antes de `ZERADO`; em empate, nome e depois ID (como A.5).
+
+**R3. Selo sem depender de cor.** "Negativo" com variante de erro, ícone e texto oculto "(estoque negativo)".
+
+**R4. Cartão.** Mostra a localização única; quantidade com sinal ("−1 un."); "Padrão: N un." quando `estoqueMinimo` é `null` (isso já existe: confira que continua).
+
+## Passo a passo
+
+**1. Localização (R1).** Renomeie a função, atualize o `index.js` e quem a usa. Confira: o Detalhe do Nível mostra "D2"; produto sem localização mostra o texto de ausência do cartão, não "null".
+
+**2. Situações (R2).**
+
+```json
+[ { "entrada": { "quantidade": -1, "estoqueMinimoEfetivo": 10 }, "calcularSituacao": "NEGATIVO" },
+  { "entrada": { "quantidade": 0, "estoqueMinimoEfetivo": 10 }, "calcularSituacao": "ZERADO" },
+  { "entrada": { "quantidade": 2, "estoqueMinimoEfetivo": 3 }, "calcularSituacao": "BAIXO" },
+  { "entrada": { "quantidade": 15, "estoqueMinimoEfetivo": 5 }, "calcularSituacao": "OK" } ]
 ```
 
-   **Pense:** quem mais chama `calcularSituacao` e passaria a deixar os negativos de fora? Procure no projeto e avise o dono daquela parte (por exemplo, a lista de zerados do Dashboard, de [Mauro](../Mauro/81-dashboard-e2e.md)).
-3. **Faça:** no `SeloSituacao`, acrescente o selo de erro “Negativo”, com ícone e texto oculto “(estoque negativo)”.
-   **Confira:** o selo é entendido sem cor: tem a palavra ou o texto oculto, e o ícone tem rótulo ou fica decorativo ao lado do texto.
-4. **Faça:** no `CartaoProduto`, mostre a localização única. O “Padrão: N un.” para `estoqueMinimo: null` já existe no cartão; só confira que continua funcionando com o formato novo.
-   **Confira:** a quantidade negativa aparece com sinal: “−1 un.”.
+Pense: quem mais chama `calcularSituacao` e passaria a deixar os negativos de fora? Procure no projeto e avise o dono (por exemplo, a lista de zerados do Dashboard, de [Mauro](../Mauro/81-dashboard-e2e.md)).
 
-## Exemplos verificáveis
+**3. Selo (R3).** Confira com o filtro de escala de cinza do DevTools: o estado continua legível pelo texto.
 
-```text
-Broca 5 mm (000103): "−1 un." · selo "Negativo" · mínimo "10 un."
-Nível de Alumínio (000402): "D2" · selo "Baixo" · mínimo "3 un."
-Mínimo herdado: com estoqueMinimo null e mínimo global 5 → "Padrão: 5 un."
+**4. Cartão (R4).**
+
+```json
+[ { "produto": "Broca Aço Rápido 5 mm (000103)", "mostra": { "quantidade": "−1 un.", "selo": "Negativo", "minimo": "10 un." } },
+  { "produto": "Nível de Alumínio 60 cm (000402)", "mostra": { "localizacao": "D2", "selo": "Baixo", "minimo": "3 un." } },
+  { "produto": "com estoqueMinimo null e global 5", "mostra": { "minimo": "Padrão: 5 un." } } ]
 ```
 
-No seed todos os produtos têm mínimo próprio. Para ver o mínimo herdado, use no teste a edição do mock (`PATCH /produtos/{id}` com `estoqueMinimo: null`, PR de demais rotas de F0) ou `page.route` só na leitura. Restaure o dado depois, porque F4 e #81 usam os mínimos do seed ([regra de isolamento](../Mauro/F0-playwright.md#estado-isolado-por-cenário)).
+No seed todos têm mínimo próprio. Para ver o herdado, edite um produto pelo mock (`PATCH /produtos/{id}` com `estoqueMinimo: null`) e restaure depois ([regra de isolamento](../Mauro/F0-playwright.md#estado-isolado-por-cenário)).
 
-## Teste
+**5. Teste `e2e/produto.spec.js`.**
 
-`e2e/produto.spec.js`: o Detalhe da Broca 5 mm mostra “−1 un.” e o selo “Negativo”; o do Nível de Alumínio mostra “D2” e o selo “Baixo”. Depende do [Playwright de Mauro](../Mauro/F0-playwright.md).
+| Cenário | Confira |
+|---|---|
+| Detalhe da Broca 5 mm | "−1 un." e selo "Negativo" |
+| Detalhe do Nível | "D2" e selo "Baixo" |
+
+```json
+npm run lint
+npm run build
+npm run e2e
+```
 
 ## Alternativa simples
 
-Mude as funções existentes da entidade; não crie um segundo modelo de produto para o Bling. A classificação do back (A.5) e a do front devem dar o mesmo resultado para o mesmo produto.
+Mude as funções da entidade; não crie um segundo modelo de produto. A classificação do front e a do back (A.5) devem dar o mesmo resultado.

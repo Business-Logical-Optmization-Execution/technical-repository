@@ -2,52 +2,94 @@
 
 **Cards:** #86, #88 · **Responsável:** Tiago  
 **Contrato:** [F1 e A.13](../../PLANO-V1-BLING.md#exercício-f1--limpeza-do-bloco-d-e-da-origem)  
-**Entrega para:** todo o front (menos arquivos mortos em conflito) e João (F9 ocupa o lugar de Divergências no menu)
+**Entrega para:** todo o front (menos arquivos mortos) e João (F9 ocupa o lugar de Divergências no menu)
+
+Remover código também é refatoração. Com o Bling como fonte única, as telas de divergência, importação e integração morrem, e a movimentação perde o conceito de origem e de estorno.
 
 ## Posso começar quando
 
-Alexandre anunciar a [base comum](../Alexandre/00-base-comum.md): a branch parte desse hash. A remoção não depende do mock novo nem do Spring. Só o teste automatizado depende do [Playwright de Mauro](../Mauro/F0-playwright.md).
+Alexandre anunciar a [base comum](../Alexandre/00-base-comum.md): a branch parte desse hash. A remoção não depende do mock novo nem do Spring; só o teste automatizado depende do [Playwright de Mauro](../Mauro/F0-playwright.md).
 
 ## Posso concluir quando
 
-As quatro páginas e as duas entidades saíram, o conceito de origem e estorno saiu das movimentações, `npm run lint` e `npm run build` passam e `e2e/menu.spec.js` passa.
+As quatro páginas e as duas entidades saíram, origem e estorno saíram das movimentações, `npm run lint` e `npm run build` passam e `e2e/menu.spec.js` passa.
 
-## Caminhos
+## Como pedir ao agente
 
-- Páginas: `pages/divergencias`, `pages/resolver-divergencia`, `pages/importar-produtos`, `pages/integracao-bling`
-- Entidades: `entities/divergencia`, `entities/integracao`
-- [`app/router/router.jsx`](../../../frontend/src/app/router/router.jsx), `shared/config/rotas.js`, [`widgets/cabecalho/config/itensMenu.js`](../../../frontend/src/widgets/cabecalho/config/itensMenu.js)
-- `entities/movimentacao`: `ui/SeloOrigem.jsx`, `ROTULOS_ORIGEM` e `ESTORNO` em [`config/motivos.js`](../../../frontend/src/entities/movimentacao/config/motivos.js), o caso `ESTORNO` em `lib/frases.js`
-- `widgets/ultimas-movimentacoes` (coluna “Origem”)
+Diga sempre em qual passo você está e cole o erro inteiro. O agente está em modo professor ([frontend/CLAUDE.md](../../../frontend/CLAUDE.md)): ele dá enunciado, dica e correção, não a solução.
 
-## Faça e confira
+| O quê | Como pedir |
+|---|---|
+| Começar uma conversa | *"Leia docs/PLANO-V1-BLING.md, frontend/CLAUDE.md e docs/sprint-c/Tiago/F1-limpeza.md. Vou fazer o exercício F1."* |
+| Enunciado guiado | *"Enunciado do exercício F1."* |
+| Enunciado de um passo | *"Enunciado guiado do passo 2 do F1."* |
+| Dica | *"Dica para achar sobras do passo 3 do F1, sem mostrar a resposta."* |
+| Travei | *"Travei no passo 1 do F1. O build deu este erro: (cole o erro inteiro)."* |
+| Correção | *"Corrija o exercício F1."* |
 
-1. **Faça:** apague as quatro páginas e as duas entidades; tire as rotas, as constantes de rota e os itens de menu.
-   **Confira:** `npm run build` passa. Um import esquecido aparece aqui como erro de módulo não encontrado.
-2. **Faça:** tire a coluna “Origem” das últimas movimentações, o `SeloOrigem`, `ROTULOS_ORIGEM`, o rótulo `ESTORNO` e o caso de estorno nas frases; atualize o `index.js` da entidade.
-   **Confira:** `npm run lint` não acusa variável ou import sem uso.
-   **Pense:** por que apagar o export do `index.js` é tão importante quanto apagar o arquivo?
-3. **Faça:** procure sobras pelo nome antes de abrir o PR.
-   **Confira:** a busca por `divergencia`, `integracao`, `importar`, `SeloOrigem` e `ESTORNO` em `frontend/src` não encontra código vivo.
-4. **Faça:** abra o menu como Márcia.
-   **Confira:** sem Divergências, Integração e Importar; `/divergencias` mostra “Página não encontrada”.
+## Arquivos
 
-## Validar antes do Playwright
+Base: `frontend/src/`.
 
-Enquanto o Playwright de F0 não estiver configurado:
+| Ação | Arquivo |
+|---|---|
+| Deletar | `pages/divergencias/`, `pages/resolver-divergencia/`, `pages/importar-produtos/`, `pages/integracao-bling/` |
+| Deletar | `entities/divergencia/`, `entities/integracao/` |
+| Deletar | `entities/movimentacao/ui/SeloOrigem.jsx` |
+| Modificar | `app/router/router.jsx` (rotas e imports das páginas apagadas) |
+| Modificar | `shared/config/rotas.js` (`divergencias`, `divergencia`, `importar`, `integracao`) |
+| Modificar | `widgets/cabecalho/config/itensMenu.js` (três itens) |
+| Modificar | `entities/movimentacao/config/motivos.js` (`ROTULOS_ORIGEM` e `ESTORNO`), `entities/movimentacao/lib/frases.js` (caso de estorno), `entities/movimentacao/index.js` |
+| Modificar | `widgets/ultimas-movimentacoes/ui/UltimasMovimentacoes.jsx` (coluna "Origem") |
+| Criar | `frontend/e2e/menu.spec.js` |
 
-```text
-npm run lint    → sem erro (os avisos já existentes ficam registrados no PR)
-npm run build   → build concluído
-Navegador       → menu limpo e "Página não encontrada" em /divergencias
+## Regras
+
+**R1. Apagar, não esconder.** Nada de código comentado ou páginas escondidas por flag. O Git guarda a versão antiga.
+
+**R2. API pública limpa.** Ao apagar um arquivo, tire também o export do `index.js` do slice.
+
+**R3. Rota antiga cai em "Página não encontrada".** `/divergencias` passa a mostrar a página de rota inexistente.
+
+**R4. Teste manual não fecha o aceite.** Lint, build e o navegador permitem revisar e fazer merge da limpeza; o aceite de F1 só fecha com `e2e/menu.spec.js`.
+
+## Passo a passo
+
+**1. Páginas, entidades, rotas e menu (R1, R2).** Apague e ajuste os arquivos. Confira: o build passa; um import esquecido aparece como erro de módulo não encontrado.
+
+```json
+npm run build
 ```
 
-Isso permite revisar e fazer merge da limpeza. O aceite de F1 só fecha com o teste automatizado; a conferência manual não substitui `e2e/menu.spec.js`.
+**2. Origem e estorno (R2).** Tire a coluna "Origem", o `SeloOrigem`, `ROTULOS_ORIGEM`, o rótulo `ESTORNO` e o caso de estorno nas frases. Pense: por que apagar o export do `index.js` importa tanto quanto apagar o arquivo?
 
-## Teste
+```json
+npm run lint
+```
 
-`e2e/menu.spec.js`: como Márcia, o menu não tem Divergências, Integração nem Importar; `/divergencias` mostra “Página não encontrada”.
+**3. Procurar sobras.** Confira: nenhuma ocorrência em código vivo.
+
+```json
+git grep -n -i -E "divergencia|integracao|importar|SeloOrigem|ESTORNO|ROTULOS_ORIGEM" -- frontend/src
+```
+
+**4. Conferir como Márcia (R3).**
+
+```json
+{ "menu": "sem Divergências, Integração com o Bling e Importar produtos", "url": "/divergencias", "tela": "Página não encontrada" }
+```
+
+**5. Teste `e2e/menu.spec.js` (R4).** Quando o Playwright de F0 estiver configurado:
+
+| Cenário | Confira |
+|---|---|
+| Márcia abre o menu | Sem Divergências, Integração e Importar |
+| Abrir `/divergencias` | "Página não encontrada" |
+
+```json
+npm run e2e
+```
 
 ## Alternativa simples
 
-Apague; não comente o código nem deixe páginas escondidas por flag. O histórico do Git guarda a versão antiga.
+Apague. Não deixe páginas escondidas nem código comentado.
