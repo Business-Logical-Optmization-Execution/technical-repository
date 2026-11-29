@@ -10,13 +10,13 @@ A conciliação deixa de existir, porque não há mais dois números para compar
 
 O que fica nosso é o que o Bling não sabe: quem fez cada operação, por que fez e se o número faz sentido. Esse é o diferencial do produto: histórico, auditoria e análise de estoque. Em uma frase: o Bling guarda o número, e o Portal guarda a história.
 
-O Portal só origina dois tipos de movimento: entrada por abastecimento e saída por avaria. As vendas acontecem 100% no Bling, então as duas fontes não disputam o mesmo estado.
+O Portal registra entradas, saídas e ajustes por contagem. No cadastro com quantidade inicial positiva também lança um balanço, registrado como saldo inicial. As vendas acontecem no Bling e afetam o mesmo saldo; não aparecem no histórico do Portal.
 
 ## Escopo desta entrega
 
-A V1 é um projeto completo em que o Portal conversa com o back, e o back conversa com o mock do Bling (`mock-bling-api`), feito nos moldes dos endpoints reais. O mock segue a especificação oficial à risca: para usar o Bling real, basta implementar o autenticador OAuth2 e trocar a URL base.
+A V1 integra Portal, back e mock do Bling (`mock-bling-api`) para produtos simples movimentados em unidades inteiras. Os contratos versionados cobrem as operações usadas; a troca pelo serviço real exige OAuth2, controle de cota e homologação das hipóteses do mock, inclusive saldos fracionários e reservas.
 
-Segurança, OAuth2 do Bling real, funcionamento sem conexão e validações de integridade ficam para depois da V1.
+Segurança, OAuth2 do Bling real, funcionamento sem conexão e a recuperação automática de operações incertas ficam para depois da V1. Distinguir recusa, cadastro parcial e resultado incerto, e orientar a conferência sem reenvio, já vale na V1.
 
 Entrega em **8/12/2026**. Código e teste andam juntos: cada exercício do plano termina com o teste do que fez.
 
@@ -36,16 +36,17 @@ Entrega em **8/12/2026**. Código e teste andam juntos: cada exercício do plano
 | --- | --- |
 | Fonte do saldo e do cadastro | O Bling (na V1, o mock), sempre. |
 | Operações de produto | Todas as da v1, feitas no Bling pelo Portal: cadastrar, editar, inativar, entrada, saída e ajuste por contagem. |
-| Movimentos que o Portal origina | Entrada por abastecimento e saída por avaria. Vendas são 100% Bling. |
+| Movimentos que o Portal origina | Entrada, saída, ajuste por contagem e saldo inicial. Vendas são 100% Bling. |
 | Motivos de saída | Só **Avaria** e **Outro**. "Outro" exige descrição. |
 | Localização | Uma só, em texto, igual ao campo `estoque.localizacao` do Bling. |
 | Depósito | O depósito marcado como padrão na conta do Bling (`padrao: true` em `GET /depositos`). |
 | Saldo exibido e usado nas regras | O saldo **físico** desse depósito (`saldoFisicoTotal`). |
-| Mínimo de estoque | O `estoque.minimo` do produto no Bling. Quando ele é 0 ou ausente, vale o mínimo global das nossas Configurações. *(Assumido; trocar se o grupo decidir diferente.)* |
-| Antes de uma operação que muda saldo | Um GET do saldo no Bling, para gravar o saldo de antes no histórico. |
-| Bling fora do ar | A operação falha com uma mensagem clara e nada é gravado. A fila de diferenças fica para depois. |
+| Mínimo de estoque | Zero ou ausente herda o mínimo global. Zero no produto não desliga o alerta. |
+| Busca e foto | Buscar por nome, SKU ou localização, sem distinguir acentos ou caixa. A URL da foto é editável e deve sobreviver à releitura do detalhe. |
+| Antes e depois | Nas movimentações, registrar o saldo lido no depósito padrão e o saldo calculado. A leitura e o lançamento não são atômicos frente a vendas externas. |
+| Falha de escrita | Distinguir recusa confirmada, cadastro parcialmente concluído e resultado desconhecido. O que foi feito responde 201 com aviso (cadastro sem saldo inicial; lançamento confirmado no Bling sem histórico gravado no Portal); o que não foi feito ou não se confirma responde com erro, os campos errados e um identificador (`resultado` e os IDs conhecidos). Não oferecer reenvio quando o Bling pode já ter aplicado a escrita. |
 | Autenticação com o Bling | O token fixo do mock, em variável de ambiente do back. O OAuth2 do Bling real fica para depois. |
-| Autor das ações | O front envia o id do usuário logado no cabeçalho `X-Usuario-Id`. É uma decisão de POC, sem segurança, até existir token. |
+| Autor das ações | Autoria declarada, não autenticada. Nas escritas auditadas, exigir `X-Usuario-Id`; em movimentações e criação de aviso, exigir `usuarioId` no corpo e rejeitar divergência com o cabeçalho (400). Resolver aviso não registra o resolvedor. |
 | Diferenciais | Histórico, auditoria e análise de estoque, feitos com os dados que o Bling devolve. |
 | Ferramentas de teste | JUnit, Mockito e JaCoCo no back; Playwright no E2E. Escritos dentro de cada exercício, não em uma fase separada. |
 | Mock do Bling | Concluído em 28/11: Produtos, Depósitos e Estoques, conferidos contra a especificação oficial. O padrão de `filtroSaldoEstoque` é só saldo positivo, e o back consulta os três valores (Apêndice B do plano). |
@@ -70,15 +71,15 @@ A API v3 cobre todos os nossos fluxos, mas o estoque fica na tag Estoques, não 
 
 Consequências:
 
-- **O mock do Bling precisa crescer antes de tudo.** Hoje ele cobre só a tag Produtos e precisa ganhar Depósitos e Estoques.
+- **O mock já cobre Produtos, Depósitos e Estoques.** A geração da imagem principal a partir da mídia gravada ainda precisa de ajuste e teste para B5.
 - **O registro de autoria é nosso.** No Bling, todo lançamento aparece feito pela mesma integração.
-- **O gráfico de entradas e saídas do Dashboard só conhece o que o Portal fez,** porque o Bling não devolve a lista de lançamentos.
+- **O Dashboard só conhece o histórico do Portal.** Para produtos sem saldo, exibe a última movimentação registrada no Portal ou “Sem data registrada”; não estima há quanto tempo o estoque está zerado.
 - **Limite de requisições:** 3 por segundo e 120 mil por dia, segundo a documentação do mock. O mock simula o erro 429 quando configurado.
 - **Troca para o Bling real:** URL base `https://api.bling.com.br/Api/v3` (a do mock é `http://<host>:3002/Api/v3`) e o fluxo OAuth2 no lugar do token fixo.
 
 ## Nosso banco
 
-O banco deixa de guardar produtos e passa a guardar só o que o Bling não tem. O esquema completo está no Apêndice D do plano.
+O v6 parte de um volume novo de demonstração, sem migrar nem apagar volumes v5. O esquema completo está no Apêndice D do plano.
 
 | Fica ou entra | O que guarda |
 | --- | --- |
@@ -97,7 +98,6 @@ A tabela `campanhas` continua no esquema, sem uso na V1.
 
 ## Pontos em aberto
 
-- [ ] **Mínimo padrão:** confirmar a regra assumida acima.
 - [x] **Mock do Bling:** a trilha M foi feita pelo agente em 28/11. Vale o Alexandre revisar, porque o pacote é dele.
 
 ## Depois da V1
@@ -106,8 +106,8 @@ A tabela `campanhas` continua no esquema, sem uso na V1.
 - **Bling real:** OAuth2 com renovação de token, credenciais guardadas de forma protegida e limite de requisições respeitado no back.
 - **Funcionamento sem conexão:** fila de diferenças (+3, −1) enviada na reconexão, com o ajuste por contagem bloqueado durante a queda.
 - **Cópias do catálogo:** antes de cada operação destrutiva e periódicas, para desfazer, para ler sem conexão e para detectar mudanças feitas fora do Portal.
-- **Integridade:** tratamento de operações com resultado incerto e de envios recusados pelo Bling.
-- **Reposição por fornecedor no Dashboard:** depende de `GET /produtos/fornecedores` no mock (opcional na V1).
+- **Integridade:** recuperação automática de operações com resultado incerto (conciliação com o Bling e retentativa idempotente). Na V1, o Portal só distingue os casos e orienta a conferência (Apêndice A.1 do plano).
+- **Reposição por fornecedor no Dashboard:** opcional na V1. O detalhe já traz `fornecedor.contato`; o agrupamento usa o ID desse contato, não o ID do vínculo produto–fornecedor.
 - **Campanhas:** banco de imagens e textos para banners de incentivo aos funcionários.
 - **Estado da conexão:** tela para conectar e reconectar a conta do Bling.
 

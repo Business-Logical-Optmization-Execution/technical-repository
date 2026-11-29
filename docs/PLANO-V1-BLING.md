@@ -2,7 +2,7 @@
 
 Atualizado em 28/11/2026. As decisões que este plano executa estão em [`DECISOES-PORTAL-BLING.md`](DECISOES-PORTAL-BLING.md).
 
-O Portal deixa de ter estoque próprio e passa a operar direto no Bling. Na V1, o Bling é o mock `mock-bling-api`, que segue a especificação oficial à risca. Para usar o Bling real, basta implementar o autenticador OAuth2 e trocar a URL base.
+O Portal deixa de ter estoque próprio. A V1 usa o `mock-bling-api` e os recortes versionados de Produtos, Depósitos e Estoques. OAuth2, controle de cota e homologação na conta real ficam para depois.
 
 ## Sumário
 
@@ -30,7 +30,7 @@ O Portal deixa de ter estoque próprio e passa a operar direto no Bling. Na V1, 
 - **As regras da seção 0.3 do `PLANO-FRONTEND.md` continuam valendo**, com três exceções:
   1. **O trabalho agora é paralelo:** cada exercício declara do que depende e pode ser pego por qualquer pessoa assim que as dependências estiverem prontas.
   2. **A regra 8 está suspensa para os exercícios que a citam:** F0 altera o mock do front, a trilha B altera o backend e a trilha M altera o mock do Bling.
-  3. **Playwright, JUnit, Mockito e JaCoCo estão liberados** (regra 6).
+  3. **Playwright, JUnit, Mockito e JaCoCo estão liberados e são obrigatórios** (regra 6): não precisam de autorização. Qualquer outra biblioteca exige aprovação da pessoa responsável pela tarefa.
 - **Cada exercício traz Conceito, Onde, Depende de, Etapas e Validação.** Ao pedir um enunciado, o agente transforma as etapas em passos guiados, como na seção 0.5 do `PLANO-FRONTEND.md`.
 - **Código e teste andam juntos.** Cada exercício termina com a etapa 🧪, que escreve o teste do que acabou de ser feito. Um exercício só está pronto quando o teste dele passa.
 
@@ -80,7 +80,7 @@ flowchart LR
     N -.->|desenvolvimento| FM[Mock do front<br/>json-server :3001]
     S --> DB[(MySQL<br/>usuários, histórico,<br/>auditoria, avisos)]
     S -->|Bearer + /Api/v3| BM[Mock do Bling<br/>Express :3002]
-    BM -.->|deploy oficial:<br/>trocar a URL e o autenticador| BR[api.bling.com.br/Api/v3]
+    S -.->|após homologação e OAuth2| BR[api.bling.com.br/Api/v3]
 ```
 
 - **Front → back:** o front continua chamando só `/api/...`. Nada no front sabe que o Bling existe.
@@ -97,7 +97,7 @@ flowchart LR
 | Localização | Uma só, em texto (`estoque.localizacao`). |
 | Mínimo | `estoque.minimo` do Bling; se for 0 ou ausente, vale o mínimo global das Configurações. |
 | Motivos de saída | `AVARIA` e `OUTRO`. |
-| Bling fora do ar | A operação falha com mensagem e nada é gravado. |
+| Falha de escrita | Recusa confirmada, sucesso parcial e resultado incerto têm mensagens e ações distintas (A.1 e A.4). |
 | Autor das ações | Cabeçalho `X-Usuario-Id`, enviado pelo front em toda requisição depois do login. |
 
 ### 1.3 O que já está pronto e não muda
@@ -152,6 +152,10 @@ flowchart LR
     M3 --> B6
     M4 --> I1[I1 Stack no Docker]
     B0 --> I1
+    B2 --> I1
+    B6 --> B5
+    B9 --> B5
+    F0 --> F1
     I1 --> I2[I2 Integração por rota]
     I2 --> I3[I3 Roteiro da demonstração]
     I2 --> I4[I4 Planilha de UAT]
@@ -164,8 +168,8 @@ A trilha M está concluída (seção 3), e o Apêndice A fecha o contrato. Tudo 
 | Pode começar já | Por quê |
 | --- | --- |
 | B0, B1, B3 | B1 e B2 já têm as rotas de depósitos e produtos no mock. B3 só mexe no banco e nas entidades. |
-| F0, F1 | F0 desbloqueia toda a trilha F; F1 é só remoção. |
-| I1 | O mock já está no compose; falta o back (B0). |
+| F0, limpeza de F1 | F1 pode remover as páginas em paralelo; seu aceite usa a infraestrutura de F0. |
+| Preparação de I1 | Os quatro serviços já sobem; o aceite de status depende de B0, B1 e B2. |
 
 ### 2.3 Sugestão de distribuição para cinco pessoas
 
@@ -177,7 +181,7 @@ A trilha M está concluída (seção 3), e o Apêndice A fecha o contrato. Tudo 
 | 4 · Front, telas | F5 (após F0) | F6, F7, F8, F10, F11 |
 | 5 · Qualidade e integração | Revisão dos PRs, apoio aos 🧪 do back | I1, I2, I4, B10, cobertura até 50% |
 
-Com quatro pessoas, a pessoa 5 sai e as revisões e a trilha I são divididas entre todos. Os exercícios podem trocar de dono sem prejuízo, porque cada um declara as suas dependências.
+Com quatro pessoas, a pessoa 5 sai e as revisões e a trilha I são divididas entre todos. Os exercícios podem trocar de dono sem prejuízo, porque cada um declara as suas dependências. A distribuição usada na Sprint C, para as seis pessoas do grupo, está em [`docs/sprint-c/`](sprint-c/README.md).
 
 ### 2.4 Cronograma até 8/12
 
@@ -185,13 +189,13 @@ Com quatro pessoas, a pessoa 5 sai e as revisões e a trilha I são divididas en
 | --- | --- | --- | --- |
 | Seg 30/11 | B0, B1, B3 | F0, F1, F2 | Revisão dos PRs do dia |
 | Ter 1/12 | B2 → B4 · B6 | F3, F5, F4 | Apoio aos 🧪 de B1 e B3 |
-| Qua 2/12 | B5 · B8 | F6, F7, F8 | I1 (stack no Docker) |
-| Qui 3/12 | B7 · B9 | F9, F10, F11, F12 | I2 nas rotas prontas |
+| Qua 2/12 | B9 · B8 | F6, F7, F8 | I1 (stack no Docker) |
+| Qui 3/12 | B5 · B7 | F9, F10, F11, F12 | I2 nas rotas prontas |
 | **Sex 4/12** | **Congelamento de funcionalidades:** só integração, correção e teste | | |
 | Seg 7/12 | Cobertura até 50%, B10 | Ajustes de UI e acessibilidade | I2 completo, Playwright contra o Spring, I3, I4 |
 | **Ter 8/12** | **Entrega** | | |
 
-O fim de semana de 5 e 6/12 é a reserva. Se B3 ou B4 passarem de terça, o primeiro corte é a Auditoria (B9 e F10).
+O fim de semana de 5 e 6/12 é a reserva. Se B3 ou B4 atrasarem, retirar primeiro a reposição agrupada por fornecedor. Auditoria não é corte de prazo.
 
 ### 2.5 Cortes combinados
 
@@ -200,20 +204,20 @@ O fim de semana de 5 e 6/12 é a reserva. Se B3 ou B4 passarem de terça, o prim
 | M0 e M5 | Feitos junto com a trilha M (o contrato reforça a fidelidade ao Bling). |
 | B10 | Só a seção do README e o Swagger das rotas novas. |
 | Reposição por fornecedor no Dashboard (⭐ de B7 e F12) | Opcional; só se sobrar tempo. |
-| Auditoria (B9 e F10) | Fica no plano; é o primeiro corte se o back atrasar. |
+| Auditoria (B9 e F10) | Obrigatória: gravação, consulta e tela. |
 
 ### 2.6 Regras de convivência
 
 - **Uma branch por exercício** (`feat/f3-busca`, `feat/b6-movimentacoes`), com PR para a `development`.
-- **Antes de começar, a `development` recebe a `main`**, que está à frente com o PR #30, a centralização do Docker e o mock do Bling.
+- **Base comum:** antes de abrir os exercícios, conferir se `development` contém o mock de Produtos (PR #31), a ampliação de Depósitos/Estoques e Docker (`913e8d9`) e este plano. O PR #30 sozinho não contém esses recursos.
 - **O contrato é o Apêndice A.** Qualquer mudança nele é combinada com quem faz o lado oposto e registrada no apêndice no mesmo PR.
-- **Arquivos compartilhados:** F0 cria todas as funções de API do front de uma vez, e B3 cria todas as entidades do back. Assim os outros exercícios não disputam esses arquivos.
+- **Arquivos compartilhados:** F0 cria as funções de API do front (exceto `listarAvisos`, `criarAviso` e `resolverAviso`, criadas em F8), e B3 cria todas as entidades do back. Assim os outros exercícios não disputam esses arquivos.
 
 ---
 
 ## 3. Trilha M — Mock do Bling
 
-> **Regra de ouro da trilha:** o mock obedece a especificação oficial ([OpenAPI v3](https://developer.bling.com.br/build/assets/openapi-Dfpp2fup.json)) sem adaptar nada ao Portal. Nomes de campo, envelopes `data` e `error`, status, parâmetros e tipos são os do Bling. Quando a especificação não define um comportamento, o mock escolhe o mais conservador e registra a hipótese na seção "Limitações e pendências" do README dele, como já faz hoje.
+> **Referência da trilha:** implementar os campos, envelopes, status, parâmetros e tipos dos recortes do [OpenAPI v3](https://developer.bling.com.br/build/assets/openapi-Dfpp2fup.json). O README distingue comportamentos verificados e hipóteses locais. Aprovação nas suítes do mock não substitui homologação real.
 
 ### ✅ Situação: concluída em 28/11/2026
 
@@ -224,7 +228,7 @@ A trilha foi implementada pelo agente. Os exercícios abaixo ficam como registro
 | As 4 operações de Depósitos e as 4 de Estoques, além das 9 de Produtos que já existiam | `mock-bling-api/src/domain/{depositos,estoques}`, `src/routes/` | `npm test` em `mock-bling-api`: 67 testes passando (49 antigos e 18 novos) |
 | Recorte oficial das tags Depósitos e Estoques e suíte de aceitação que valida cada resposta contra os schemas | `tests/contract/bling-estoques/` | `npm test` e `node scripts/verify-slice.mjs` na pasta: 3 testes e recorte verificado |
 | Seed com 2 depósitos (o `1` é o padrão), coleção de lançamentos e fornecedor em 11 produtos | `mock-bling-api/db.seed.json` | Testes de seed e `test/fornecedor.test.mjs` |
-| Serviço `bling-mock` no compose, com volume próprio e healthcheck | `mock-bling-api/Dockerfile`, `docker-compose.yml` | `docker compose up --build bling-mock` e `curl http://localhost:3002/health` *(não executado: o Docker estava desligado)* |
+| Serviço `bling-mock` no compose, com volume próprio e healthcheck | `mock-bling-api/Dockerfile`, `docker-compose.yml` | Stack v5 validado em projeto isolado: quatro serviços, front HTTP 200, login via nginx/Spring/MySQL, `/health` ok e saldo 2 no mock. `/api/bling/status` ainda dá 404, como esperado antes de B1. |
 | Documentação | `mock-bling-api/README.md`, `docs/mock-bling-api.md`, `tests/contract/bling-estoques/README.md` | — |
 
 Comportamentos que o back precisa conhecer:
@@ -327,14 +331,14 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 
 ### Exercício B0 — Configuração 🧱
 
-**Conceito:** URL e token do Bling vêm de variáveis de ambiente; trocar o mock pelo Bling real não muda código.
+**Conceito:** URL e token do mock vêm do ambiente; o autenticador do Bling real será outro.
 **Onde:** `application.properties`, `docker-compose.yml` (serviço `backend`), `.env.example`
 **Depende de:** nada (o compose depende de M4 para subir junto)
 
 **Etapas**
 1. Acrescente `bling.api.url`, `bling.api.token` e os tempos limite ao `application.properties`, como no Apêndice E.2.
 2. Acrescente `BLING_API_URL` e `BLING_API_TOKEN` ao serviço `backend` do compose e ao `.env.example`, e faça o `backend` depender do `bling-mock` (Apêndice E.1).
-3. 🧪 Prepare os testes: confira que JUnit 5, Mockito e o `spring-test` estão no classpath de teste (vêm com os starters de teste do Spring Boot que o `pom.xml` já tem) e acrescente o plugin JaCoCo, com o relatório em `target/site/jacoco` e a regra de cobertura mínima de 50% (Apêndice E.5).
+3. 🧪 Use o JUnit Jupiter gerenciado pelo Spring Boot (6.0.3 no BOM 4.1.1), Mockito e `spring-test`. Teste a configuração padrão e por ambiente e faça o Surefire falhar com zero testes. Gere o relatório JaCoCo desde B0; a regra obrigatória de 50% entra em B10 (E.5). O Dockerfile atual roda `package`; execute `verify` para medir e verificar cobertura.
 
 **Validação:** a aplicação sobe com e sem as variáveis definidas; `./mvnw verify` roda os testes e gera o relatório do JaCoCo.
 
@@ -351,7 +355,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 4. Crie `GET /bling/status` (Apêndice A.12), que chama `GET /depositos` e responde se a conexão funciona.
 5. 🧪 Teste o `BlingClient` com `MockRestServiceServer` (do `spring-test`, ligado ao `RestClient.Builder`): o token vai no cabeçalho, o envelope `data` é lido, e 400 com `fields`, 401, 404, 429 e falha de conexão viram a `BlingException` certa. Teste a tradução no `GlobalExceptionHandler` com `@WebMvcTest`.
 
-**Validação:** os testes passam; com o mock no ar, `GET /bling/status` responde `conectado: true`; com o token errado, 502; com o mock parado, 503; com `BLING_MOCK_QUOTA=second` e quatro chamadas rápidas, 429.
+**Validação:** os testes passam; com o mock no ar, `GET /bling/status` responde `conectado: true`; com o token errado, 502; com o mock parado, 503; com `BLING_MOCK_QUOTA=second`, 429 desde a primeira chamada autorizada. O mock injeta a falha, não conta chamadas.
 
 ### Exercício B2 — Depósito padrão
 
@@ -362,7 +366,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 **Etapas**
 1. Crie `DepositoService.depositoPadrao()`, que chama `GET /depositos?situacao=1`, escolhe o que tem `padrao: true` e guarda o resultado.
 2. Sem depósito padrão, lance o erro 502 "Nenhum depósito padrão configurado no Bling.".
-3. Inclua o depósito padrão na resposta de `GET /bling/status`.
+3. Em `GET /bling/status`, consulte o Bling a cada chamada e atualize o depósito em cache. Teste parar o mock depois de preencher o cache: o status deve responder 503.
 4. 🧪 Com Mockito no lugar do `BlingClient`: escolhe o depósito com `padrao: true`, chama o Bling uma vez só nas chamadas seguintes e lança o erro quando não há padrão.
 
 **Validação:** os testes passam; `GET /bling/status` mostra `depositoPadrao: { "id": 1, "descricao": "Depósito Geral" }`.
@@ -370,7 +374,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 ### Exercício B3 — Banco v6 e limpeza
 
 **Conceito:** o esquema muda junto com as entidades, porque o Hibernate só valida (`ddl-auto=validate`).
-**Onde:** `backend/database/script-banco-v6.sql`, `zz-seed-demo.sql`, `entity/`, `repository/`, e a remoção do que dependia de produto, categoria e fornecedor
+**Onde:** `backend/database/Dockerfile` (copiar v6 em vez de v5), `script-banco-v6.sql`, `zz-seed-demo.sql`, entidades, repositórios, queries JPQL, filtros, controllers, DTOs e mappers que referenciam produto.
 **Depende de:** nada. **Faça cedo:** B4 a B9 dependem dele.
 
 **Etapas**
@@ -381,7 +385,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 5. Onde um service ainda precisar de produto (movimentações, dashboard, avisos), deixe o método respondendo 501 com um comentário apontando o exercício que o refaz.
 6. 🧪 Testes unitários dos mappers de movimentação e de aviso (a cópia do código e do nome vai para o DTO) e dos enums novos. Apague os testes que dependiam das classes removidas.
 
-**Validação:** os testes passam; `docker compose down -v` seguido de `docker compose up --build` sobe o back sem erro de validação do esquema, e o login com a Márcia funciona.
+**Validação:** em projeto Compose de demonstração com volumes novos, o Hibernate valida o v6 e Márcia entra. Aceitar `produto_id=6423817753` (`BIGINT` no banco, `Long` inclusive nos filtros e resumos Java) e saldos históricos negativos. Em B6, ajustar a Broca 5 mm de −1 para 0 e consultar esse registro pelo ID grande. Não migrar nem apagar o volume v5 do grupo. Depois do merge, o back v6 não sobe contra o volume v5: o grupo passa a usar no dia a dia um projeto Compose v6 próprio.
 
 ### Exercício B4 — Produtos: leitura
 
@@ -391,10 +395,10 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 
 **Etapas**
 1. Reescreva `GET /produtos/{id}`: busca o detalhe no Bling, o saldo físico no depósito padrão e monta o `Produto` com o mapeamento do Apêndice A.4.
-2. Reescreva `GET /produtos` com `termo`, `situacao`, `pagina` e `limite`: lista no Bling com `filtroSaldoEstoque` 0, 1 e 2 (o padrão do Bling traz só saldo positivo), junta os resultados, pagina do nosso lado e busca os detalhes e os saldos da página (Apêndice B).
-3. Se a busca por nome não achar nada e o termo não tiver espaço, tente pelo código (`codigos[]`).
+2. Percorra todas as páginas de cada filtro de saldo e deduplique por ID. Carregue os detalhes necessários à busca por localização; aplique a busca do Apêndice A.4 e ordene antes de recortar a página do Portal. Busque os saldos da página.
+3. Teste a busca por nome sem acento, SKU com zeros iniciais e localização; com mais de 100 itens de um mesmo filtro, confira páginas consecutivas sem omissões nem duplicatas.
 4. Calcule `estoqueMinimoEfetivo` com o mínimo do Bling ou, se for 0 ou ausente, com o mínimo global.
-5. 🧪 Com Mockito no lugar do `BlingClient`: o mapeamento do Apêndice A.4 campo a campo, o mínimo global quando o do Bling é 0, a busca pelo código quando o nome não acha nada, saldo ausente nas duas consultas vira 0, saldo negativo vem da consulta com filtro 2, e produto inexistente vira 404.
+5. 🧪 Com Mockito: valide o mapeamento de A.4, mínimo global quando o do Bling é 0, busca por SKU, saldo 0 quando ausente nas duas consultas bem-sucedidas, negativo no filtro 2 e 404 para produto inexistente. Uma consulta de saldo que falhou não equivale a saldo zero.
 
 **Validação:** os testes passam; `GET /produtos?termo=nível` devolve o Nível de Alumínio com `quantidade: 2`, `localizacao: "D2"` e `estoqueMinimoEfetivo: 3`; `GET /produtos?termo=000402` devolve o mesmo produto; um id inexistente responde 404.
 
@@ -402,13 +406,13 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 
 **Conceito:** cadastrar com saldo inicial são duas chamadas ao Bling, e a segunda vira a primeira linha do histórico.
 **Onde:** `ProdutoController`, `ProdutoService`, DTOs de criação e edição
-**Depende de:** B4 (e combine com B6 o método que registra a movimentação de saldo inicial, e com B9 o que registra a auditoria)
+**Depende de:** B4, B6 e B9. Para a foto, B5 inclui ajustar no mock a leitura da imagem principal após gravar mídia e cobrir o fluxo no contrato de Produtos.
 
 **Etapas**
 1. `POST /produtos`: recuse código repetido (409) consultando `codigos[]`, crie no Bling com `tipo: "P"`, `formato: "S"` e `situacao: "A"` e, se `quantidadeInicial > 0`, lance um balanço (`B`) no depósito padrão e registre `SALDO_INICIAL`.
 2. `PATCH /produtos/{id}`: envie ao Bling só os campos recebidos, recuse produto inativo (422) e código de outro produto (409).
 3. `POST /produtos/{id}/inativar`: `PATCH /produtos/{id}/situacoes` com `situacao: "I"`; produto já inativo responde 422.
-4. Registre a auditoria das três ações, com o detalhe dos campos alterados na edição.
+4. Registre a auditoria das três ações, inclusive a criação confirmada se o balanço posterior falhar. Para POST/PATCH bem-sucedido, use o ID retornado para reler detalhe e saldo e montar o `Produto`. Teste criar e editar foto, recarregar o detalhe e encontrar a nova URL. Teste 409 no cadastro e na edição com os SKUs `000103` e `000104`.
 5. 🧪 Com Mockito: código repetido responde 409 sem criar no Bling; saldo inicial chama o lançamento `B` e registra `SALDO_INICIAL`; quantidade inicial 0 não lança; a edição envia só os campos recebidos; inativar um inativo responde 422.
 
 **Validação:** os testes passam; cadastrar "Trena 3 m", código `000403`, com quantidade inicial 4, faz o produto aparecer na busca com 4 unidades e no histórico como saldo inicial; editar o mínimo para 6 aparece na auditoria como "Estoque mínimo: padrão → 6"; inativar o tira da busca.
@@ -426,7 +430,9 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 4. Crie `GET /movimentacoes/produtos`, com os produtos que já tiveram movimentação, para o filtro do Histórico.
 5. 🧪 Com Mockito: saída maior que o saldo responde 422 e `verify(blingClient, never())` no lançamento; entrada, saída e ajuste calculam o saldo antes e depois; o texto de `observacoes` sai sem partes vazias e com no máximo 255 caracteres; falha no Bling não grava a movimentação.
 
-**Validação:** os testes passam; uma entrada de 5 no Nível de Alumínio responde 201 com `quantidadeAntes: 2` e `quantidadeDepois: 7`, e o saldo no mock passa a 7; uma saída de 100 responde 422 e não chama o Bling.
+O GET e o POST não formam uma transação no Bling. Serializar operações concorrentes do próprio Portal para o mesmo produto e depósito durante leitura, validação, lançamento e registro. Testar duas saídas disputando a última unidade na instância da POC. Isso não bloqueia vendas externas; `quantidadeAntes` é o saldo observado e `quantidadeDepois` é o saldo calculado, não uma leitura certificada após o POST.
+
+**Validação:** entrada de 5 no Nível de Alumínio: 201, saldo observado 2, saldo calculado 7 e saldo 7 no mock. Saída de 100: 422 após ler o saldo, sem `POST /estoques`. Testar também timeout após envio e falha de persistência após confirmação: não repetir o lançamento.
 
 ### Exercício B7 — Análise de estoque e Dashboard
 
@@ -438,7 +444,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 1. Crie `GET /analise-estoque`: percorre `GET /produtos?criterio=2&tipo=PS` página a página com `filtroSaldoEstoque` 0, 1 e 2, busca detalhes e saldos e classifica cada produto em `NEGATIVO`, `ZERADO`, `BAIXO` ou `OK` (Apêndice A.5).
 2. Reescreva os números do catálogo em `GET /dashboard/resumo` (ativos, baixo estoque, zerados e negativos) com a mesma classificação. Os números de movimentação continuam vindo do nosso banco.
 3. Calcule `produtosComMinimoProprio` em `GET /configuracoes` com o mesmo percurso.
-4. ⭐ Acrescente o fornecedor aos itens da análise (o seed do mock já tem, desde M5).
+4. ⭐ Acrescente `fornecedor: { id, nome }` ou `null` aos itens da análise a partir de `fornecedor.contato`. O `fornecedor.id` do Bling identifica o vínculo e não serve para agrupar produtos.
 5. 🧪 Com uma lista de produtos simulada: a classificação nos quatro casos (incluindo quantidade igual ao mínimo, que é `BAIXO`), a ordem do Apêndice A.5 e os totais do Dashboard.
 
 **Validação:** os testes passam; com o seed do mock, a análise lista a Broca 5 mm como negativa, as Brocas 4 mm e 6 mm como zeradas (a de 4 mm tem saldo só no depósito 2) e as Brocas 3 mm e 8 mm, o Parafuso, a Porca e o Nível de Alumínio como baixo estoque; o Dashboard mostra 9 ativos, 5 em baixo estoque, 2 zerados e 1 negativo.
@@ -451,7 +457,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 
 **Etapas**
 1. No `POST /avisos-falta`, busque o produto no Bling (404 se não existir, 422 se inativo) e grave o código e o nome junto com o aviso.
-2. Mantenha a regra de somar avisos abertos do mesmo produto e o restante do contrato atual.
+2. No v6, garantir no banco no máximo um aviso ABERTO por produto, permitindo vários RESOLVIDOS (por exemplo, índice único sobre o ID condicional, nulo nos resolvidos). Incrementar atomicamente e tratar inserções concorrentes sem perder o segundo aviso. Testar no MySQL dois envios simultâneos: 201 e 200, um aberto com contador 2; após resolver, um novo aviso pode abrir.
 3. 🧪 Com Mockito: produto inexistente responde 404, inativo responde 422, o segundo aviso aberto soma, e o código e o nome são gravados.
 
 **Validação:** os testes passam; dois avisos seguidos para a Fita Métrica respondem 201 e 200 (`somado: true`); um aviso para a Arruela Lisa (inativa) responde 422.
@@ -512,7 +518,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 
 **Conceito:** remover código também é refatoração: menos telas mortas, menos itens no menu, menos manutenção.
 **Onde:** `pages/divergencias`, `pages/resolver-divergencia`, `pages/importar-produtos`, `pages/integracao-bling`, `entities/divergencia`, `entities/integracao`, `app/router/router.jsx`, `shared/config/rotas.js`, `widgets/cabecalho/config/itensMenu.js`, `entities/movimentacao` (`SeloOrigem`, `ROTULOS_ORIGEM`, `ESTORNO`), `widgets/ultimas-movimentacoes`
-**Depende de:** nada
+**Depende de:** F0 para executar o Playwright; a remoção pode começar antes.
 
 **Etapas**
 1. Apague as quatro páginas e as duas entidades, e tire as rotas e os itens de menu.
@@ -553,7 +559,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 
 🧪 **Playwright:** `e2e/busca.spec.js`: "nível" e "000402" acham o Nível de Alumínio; "a" mostra o aviso de 2 letras; um termo sem resultado mostra a mensagem de lista vazia.
 
-**Validação:** "nível" acha o Nível de Alumínio (o Bling diferencia acentos, então "nivel" não acha: avise isso na mensagem de lista vazia); "000402" acha o mesmo produto pelo código; na aba Network, "Carregar mais" pede `pagina=2`.
+**Validação:** “nível”, “nivel”, “000402” e “D2” encontram o Nível de Alumínio. Com dados de teste de mais de 25 resultados, “Carregar mais” pede `pagina=2` e mantém os itens da primeira página.
 
 ### Exercício F4 — Início pela análise de estoque
 
@@ -564,7 +570,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 1. Troque `listarProdutos` por `listarAnaliseEstoque()` e mostre os 6 primeiros, ordenados por criticidade.
 2. Corrija a legenda para "Igual ou abaixo da qtd. mínima", que é a regra real.
 
-🧪 **Playwright:** `e2e/inicio.spec.js`: os cards do Início aparecem na ordem Broca 5 mm, Broca 4 mm, Broca 6 mm, Broca 8 mm.
+🧪 **Playwright:** `e2e/inicio.spec.js`: os cards do Início aparecem na ordem Broca 5 mm, Broca 4 mm, Broca 6 mm, Broca 8 mm (as duas zeradas empatam e seguem o nome, como em A.5).
 
 **Validação:** o Início mostra a Broca 5 mm (negativa) primeiro, depois as Brocas 4 mm e 6 mm (zeradas no depósito padrão) e, entre as de baixo estoque, a Broca 8 mm, que está mais longe do mínimo.
 
@@ -577,11 +583,11 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 **Etapas**
 1. Deixe só `AVARIA` ("Avaria") e `OUTRO` ("Outro") em `MOTIVOS_SAIDA`; "Outro" continua exigindo descrição.
 2. No `ModalConfirmarMovimentacao`, troque a leitura direta de `erro.response.data` por `obterMensagemErro`.
-3. Confira que 429 e 503 mantêm o modal aberto, com a mensagem do back e "Tentar de novo", sem perder os dados.
+3. Preserve os dados do modal. Ofereça “Tentar de novo” apenas se o back confirmar que não houve lançamento; se a escrita foi enviada e não houve confirmação, oriente conferir o saldo e não ofereça reenvio (A.1). Aplique também a falha de rede sem resposta ao POST.
 
 🧪 **Playwright:** `e2e/movimentacoes.spec.js`: entrada de 5 no Nível de Alumínio mostra o toast com "7 un."; saída de 100 bloqueia o botão; o motivo só oferece Avaria e Outro; com `page.route` respondendo 503 no `POST /api/movimentacoes`, o modal mostra a mensagem do Bling e mantém os dados.
 
-**Validação:** com `MOCK_FALHA_BLING=503`, confirmar uma saída mostra "Não foi possível falar com o Bling. Tente de novo." e mantém a quantidade e o motivo; sem a variável, a saída grava.
+**Validação:** carregue o produto normalmente e injete a falha apenas no POST. Teste recusa antes do lançamento e resultado incerto separadamente. A falha global `MOCK_FALHA_BLING` serve para testar indisponibilidade desde a leitura, não para chegar ao modal.
 
 ### Exercício F6 — Cadastrar produto
 
@@ -594,7 +600,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 1. Crie a rota `/produtos/novo` dentro de `ExigeAdmin` e ligue a aba "Cadastrar produto" do Início a ela; para o operador, a aba não aparece.
 2. Monte o formulário: Código (obrigatório), Nome (obrigatório), Preço, Descrição, Marca, Unidade (padrão "UN"), Localização, Estoque mínimo (vazio usa o padrão de Configurações), URL da foto e Quantidade inicial (padrão 0).
 3. Valide no front: código e nome obrigatórios, números inteiros não negativos em quantidade e mínimo, preço não negativo.
-4. Envie com `criarProduto`; erro 409 vai para o campo Código; sucesso leva ao Detalhe do produto novo com o toast "Produto cadastrado.".
+4. Envie com `criarProduto`; erro 409 vai para o campo Código; sucesso leva ao Detalhe do produto novo com o toast "Produto cadastrado.". Se o 201 vier com `aviso` (`PARCIAL`), vá ao Detalhe do produto criado mostrando a mensagem do aviso no lugar de "Produto cadastrado.", sem reenviar o cadastro. Com `INCERTO` ou resposta perdida, preserve os dados e oriente a buscar o código antes de cadastrar de novo.
 
 🧪 **Playwright:** `e2e/cadastro.spec.js`: Márcia cadastra a Trena 3 m e chega ao Detalhe com "4 un."; repetir o código mostra o erro no campo Código; para o Ronaldo, a aba "Cadastrar produto" não aparece.
 
@@ -613,9 +619,9 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 3. "Inativar produto" abre o modal "Inativar <nome>?" / "O produto sai da busca. O histórico de movimentações é mantido.", chama `inativarProduto` e leva ao Início com o toast "Produto inativado. O histórico foi mantido.".
 4. Tire o "Em breve" dos dois botões.
 
-🧪 **Playwright:** `e2e/edicao.spec.js`: mudar o mínimo do Nível de Alumínio para 1 tira o selo "Baixo"; inativar a Fita Métrica leva ao Início com o toast, e a busca não a encontra mais.
+🧪 **Playwright:** `e2e/edicao.spec.js`: mudar o mínimo do Nível de Alumínio para 1 tira o selo "Baixo" (o teste volta o mínimo para 3 no fim); inativar um produto criado no próprio teste leva ao Início com o toast, e a busca não o encontra mais. Não há reativação: a Fita Métrica, usada por F8, não deve ser inativada no teste.
 
-**Validação:** mudar o mínimo do Nível de Alumínio para 1 tira o selo "Baixo"; inativar a Fita Métrica a tira da busca.
+**Validação:** mudar o mínimo do Nível de Alumínio para 1 tira o selo "Baixo"; inativar um produto o tira da busca.
 
 ### Exercício F8 — Avisos de falta
 
@@ -658,7 +664,7 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 3. Cada linha em frase, por exemplo "Márcia editou Nível de Alumínio 60 cm: estoque mínimo 3 → 1", com a data relativa.
 4. Carregar 25 por vez, com os estados de carregando, erro e vazio.
 
-🧪 **Playwright:** `e2e/auditoria.spec.js`: depois de editar um produto e desativar um usuário, as duas frases aparecem no topo, e o filtro por ação deixa só uma.
+🧪 **Playwright:** `e2e/auditoria.spec.js`: depois de editar um produto e desativar um usuário criado no próprio teste, as duas frases aparecem no topo, e o filtro por ação deixa só uma.
 
 **Validação:** depois de editar um produto e desativar um usuário, as duas ações aparecem no topo, e o filtro por ação mostra só uma delas.
 
@@ -681,13 +687,13 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 **Depende de:** F2
 
 **Etapas**
-1. Troque `listarProdutos()` por `listarAnaliseEstoque()` no cálculo do tempo zerado (zerados e negativos) e da reposição.
+1. Use `listarAnaliseEstoque()` para identificar zerados e negativos. Para cada um mostre “Última movimentação registrada no Portal” com data ou “Sem data registrada”. Não calcule a duração do estoque zerado: vendas externas não estão no histórico.
 2. A reposição vira uma lista única ordenada pelo que falta; ⭐ com o fornecedor vindo da análise (M5 e B7), volte a agrupar por fornecedor.
 3. O card "Zerados" passa a mostrar também os negativos, por exemplo "2 zerados · 1 negativo".
 
-🧪 **Playwright:** `e2e/dashboard.spec.js`: os quatro indicadores mostram os totais do seed do mock, e a Broca 5 mm aparece em "Tempo zerado".
+🧪 **Playwright:** `e2e/dashboard.spec.js`: conferir os indicadores do seed e a Broca 5 mm entre os produtos sem saldo, com data local ou “Sem data registrada”.
 
-**Validação:** com o seed do mock, os totais batem com a tela de Análise de estoque, e a Broca 5 mm aparece na lista de tempo zerado.
+**Validação:** os totais batem com a Análise de estoque, sem atribuir uma data de ruptura à Broca 5 mm.
 
 ---
 
@@ -695,12 +701,12 @@ Também foram ajustados: o tipo do erro interno do mock (`SERVER_ERROR`, que é 
 
 ### Exercício I1 — Stack completo no Docker
 
-**Depende de:** B0 (M4 já está pronto)
+**Depende de:** B0, B1 e B2 (M4 já está pronto).
 **Etapas**
 1. Suba tudo pela raiz: banco, mock do Bling, back e front.
 2. Confira `GET /api/bling/status` pelo front em `http://localhost:8081`.
 
-**Validação:** `docker compose down -v` seguido de `docker compose up --build` sobe os quatro serviços, e o login funciona em `localhost:8081`.
+**Validação:** em um projeto Compose de demonstração com volumes novos, os quatro serviços sobem, o login funciona em `localhost:8081` e `/api/bling/status` devolve o depósito padrão. Use o mesmo nome de projeto nos comandos de subida e limpeza; não remova volumes da instalação do grupo.
 
 ### Exercício I2 — Integração por rota 🔌
 
@@ -712,10 +718,10 @@ Conforme cada exercício do back fica pronto, a rota correspondente entra no `RO
 | B6 | `movimentacoes` | Entrada, Saída, Ajuste, Histórico |
 | B7 | `analise-estoque`, `dashboard`, `configuracoes` | Início, Análise, Dashboard, Configurações |
 | B8 | `avisos-falta` | Avisos de falta |
-| B9 | `auditoria`, `usuarios` | Auditoria, Usuários |
+| B9 | `auditoria` (`usuarios` já está no Spring desde o E.4; retestar) | Auditoria, Usuários |
 | B1 | `bling` | Nenhuma tela; só a conferência de I1 |
 
-🧪 **Playwright contra o Spring:** com o stack zerado (`docker compose down -v` e `docker compose up --build`), rode `PW_BASE_URL=http://localhost:8081 npm run e2e` em `frontend`. Testes que dependem de dados criados por outro teste rodam na ordem dos arquivos, com um worker só.
+🧪 **Playwright contra o Spring:** use um projeto Compose exclusivo para testes, com volumes próprios. Em `frontend`, defina `PW_BASE_URL=http://localhost:8081` e rode `npm run e2e`. Nos dois alvos, cada teste deve criar seus próprios produtos/usuários mutáveis ou partir de uma base descartável restaurada para o cenário. Um worker não restaura o seed: F5/F7 não podem mudar o saldo, o mínimo ou a situação usados por F8/F12. O perfil de E2E contra Vite deve forçar `ROTAS_NO_SPRING` vazio mesmo que `.env.local` aponte para o Spring.
 
 **Validação:** cada linha testada contra o Spring, e a suíte Playwright inteira passa contra o stack do Docker.
 
@@ -731,7 +737,7 @@ Conforme cada exercício do back fica pronto, a rota correspondente entra no `RO
 5. Histórico com o que o Ronaldo fez → Dashboard.
 6. Mostrar o Swagger, o mock do Bling e a árvore FSD no VS Code.
 
-**Validação:** o roteiro roda inteiro em 5 minutos, partindo de `docker compose down -v`.
+**Validação:** o roteiro roda inteiro em 5 minutos a partir de um projeto de demonstração com seed limpo.
 
 ### Exercício I4 — Planilha de UAT
 
@@ -739,7 +745,7 @@ Conforme cada exercício do back fica pronto, a rota correspondente entra no `RO
 **Etapas**
 1. Monte a planilha com as colunas: cenário, perfil, passos, resultado esperado, resultado obtido, evidência (print) e situação.
 2. Um cenário por passo do roteiro I3 e por regra de negócio do Apêndice A: saída maior que o saldo, motivo "Outro" sem descrição, ajuste sem justificativa, código repetido, produto inativo, último administrador, operador em tela de administrador, Bling fora do ar (mock parado) e cota excedida (`BLING_MOCK_QUOTA=second`).
-3. Execute contra o stack do Docker zerado e preencha as evidências.
+3. Inclua busca sem acento e por localização, foto após releitura, dois avisos concorrentes e cadastro parcialmente confirmado. Para a cota, repasse `BLING_MOCK_QUOTA=second` ao serviço e recrie o mock do projeto de teste. Execute contra o stack de demonstração e preencha as evidências.
 
 **Validação:** todos os cenários executados, com evidência e situação preenchidas.
 
@@ -749,10 +755,12 @@ Conforme cada exercício do back fica pronto, a rota correspondente entra no `RO
 
 Não há fase de testes separada. Cada exercício termina com o teste do que fez, e o mock do Bling, com uma base inicial conhecida, torna esses testes repetíveis.
 
+**Ponto de partida verificado (28/11, `31484a3`):** os dois verificadores de recorte passaram. O front compilou com aviso de tamanho do bundle e o lint terminou com quatro avisos. O Maven compilou com Java 21, mas executou **zero testes**, sem relatório JaCoCo; ainda não havia suíte Playwright do Portal. O teste de subida do stack atual está registrado em M4 e não substitui I2.
+
 | Camada | Ferramenta | Onde os testes nascem | Como rodar | Meta |
 | --- | --- | --- | --- | --- |
-| Mock do Bling | `node:test` | Trilha M (concluída) | `npm test` em `mock-bling-api` e em `tests/contract/bling-estoques` | 67 e 3 testes passando |
-| Back | JUnit 5, Mockito, `MockRestServiceServer`, `@WebMvcTest`; JaCoCo | Etapa 🧪 de B0 a B10 | `./mvnw verify` | 50% de cobertura no relatório do JaCoCo |
+| Mock e contratos | `node:test` | Trilha M e ajuste de mídia de B5 | `npm test` em `mock-bling-api`, `tests/contract/bling-produtos` e `tests/contract/bling-estoques`; `node scripts/verify-slice.mjs` nos dois contratos | Base verificada em 28/11: 67 + 15 + 3 testes passaram |
+| Back | JUnit Jupiter, Mockito, `MockRestServiceServer`, `@WebMvcTest`; JaCoCo | Etapa 🧪 de B0 a B10 | `./mvnw verify` | Desde B0: testes executados e relatório; em B10: mínimo de 50% das linhas |
 | Front | Playwright | Etapa 🧪 de F0 a F12, contra o mock do front | `npm run e2e` em `frontend` | Uma especificação por exercício, todas passando |
 | Integração | Playwright | I2, contra o stack do Docker | `PW_BASE_URL=http://localhost:8081 npm run e2e` | A mesma suíte passando contra o Spring |
 | Aceitação | Planilha de UAT | I4 | Execução manual com evidências | Todos os cenários executados |
@@ -767,7 +775,7 @@ Base: o front chama `/api/<rota>`, e o proxy remove o `/api`. Datas em ISO local
 
 ### A.1 Formato de erro
 
-O formato não muda:
+Os campos existentes continuam presentes; falhas de escrita podem trazer também o resultado descrito abaixo.
 
 ```json
 { "status": 400, "mensagem": "Confira os campos destacados.", "erros": [ { "campo": "quantidade", "mensagem": "Informe um número inteiro maior que zero." } ] }
@@ -780,9 +788,38 @@ O formato não muda:
 | 404 | Recurso inexistente, nosso ou no Bling | "Produto não encontrado." (ou o recurso da rota) |
 | 409 | Duplicado (código de produto, e-mail) | "Já existe um produto com o código 000402." |
 | 422 | Regra de negócio (saldo insuficiente, já inativo, último Admin) | A mensagem da regra |
-| 429 | O Bling respondeu `TOO_MANY_REQUESTS` | "O Bling atingiu o limite de requisições. Tente de novo em alguns segundos." |
-| 502 | O Bling recusou o token (401/403) ou respondeu erro inesperado | "A integração com o Bling não está configurada corretamente." |
+| 429 | O Bling respondeu `TOO_MANY_REQUESTS` | "O Bling atingiu o limite de requisições. Tente de novo em alguns segundos." || 502 | O Bling recusou o token (401/403) ou respondeu erro inesperado | "A integração com o Bling não está configurada corretamente." |
 | 503 | O Bling não respondeu (conexão recusada ou tempo esgotado) | "Não foi possível falar com o Bling. Tente de novo." |
+
+Nas escritas, o status HTTP sozinho não informa se é seguro repetir. Por isso a resposta traz `resultado`, e a regra é: **se o que foi pedido foi feito e pode ser devolvido no formato do contrato, a resposta é 201 com `aviso`; se não foi feito ou não pode ser confirmado, a resposta é de erro** (decidido em 28/11/2026).
+
+| Caso | Quando acontece | Resposta | Campos |
+| --- | --- | --- | --- |
+| `NAO_APLICADO` | Recusa antes de qualquer efeito: campo inválido, regra de negócio, recusa do Bling, cota, conexão recusada | Erro, com o status da tabela acima (400, 404, 409, 422, 429, 502 ou 503) | `erros` com os campos errados, quando houver, e `resultado` |
+| `PARCIAL` | A operação principal foi confirmada no Bling, mas um passo seguinte falhou. Cadastro com `quantidadeInicial > 0`: produto criado, balanço recusado ou sem confirmação. Movimentação: lançamento confirmado, histórico do Portal não gravado | **201** com `aviso`: `Produto` montado pela releitura, ou `Movimentacao` com `id: null` | `aviso.resultado` e `aviso.mensagem`; o `id` do produto ou o `blingLancamentoId` vêm no próprio corpo |
+| `INCERTO` | O pedido foi enviado e não houve confirmação (tempo esgotado depois do envio): não se sabe se o Bling aplicou | Erro 503 | `resultado` e os identificadores conhecidos: `produtoId` e `sku` (no cadastro) |
+
+```json
+{ "status": 422, "mensagem": "Não dá para tirar 100 un.: a quantidade atual é 2 un.", "erros": [], "resultado": "NAO_APLICADO" }
+```
+
+```json
+{ "id": 6423817770, "sku": "000403", "nome": "Trena 3 m", "quantidade": 0, "ativo": true,
+  "aviso": { "resultado": "PARCIAL", "mensagem": "Produto cadastrado; saldo inicial não lançado." } }
+```
+
+```json
+{ "status": 503, "mensagem": "O Bling não confirmou o lançamento. Confira a quantidade antes de registrar de novo.",
+  "erros": [], "resultado": "INCERTO", "produtoId": 6423817762 }
+```
+
+```json
+{ "id": null, "tipo": "SAIDA", "quantidade": -1, "quantidadeAntes": 2, "quantidadeDepois": 1,
+  "blingLancamentoId": 9011, "produto": { "id": 6423817762, "sku": "000402", "nome": "Nível de Alumínio 60 cm" },
+  "aviso": { "resultado": "PARCIAL", "mensagem": "Lançado no Bling, mas o histórico do Portal não foi gravado. Não registre de novo." } }
+```
+
+O `aviso` só aparece quando existe. O back não tenta gravar o histórico de novo sozinho; o lançamento fica sem linha no histórico do Portal. O front também trata a ausência de resposta depois de um POST como `INCERTO`. A mensagem genérica de 503 com “tente de novo” só vale para leituras e para `NAO_APLICADO`.
 
 ### A.2 Autor das ações
 
@@ -794,7 +831,7 @@ Depois do login, o front envia `X-Usuario-Id: <id do usuário logado>` em toda r
 | `POST /usuarios`, `PUT /usuarios/{id}`, `DELETE /usuarios/{id}`, `PATCH /usuarios/{id}/senha` |
 | `PUT /configuracoes` |
 
-Movimentações e avisos de falta continuam com `usuarioId` no corpo, como hoje.
+Na criação de movimentações e de avisos, `usuarioId` no corpo continua obrigatório; se o cabeçalho vier e divergir, responder 400 antes de escrever. Resolver aviso mantém o contrato atual e não registra o resolvedor.
 
 ### A.3 Autenticação
 
@@ -806,7 +843,7 @@ Sem mudança: `POST /auth/login` com `{ "email", "senha" }` responde 200 `Usuari
 | --- | --- | --- |
 | `GET /produtos` | `termo` (opcional), `situacao` (`ATIVOS` padrão, `INATIVOS`, `TODOS`), `pagina` (padrão 1), `limite` (1 a 100, padrão 25) | 200 `Produto[]` da página · 400 |
 | `GET /produtos/{id}` | — | 200 `Produto` (também inativo) · 404 |
-| `POST /produtos` | `{ "sku", "nome" }` obrigatórios; opcionais `preco`, `descricao`, `marca`, `unidade` (padrão `"UN"`), `localizacao`, `estoqueMinimo`, `fotoUrl`, `quantidadeInicial` (padrão 0) | 201 `Produto` · 400 · 409 |
+| `POST /produtos` | `{ "sku", "nome" }` obrigatórios; opcionais `preco`, `descricao`, `marca`, `unidade` (padrão `"UN"`), `localizacao`, `estoqueMinimo`, `fotoUrl`, `quantidadeInicial` (padrão 0) | 201 `Produto` (com `aviso` quando o saldo inicial não foi lançado ou confirmado) · 400 · 409 · 429 · 502 · 503 |
 | `PATCH /produtos/{id}` | Qualquer subconjunto de `sku`, `nome`, `preco`, `descricao`, `marca`, `unidade`, `localizacao`, `estoqueMinimo`, `fotoUrl`. `estoqueMinimo: null` volta ao mínimo global | 200 `Produto` · 400 · 404 · 409 · 422 (inativo) |
 | `POST /produtos/{id}/inativar` | — | 204 · 404 · 422 (já inativo) |
 
@@ -831,8 +868,8 @@ Sem mudança: `POST /auth/login` com `{ "email", "senha" }` responde 200 `Usuari
 | `quantidade` | `saldoFisicoTotal` no depósito padrão (0 se ausente) |
 | `ativo` | `situacao === "A"` |
 
-- A busca procura por nome (contém, sem diferenciar maiúsculas, mas diferenciando acentos, como o Bling). Se não achar nada e o termo não tiver espaço, procura pelo código exato.
-- No cadastro com `quantidadeInicial > 0`, o back lança um balanço no Bling e grava a movimentação `SALDO_INICIAL`. Se o lançamento falhar, o produto fica criado com saldo 0 e a resposta é o erro do lançamento.
+- A busca mantém o brief: normalizar termo, nome, SKU e localização sem acentos nem distinção de caixa; cada palavra do termo deve ocorrer no conjunto desses campos. Preservar zeros iniciais do SKU. Ordenar por nome normalizado e ID antes de paginar. O Portal aplica a regra, sem delegá-la ao filtro `nome` do Bling.
+- No cadastro com `quantidadeInicial > 0`, lançar balanço e registrar `SALDO_INICIAL` após confirmação. Se o balanço for recusado, responder 201 com o `Produto` e `aviso` “Produto cadastrado; saldo inicial não lançado.”; se a resposta do balanço se perder, 201 com `aviso` “Produto cadastrado; saldo inicial não confirmado.” (A.1). Em ambos, o front abre o detalhe com o aviso, sem repetir o cadastro. Tempo esgotado na própria criação é `INCERTO` (503 com o `sku`). Aplicar também os erros de integração de A.1 às rotas de produto.
 
 ### A.5 Análise de estoque
 
@@ -842,13 +879,15 @@ Sem mudança: `POST /auth/login` com `{ "email", "senha" }` responde 200 `Usuari
 
 `ItemAnalise` = `Produto` + `"situacao"`. Só produtos ativos. Regras: `NEGATIVO` se `quantidade < 0`; `ZERADO` se `quantidade == 0`; `BAIXO` se `0 < quantidade <= estoqueMinimoEfetivo`. Ordem: negativos, zerados e baixos, estes da menor para a maior proporção `quantidade / estoqueMinimoEfetivo`.
 
+**Empate:** itens da mesma classe com a mesma posição (por exemplo, as Brocas 4 mm e 6 mm, ambas zeradas, ou a Broca 3 mm e o Parafuso, ambos a 0,5 do mínimo) são ordenados pelo nome normalizado e depois pelo ID, como na busca de A.4.
+
 ### A.6 Movimentações
 
 | Método e rota | Corpo ou parâmetros | Resposta |
 | --- | --- | --- |
 | `GET /movimentacoes` | `produtoId`, `usuarioId`, `tipo`, `de`, `ate` (AAAA-MM-DD), `limite`, todos opcionais | 200 `Movimentacao[]`, mais recente primeiro · 400 |
 | `GET /movimentacoes/produtos` | — | 200 `[ { "id", "sku", "nome" } ]`, por nome |
-| `POST /movimentacoes` | abaixo | 201 `Movimentacao` · 400 · 404 · 422 · 429 · 502 · 503 |
+| `POST /movimentacoes` | abaixo | 201 `Movimentacao` (com `aviso` e `id: null` quando o histórico não foi gravado) · 400 · 404 · 422 · 429 · 502 · 503 |
 
 ```json
 { "produtoId": 6423817762, "usuarioId": 3, "tipo": "SAIDA", "quantidade": 1, "motivo": "AVARIA", "observacao": "Bolha trincada", "documento": null }
@@ -931,10 +970,10 @@ Todas as chamadas levam `Authorization: Bearer <BLING_API_TOKEN>` e usam a URL b
 | Rota do Portal | Chamadas ao Bling, em ordem |
 | --- | --- |
 | `GET /bling/status` | `GET /depositos?situacao=1` |
-| `GET /produtos` | `GET /produtos?nome=<termo>&criterio=<2 para ATIVOS, 3 para INATIVOS, 1 para TODOS>&tipo=PS&filtroSaldoEstoque=<0, 1 e 2>&limite=100`, juntando e paginando do nosso lado (o `criterio=5` inclui os excluídos, por isso não serve para TODOS; se nada vier e o termo não tiver espaço, o mesmo com `codigos[]=<termo>`) → `GET /produtos/{id}` de cada item da página → saldos da página |
+| `GET /produtos` | Percorrer `pagina=N&limite=100` até o fim de cada filtro `0/1/2`, com `tipo=PS` e `criterio` 2/3/1 para ativos/inativos/todos não excluídos. Deduplicar por ID, consultar detalhes para localização, filtrar e ordenar por A.4, paginar no Portal e obter saldos da página. |
 | `GET /produtos/{id}` | `GET /produtos/{id}` → saldos de `{id}` |
-| `POST /produtos` | `GET /produtos?codigos[]=<sku>` (409 se existir) → `POST /produtos` → se houver saldo inicial, `POST /estoques` com `operacao: "B"` |
-| `PATCH /produtos/{id}` | `GET /produtos/{id}` → se o código mudou, `GET /produtos?codigos[]=` → `PATCH /produtos/{id}` |
+| `POST /produtos` | Consultar SKU com `codigos[]=<sku>`, `criterio=1` e cada filtro de saldo `0/1/2` (409 se existir) → criar → se houver saldo inicial, lançar `B` → reler detalhe e saldo para responder. |
+| `PATCH /produtos/{id}` | Ler detalhe → se mudou o SKU, mesma consulta da criação, ignorando o próprio ID → enviar só campos alterados → reler detalhe e saldo. Mínimo omitido preserva; `null` no Portal envia `estoque.minimo: 0`. |
 | `POST /produtos/{id}/inativar` | `GET /produtos/{id}` → `PATCH /produtos/{id}/situacoes` com `{ "situacao": "I" }` |
 | `POST /movimentacoes` | `GET /produtos/{id}` → saldos de `{id}` → `POST /estoques` |
 | `GET /analise-estoque`, `GET /dashboard/resumo`, `GET /configuracoes` | `GET /produtos?criterio=2&tipo=PS&filtroSaldoEstoque=<0, 1 e 2>&pagina=N&limite=100` até acabar → `GET /produtos/{id}` de cada item → saldos em lotes de até 100 ids |
@@ -947,8 +986,10 @@ Corpo enviado ao Bling no cadastro:
 ```json
 { "nome": "Trena 3 m", "codigo": "000403", "tipo": "P", "formato": "S", "situacao": "A",
   "preco": 24.9, "unidade": "UN", "marca": "Ferragens Óttimos", "descricaoCurta": "Trena com trava",
-  "imagemURL": "", "estoque": { "minimo": 0, "localizacao": "D3" } }
+  "estoque": { "minimo": 0, "localizacao": "D3" } }
 ```
+
+Foto: `imagemURL` é de leitura. Ao receber `fotoUrl`, usar `midia.imagens.imagensURL` (itens `{ "link": "<URL>" }`) no corpo de mídia conforme o schema; sem alteração de foto, omitir mídia. O mock deve projetar a primeira imagem na releitura em vez de devolver o objeto de escrita intacto. Testar a URL em POST e PATCH pela API do Portal após nova consulta.
 
 Corpo enviado ao Bling em uma movimentação:
 
@@ -1018,7 +1059,7 @@ Todas sob `/Api/v3`, com `Authorization: Bearer` e a simulação de cota que as 
 | `campanhas` | sem mudança | sem uso na V1 |
 | Saem | `produtos`, `produto_localizacoes`, `categorias`, `fornecedores` | |
 
-O seed de demonstração mantém os quatro usuários e as configurações e passa a referenciar ids de produtos do seed do mock do Bling.
+O seed de demonstração mantém os quatro usuários e as configurações e passa a referenciar IDs de produtos do seed do mock do Bling. Não transportar os `CHECK >= 0` do v5 em `quantidade_antes` e `quantidade_depois`. Em `avisos_falta`, a unicidade condicional de B8 deve existir já no DDL de B3. O v6 inicializa um volume novo; não há migração de dados v5 nesta entrega.
 
 ---
 
@@ -1036,6 +1077,7 @@ O serviço `bling-mock` e o volume `bling-data` já estão no compose (M4). As m
       BLING_MOCK_HOST: 0.0.0.0
       BLING_MOCK_PORT: 3002
       BLING_MOCK_TOKEN: ${BLING_API_TOKEN:-bling-test-token}
+      BLING_MOCK_QUOTA: ${BLING_MOCK_QUOTA:-off}
       BLING_MOCK_DB_PATH: /data/db.json
     volumes:
       - bling-data:/data
@@ -1054,7 +1096,7 @@ O serviço `bling-mock` e o volume `bling-data` já estão no compose (M4). As m
       db:
         condition: service_healthy
       bling-mock:
-        condition: service_started
+        condition: service_healthy
 
 volumes:
   db-data:
@@ -1092,7 +1134,7 @@ Para rodar o back fora do Docker contra o mock local: suba o mock com `npm start
 
 ### E.5 JaCoCo no `pom.xml` (B0)
 
-Plugin dentro de `<build><plugins>`, com o relatório no `verify` e a regra de 50% de linhas cobertas:
+Plugin dentro de `<build><plugins>`: adicionar agente e relatório em B0. O exemplo mostra o estado final em B10, quando entra a execução `cobertura-minima` no `verify`:
 
 ```xml
 <plugin>
@@ -1126,3 +1168,4 @@ Confira a versão mais recente do plugin compatível com o Java 21 antes de fixa
 1. Implementar o fluxo OAuth2 (`/oauth/authorize` e `/oauth/token`) com renovação do token, no lugar do token fixo.
 2. Trocar `BLING_API_URL` para `https://api.bling.com.br/Api/v3`.
 3. Tirar o serviço `bling-mock` do compose de produção.
+4. Antes de liberar escritas, homologar mídia, filtros, saldos, reservas, unidades fracionárias e limites na conta real. Medir o tempo da busca do brief (meta: até 1 s), especialmente o custo de obter localização por produto; o resultado contra o seed não comprova desempenho em produção.
