@@ -1,0 +1,21 @@
+{
+  "source": {
+    "url": "https://developer.bling.com.br/build/assets/openapi-Dfpp2fup.json",
+    "sha256": "675a1d03b7a2b06c10d0fb557bd57d4ef3e021df1befa281d42259470780b36f",
+    "bytes": 1164678,
+    "fetchedAt": "2026-11-28T07:08:15.165Z"
+  },
+  "slice": {
+    "path": "openapi/bling-estoques.openapi.json",
+    "tags": [
+      "Depósitos",
+      "Estoques"
+    ],
+    "sha256": "c64544284bf4f4a938b332b9e83990ac607fe6cc7c24ee44a10393ecd8424f3b",
+    "bytes": 26193,
+    "paths": 6,
+    "operations": 8,
+    "components": 20
+  },
+  "generator": "scripts/extract-openapi.mjs"
+}

@@ -2,6 +2,8 @@
 
 Plano completo: ../docs/PLANO-FRONTEND.md
 
+**V1 como interface do Bling:** ../docs/PLANO-V1-BLING.md substitui os capítulos 8 a 11 do plano acima. As regras abaixo continuam valendo, com as exceções da seção 0.1 do plano V1 (trabalho paralelo, regra 8 suspensa nos exercícios que a citam, bibliotecas de teste liberadas e teste escrito dentro de cada exercício). Decisões em ../docs/DECISOES-PORTAL-BLING.md.
+
 ## Regras (seção 0.3 do plano)
 
 1. **Modo professor: o grupo escreve o código, não você.** Um exercício por vez, na ordem do plano. Quando o grupo pedir um exercício:

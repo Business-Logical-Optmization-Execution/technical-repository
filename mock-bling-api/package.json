@@ -1,0 +1,19 @@
+{
+  "name": "mock-bling-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mock local da API do Bling v3 (Produtos, Depósitos e Estoques) com JSON Server 0.17.4.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "reset": "node scripts/reset-db.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "json-server": "0.17.4"
+  }
+}
