@@ -24,9 +24,16 @@ public class AvisoFalta {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer id;
 
-	@ManyToOne(optional = false)
-	@JoinColumn(name = "produto_id", nullable = false)
-	private Produto produto;
+	// ID do produto no Bling, sem chave estrangeira: o produto nao existe no banco local.
+	@Column(name = "produto_id", nullable = false)
+	private Long produtoId;
+
+	// Copia do codigo e do nome no momento do aviso.
+	@Column(name = "produto_sku", nullable = false, length = 60)
+	private String produtoSku;
+
+	@Column(name = "produto_nome", nullable = false, length = 150)
+	private String produtoNome;
 
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "usuario_id", nullable = false)
@@ -46,11 +53,17 @@ public class AvisoFalta {
 	@Column(name = "criado_em", nullable = false)
 	private LocalDateTime criadoEm;
 
+	// A coluna produto_aberto_id do banco e GERADA (unicidade do aviso aberto)
+	// e de proposito NAO e mapeada aqui. Se um dia for mapeada, precisa de
+	// insertable = false, updatable = false.
+
 	protected AvisoFalta() {
 	}
 
-	public AvisoFalta(Produto produto, Usuario usuario, String observacao) {
-		this.produto = produto;
+	public AvisoFalta(Long produtoId, String produtoSku, String produtoNome, Usuario usuario, String observacao) {
+		this.produtoId = produtoId;
+		this.produtoSku = produtoSku;
+		this.produtoNome = produtoNome;
 		this.usuario = usuario;
 		this.observacao = observacao;
 		this.status = StatusAviso.ABERTO;
@@ -77,7 +90,11 @@ public class AvisoFalta {
 
 	public Integer getId() { return id; }
 
-	public Produto getProduto() { return produto; }
+	public Long getProdutoId() { return produtoId; }
+
+	public String getProdutoSku() { return produtoSku; }
+
+	public String getProdutoNome() { return produtoNome; }
 
 	public Usuario getUsuario() { return usuario; }
 

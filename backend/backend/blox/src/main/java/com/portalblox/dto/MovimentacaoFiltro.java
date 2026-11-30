@@ -20,14 +20,14 @@ public class MovimentacaoFiltro {
 			TipoMovimentacao.SALDO_INICIAL, TipoMovimentacao.ENTRADA,
 			TipoMovimentacao.SAIDA, TipoMovimentacao.AJUSTE);
 
-	private final Integer produtoId;
+	private final Long produtoId;
 	private final Integer usuarioId;
 	private final TipoMovimentacao tipo;
 	private final LocalDate de;
 	private final LocalDate ate;
 	private final Integer limite;
 
-	private MovimentacaoFiltro(Integer produtoId, Integer usuarioId, TipoMovimentacao tipo,
+	private MovimentacaoFiltro(Long produtoId, Integer usuarioId, TipoMovimentacao tipo,
 			LocalDate de, LocalDate ate, Integer limite) {
 		this.produtoId = produtoId;
 		this.usuarioId = usuarioId;
@@ -37,7 +37,7 @@ public class MovimentacaoFiltro {
 		this.limite = limite;
 	}
 
-	public Integer getProdutoId() { return produtoId; }
+	public Long getProdutoId() { return produtoId; }
 
 	public Integer getUsuarioId() { return usuarioId; }
 
@@ -53,7 +53,7 @@ public class MovimentacaoFiltro {
 			String de, String ate, String limite) {
 		Map<String, String> erros = new LinkedHashMap<>();
 
-		Integer produto = inteiroPositivo(produtoId, "produtoId", "Use um identificador numérico.", erros);
+		Long produto = longPositivo(produtoId, "produtoId", "Use um identificador numérico.", erros);
 		Integer usuario = inteiroPositivo(usuarioId, "usuarioId", "Use um identificador numérico.", erros);
 		Integer limiteNumerico = inteiroPositivo(limite, "limite", "Use um inteiro maior que zero.", erros);
 		TipoMovimentacao tipoEnum = converterTipo(tipo, erros);
@@ -64,6 +64,28 @@ public class MovimentacaoFiltro {
 			throw new ValidacaoException("Confira os filtros informados.", erros);
 		}
 		return new MovimentacaoFiltro(produto, usuario, tipoEnum, dataInicial, dataFinal, limiteNumerico);
+	}
+
+	// O ID do produto e o do Bling (ate 64 bits, como 6423817753): nao cabe em Integer.
+	private static Long longPositivo(String valor, String campo, String mensagem, Map<String, String> erros) {
+		if (valor == null) {
+			return null;
+		}
+		if (!valor.matches("\\d+")) {
+			erros.put(campo, mensagem);
+			return null;
+		}
+		try {
+			long numero = Long.parseLong(valor);
+			if (numero <= 0) {
+				erros.put(campo, mensagem);
+				return null;
+			}
+			return numero;
+		} catch (NumberFormatException excecao) {
+			erros.put(campo, mensagem);
+			return null;
+		}
 	}
 
 	private static Integer inteiroPositivo(String valor, String campo, String mensagem, Map<String, String> erros) {

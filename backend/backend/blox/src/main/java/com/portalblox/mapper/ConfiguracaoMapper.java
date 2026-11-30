@@ -5,7 +5,9 @@ import com.portalblox.entity.Configuracao;
 
 public class ConfiguracaoMapper {
 
-	public static ConfiguracaoResponseDto toResponseDto(Configuracao entity, long produtosComMinimoProprio) {
+	// `Long` (e nao `long`): a contagem e nula ate o B7, e um nulo num parametro
+	// primitivo daria NullPointerException.
+	public static ConfiguracaoResponseDto toResponseDto(Configuracao entity, Long produtosComMinimoProprio) {
 		ConfiguracaoResponseDto dto = new ConfiguracaoResponseDto();
 		dto.setEstoqueMinimoGlobal(entity.getEstoqueMinimoGlobal());
 		dto.setExibirFotos(entity.getExibirFotos());

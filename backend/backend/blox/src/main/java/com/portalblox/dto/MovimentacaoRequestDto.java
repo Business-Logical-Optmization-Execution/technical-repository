@@ -11,7 +11,7 @@ public class MovimentacaoRequestDto {
 
 	@Schema(description = "Produto movimentado", example = "1")
 	@NotNull(message = "Informe o produto.")
-	private Integer produtoId;
+	private Long produtoId;
 
 	@Schema(description = "Usuário autor da movimentação", example = "1")
 	@NotNull(message = "Informe o usuário.")
@@ -29,7 +29,7 @@ public class MovimentacaoRequestDto {
 
 	@Schema(description = "Motivo obrigatório em SAIDA e opcional em ENTRADA/AJUSTE",
 			example = "AVARIA",
-			allowableValues = {"PERDA", "AVARIA", "USO_INTERNO", "VENDA_BALCAO", "OUTRO"})
+			allowableValues = {"AVARIA", "OUTRO"})
 	private String motivo;
 
 	@Schema(description = "Observação auditável (até 255 caracteres)", example = "Lâmina quebrada")
@@ -40,9 +40,9 @@ public class MovimentacaoRequestDto {
 	@Size(max = 120, message = "O documento deve ter no máximo 120 caracteres.")
 	private String documento;
 
-	public Integer getProdutoId() { return produtoId; }
+	public Long getProdutoId() { return produtoId; }
 
-	public void setProdutoId(Integer produtoId) { this.produtoId = produtoId; }
+	public void setProdutoId(Long produtoId) { this.produtoId = produtoId; }
 
 	public Integer getUsuarioId() { return usuarioId; }
 

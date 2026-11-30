@@ -11,10 +11,10 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface MovimentacaoEstoqueRepository extends JpaRepository<MovimentacaoEstoque, Integer> {
 
-	@EntityGraph(attributePaths = {"produto", "usuario"})
+	@EntityGraph(attributePaths = {"usuario"})
 	@Query("""
 			select m from MovimentacaoEstoque m
-			where (:produtoId is null or m.produto.id = :produtoId)
+			where (:produtoId is null or m.produtoId = :produtoId)
 			  and (:usuarioId is null or m.usuario.id = :usuarioId)
 			  and (:tipo is null or m.tipo = :tipo)
 			  and (:de is null or m.criadoEm >= :de)
@@ -22,7 +22,7 @@ public interface MovimentacaoEstoqueRepository extends JpaRepository<Movimentaca
 			order by m.criadoEm desc, m.id desc
 			""")
 	List<MovimentacaoEstoque> buscarComFiltros(
-			Integer produtoId,
+			Long produtoId,
 			Integer usuarioId,
 			TipoMovimentacao tipo,
 			LocalDateTime de,
@@ -39,11 +39,15 @@ public interface MovimentacaoEstoqueRepository extends JpaRepository<Movimentaca
 			""")
 	List<VariacaoNoTempo> buscarVariacoesNoPeriodo(LocalDateTime inicio, LocalDateTime fimExclusivo);
 
+	// Agrupa so pelo ID do Bling: SKU e nome sao copias do momento de cada
+	// operacao e podem divergir se o produto foi renomeado. O max() escolhe um
+	// valor por produto e e valido com ONLY_FULL_GROUP_BY.
 	@Query("""
-			select p.id as id, p.sku as sku, p.nome as nome, sum(abs(m.variacao)) as total
-			from MovimentacaoEstoque m join m.produto p
-			group by p.id, p.sku, p.nome
-			order by total desc, p.id
+			select m.produtoId as id, max(m.produtoSku) as sku, max(m.produtoNome) as nome,
+			       sum(abs(m.variacao)) as total
+			from MovimentacaoEstoque m
+			group by m.produtoId
+			order by total desc, m.produtoId
 			""")
 	List<TotalPorProduto> buscarMaisMovimentados(Pageable pageable);
 
@@ -57,7 +61,7 @@ public interface MovimentacaoEstoqueRepository extends JpaRepository<Movimentaca
 
 	interface TotalPorProduto {
 
-		Integer getId();
+		Long getId();
 
 		String getSku();
 

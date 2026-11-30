@@ -2,7 +2,6 @@ package com.portalblox.service;
 
 import com.portalblox.entity.Configuracao;
 import com.portalblox.repository.ConfiguracaoRepository;
-import com.portalblox.repository.ProdutoRepository;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -13,12 +12,9 @@ public class ConfiguracaoService {
 	private static final boolean EXIBIR_FOTOS_PADRAO = true;
 
 	private final ConfiguracaoRepository configuracaoRepository;
-	private final ProdutoRepository produtoRepository;
 
-	public ConfiguracaoService(ConfiguracaoRepository configuracaoRepository,
-			ProdutoRepository produtoRepository) {
+	public ConfiguracaoService(ConfiguracaoRepository configuracaoRepository) {
 		this.configuracaoRepository = configuracaoRepository;
-		this.produtoRepository = produtoRepository;
 	}
 
 	/**
@@ -37,8 +33,13 @@ public class ConfiguracaoService {
 		return obterConfiguracao().getEstoqueMinimoGlobal();
 	}
 
-	public long contarProdutosComMinimoProprio() {
-		return produtoRepository.countByAtivoTrueAndEstoqueMinimoIsNotNull();
+	/**
+	 * Nulo ate o B7 recontar os produtos ativos do Bling com minimo proprio.
+	 * Um zero pareceria um resultado real; o nulo deixa claro que ainda nao foi calculado.
+	 */
+	public Long contarProdutosComMinimoProprio() {
+		// Refeito em B7
+		return null;
 	}
 
 }
