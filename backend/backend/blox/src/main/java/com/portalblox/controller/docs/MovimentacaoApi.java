@@ -33,7 +33,6 @@ public interface MovimentacaoApi {
 										  "motivo": null,
 										  "observacao": null,
 										  "documento": "NF 12345",
-										  "origem": "MANUAL",
 										  "dataMov": "2026-11-03T10:00:00",
 										  "produto": {
 										    "id": 7,
@@ -110,7 +109,6 @@ public interface MovimentacaoApi {
 										    "motivo": "AVARIA",
 										    "observacao": "Lâmina quebrada",
 										    "documento": null,
-										    "origem": "MANUAL",
 										    "dataMov": "2026-10-29T15:40:00",
 										    "produto": {
 										      "id": 3,

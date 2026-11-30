@@ -2,19 +2,10 @@ package com.portalblox.service;
 
 import com.portalblox.entity.MotivoMovimentacao;
 import com.portalblox.entity.MovimentacaoEstoque;
-import com.portalblox.entity.OrigemMovimentacao;
-import com.portalblox.entity.Produto;
 import com.portalblox.entity.TipoMovimentacao;
-import com.portalblox.entity.Usuario;
-import com.portalblox.exception.ProdutoInativoException;
-import com.portalblox.exception.ProdutoNaoEncontradoException;
-import com.portalblox.exception.SaldoInsuficienteException;
-import com.portalblox.exception.UsuarioInativoException;
-import com.portalblox.exception.UsuarioNaoEncontradoException;
+import com.portalblox.exception.FuncionalidadePendenteException;
 import com.portalblox.exception.ValidacaoException;
 import com.portalblox.repository.MovimentacaoEstoqueRepository;
-import com.portalblox.repository.ProdutoRepository;
-import com.portalblox.repository.UsuarioRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
@@ -26,7 +17,6 @@ import java.util.Set;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MovimentacaoService {
@@ -35,61 +25,21 @@ public class MovimentacaoService {
 			EnumSet.of(TipoMovimentacao.ENTRADA, TipoMovimentacao.SAIDA, TipoMovimentacao.AJUSTE);
 
 	private final MovimentacaoEstoqueRepository movimentacaoRepository;
-	private final ProdutoRepository produtoRepository;
-	private final UsuarioRepository usuarioRepository;
-	private final MovimentacaoEstoqueService movimentacaoEstoqueService;
 
-	public MovimentacaoService(MovimentacaoEstoqueRepository movimentacaoRepository,
-			ProdutoRepository produtoRepository,
-			UsuarioRepository usuarioRepository,
-			MovimentacaoEstoqueService movimentacaoEstoqueService) {
+	public MovimentacaoService(MovimentacaoEstoqueRepository movimentacaoRepository) {
 		this.movimentacaoRepository = movimentacaoRepository;
-		this.produtoRepository = produtoRepository;
-		this.usuarioRepository = usuarioRepository;
-		this.movimentacaoEstoqueService = movimentacaoEstoqueService;
 	}
 
-	@Transactional
-	public MovimentacaoEstoque criar(Integer produtoId, Integer usuarioId, String tipoTexto, Integer quantidade,
+	public MovimentacaoEstoque criar(Long produtoId, Integer usuarioId, String tipoTexto, Integer quantidade,
 			String motivo, String observacao, String documento) {
-		Produto produto = produtoRepository.findByIdParaAtualizacao(produtoId)
-				.orElseThrow(ProdutoNaoEncontradoException::new);
-		if (!Boolean.TRUE.equals(produto.getAtivo())) {
-			throw new ProdutoInativoException();
-		}
-
-		Usuario usuario = usuarioRepository.findById(usuarioId)
-				.orElseThrow(UsuarioNaoEncontradoException::new);
-		if (!Boolean.TRUE.equals(usuario.getAtivo())) {
-			throw new UsuarioInativoException();
-		}
-
-		TipoMovimentacao tipo = validar(tipoTexto, quantidade, motivo, observacao, documento);
-
-		int quantidadeAntes = produto.getQuantidade();
-		int quantidadeDepois;
-		if (tipo == TipoMovimentacao.ENTRADA) {
-			quantidadeDepois = quantidadeAntes + quantidade;
-		} else if (tipo == TipoMovimentacao.SAIDA) {
-			if (quantidade > quantidadeAntes) {
-				throw new SaldoInsuficienteException(quantidade, quantidadeAntes);
-			}
-			quantidadeDepois = quantidadeAntes - quantidade;
-		} else {
-			quantidadeDepois = quantidade;
-		}
-
-		int variacao = quantidadeDepois - quantidadeAntes;
-		produto.setQuantidade(quantidadeDepois);
-		produtoRepository.save(produto);
-
-		return movimentacaoEstoqueService.registrar(produto, usuario, tipo,
-				Math.abs(variacao), variacao, quantidadeAntes, quantidadeDepois,
-				motivoDe(motivo), textoOuNulo(observacao),
-				textoOuNulo(documento), OrigemMovimentacao.MANUAL);
+		// Refeito em B6: o saldo passa a ser lido no Bling, o lancamento e feito la
+		// e so entao a movimentacao e gravada (MovimentacaoEstoqueService.registrar).
+		// A validacao dos campos abaixo e a mesma do passo 1 de A.6 e fica pronta.
+		validar(tipoTexto, quantidade, motivo, observacao, documento);
+		throw new FuncionalidadePendenteException("B6");
 	}
 
-	public List<MovimentacaoEstoque> listar(Integer produtoId, Integer usuarioId, TipoMovimentacao tipo,
+	public List<MovimentacaoEstoque> listar(Long produtoId, Integer usuarioId, TipoMovimentacao tipo,
 			LocalDate de, LocalDate ate, Integer limite) {
 		LocalDateTime inicio = de == null ? null : de.atStartOfDay();
 		LocalDateTime fimExclusivo = ate == null ? null : ate.plusDays(1).atStartOfDay();
@@ -173,11 +123,6 @@ public class MovimentacaoService {
 			erros.putIfAbsent("motivo", "Escolha um motivo válido.");
 			return null;
 		}
-	}
-
-	private MotivoMovimentacao motivoDe(String valor) {
-		String normalizado = textoOuNulo(valor);
-		return normalizado == null ? null : MotivoMovimentacao.valueOf(normalizado.toUpperCase(Locale.ROOT));
 	}
 
 	private String textoOuNulo(String valor) {

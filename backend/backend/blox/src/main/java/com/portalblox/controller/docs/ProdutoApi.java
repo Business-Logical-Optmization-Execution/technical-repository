@@ -4,7 +4,6 @@ import com.portalblox.dto.ProdutoAtualizacaoRequestDto;
 import com.portalblox.dto.ProdutoQuantidadeRequestDto;
 import com.portalblox.dto.ProdutoRequestDto;
 import com.portalblox.dto.ProdutoResponseDto;
-import com.portalblox.entity.Produto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -97,7 +96,7 @@ public interface ProdutoApi {
 			@ApiResponse(responseCode = "404", description = "Produto não encontrado")
 	})
 	ResponseEntity<ProdutoResponseDto> buscarPorId(
-			@Parameter(description = "Identificador do produto", example = "1") Integer id);
+			@Parameter(description = "Identificador do produto", example = "1") Long id);
 
 	@Operation(summary = "Cadastrar produto",
 			description = "Cria o produto com categoria única, fornecedor opcional, localizações livres, "
@@ -215,7 +214,7 @@ public interface ProdutoApi {
 								}
 								""")))
 	ResponseEntity<ProdutoResponseDto> atualizar(
-			@Parameter(description = "Identificador do produto", example = "1") Integer id,
+			@Parameter(description = "Identificador do produto", example = "1") Long id,
 			ProdutoAtualizacaoRequestDto dto);
 
 	@Operation(summary = "Ajustar quantidade do produto (compatibilidade)",
@@ -271,7 +270,7 @@ public interface ProdutoApi {
 								}
 								""")))
 	ResponseEntity<ProdutoResponseDto> ajustarQuantidade(
-			@Parameter(description = "Identificador do produto", example = "1") Integer id,
+			@Parameter(description = "Identificador do produto", example = "1") Long id,
 			ProdutoQuantidadeRequestDto dto);
 
 	@Operation(summary = "Inativar produto",
@@ -282,6 +281,6 @@ public interface ProdutoApi {
 			@ApiResponse(responseCode = "422", description = "Produto já inativo (RN-05)")
 	})
 	ResponseEntity<Void> inativar(
-			@Parameter(description = "Identificador do produto", example = "11") Integer id);
+			@Parameter(description = "Identificador do produto", example = "11") Long id);
 
 }

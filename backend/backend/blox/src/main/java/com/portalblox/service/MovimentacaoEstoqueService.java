@@ -2,8 +2,6 @@ package com.portalblox.service;
 
 import com.portalblox.entity.MotivoMovimentacao;
 import com.portalblox.entity.MovimentacaoEstoque;
-import com.portalblox.entity.OrigemMovimentacao;
-import com.portalblox.entity.Produto;
 import com.portalblox.entity.TipoMovimentacao;
 import com.portalblox.entity.Usuario;
 import com.portalblox.exception.DadosInvalidosException;
@@ -20,13 +18,19 @@ public class MovimentacaoEstoqueService {
 		this.movimentacaoRepository = movimentacaoRepository;
 	}
 
-	public MovimentacaoEstoque registrar(Produto produto, Usuario usuario, TipoMovimentacao tipo,
+	/**
+	 * Grava a movimentacao com a copia do produto (ID do Bling, SKU e nome) e o
+	 * ID do lancamento no Bling, quando houver. Reutilizado pelo B5 (SALDO_INICIAL)
+	 * e pelo B6.
+	 */
+	public MovimentacaoEstoque registrar(Long produtoId, String produtoSku, String produtoNome,
+			Usuario usuario, TipoMovimentacao tipo,
 			Integer quantidade, Integer variacao, Integer quantidadeAntes, Integer quantidadeDepois,
 			MotivoMovimentacao motivo, String observacao, String documento,
-			OrigemMovimentacao origem) {
-		MovimentacaoEstoque movimentacao = new MovimentacaoEstoque(produto, usuario, tipo,
-				quantidade, variacao, quantidadeAntes, quantidadeDepois,
-				motivo, observacao, documento, origem);
+			Long blingLancamentoId) {
+		MovimentacaoEstoque movimentacao = new MovimentacaoEstoque(produtoId, produtoSku, produtoNome,
+				usuario, tipo, quantidade, variacao, quantidadeAntes, quantidadeDepois,
+				motivo, observacao, documento, blingLancamentoId);
 		try {
 			return movimentacaoRepository.saveAndFlush(movimentacao);
 		} catch (DataIntegrityViolationException excecao) {

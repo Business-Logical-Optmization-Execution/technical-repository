@@ -5,8 +5,6 @@ import com.portalblox.dto.ProdutoAtualizacaoRequestDto;
 import com.portalblox.dto.ProdutoQuantidadeRequestDto;
 import com.portalblox.dto.ProdutoRequestDto;
 import com.portalblox.dto.ProdutoResponseDto;
-import com.portalblox.entity.Produto;
-import com.portalblox.mapper.ProdutoMapper;
 import com.portalblox.service.ProdutoService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -23,6 +21,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Todas as rotas respondem 501 ate B4/B5 refazerem o produto sobre o Bling.
+ * As rotas PUT, PATCH /quantidade e DELETE saem no B5 (Apendice A.13).
+ */
 @RestController
 @RequestMapping("/produtos")
 public class ProdutoController implements ProdutoApi {
@@ -36,47 +38,35 @@ public class ProdutoController implements ProdutoApi {
 	@GetMapping
 	public ResponseEntity<List<ProdutoResponseDto>> listar(
 			@RequestParam(defaultValue = "false") boolean incluirInativos) {
-		List<Produto> produtos = produtoService.listar(incluirInativos);
-		int estoqueMinimoGlobal = produtoService.obterEstoqueMinimoGlobal();
-		return ResponseEntity.ok(ProdutoMapper.toResponseDto(produtos, estoqueMinimoGlobal));
+		return ResponseEntity.ok(produtoService.listar(incluirInativos));
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<ProdutoResponseDto> buscarPorId(@PathVariable Integer id) {
-		return ResponseEntity.ok(toResponseDto(produtoService.buscarPorId(id)));
+	public ResponseEntity<ProdutoResponseDto> buscarPorId(@PathVariable Long id) {
+		return ResponseEntity.ok(produtoService.buscarPorId(id));
 	}
 
 	@PostMapping
 	public ResponseEntity<ProdutoResponseDto> cadastrar(@Valid @RequestBody ProdutoRequestDto dto) {
-		Produto salvo = produtoService.cadastrar(ProdutoMapper.toEntity(dto), dto.getCategoriaId(),
-				dto.getFornecedorId(), dto.getUsuarioId(), dto.getLocalizacoes());
-		return ResponseEntity.status(HttpStatus.CREATED).body(toResponseDto(salvo));
+		return ResponseEntity.status(HttpStatus.CREATED).body(produtoService.cadastrar(dto));
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<ProdutoResponseDto> atualizar(@PathVariable Integer id,
+	public ResponseEntity<ProdutoResponseDto> atualizar(@PathVariable Long id,
 			@Valid @RequestBody ProdutoAtualizacaoRequestDto dto) {
-		Produto atualizado = produtoService.atualizar(id, ProdutoMapper.toEntity(dto), dto.getCategoriaId(),
-				dto.getFornecedorId(), dto.getLocalizacoes());
-		return ResponseEntity.ok(toResponseDto(atualizado));
+		return ResponseEntity.ok(produtoService.atualizar(id, dto));
 	}
 
 	@PatchMapping("/{id}/quantidade")
-	public ResponseEntity<ProdutoResponseDto> ajustarQuantidade(@PathVariable Integer id,
+	public ResponseEntity<ProdutoResponseDto> ajustarQuantidade(@PathVariable Long id,
 			@Valid @RequestBody ProdutoQuantidadeRequestDto dto) {
-		Produto produto = produtoService.ajustarQuantidade(id, dto.getQuantidade(), dto.getUsuarioId(),
-				dto.getJustificativa());
-		return ResponseEntity.ok(toResponseDto(produto));
+		return ResponseEntity.ok(produtoService.ajustarQuantidade(id, dto));
 	}
 
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> inativar(@PathVariable Integer id) {
+	public ResponseEntity<Void> inativar(@PathVariable Long id) {
 		produtoService.inativar(id);
 		return ResponseEntity.noContent().build();
-	}
-
-	private ProdutoResponseDto toResponseDto(Produto produto) {
-		return ProdutoMapper.toResponseDto(produto, produtoService.obterEstoqueMinimoGlobal());
 	}
 
 }

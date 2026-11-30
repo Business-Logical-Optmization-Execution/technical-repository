@@ -19,17 +19,15 @@ public class MovimentacaoMapper {
 		dto.setMotivo(entity.getMotivo());
 		dto.setObservacao(entity.getObservacao());
 		dto.setDocumento(entity.getDocumento());
-		dto.setOrigem(entity.getOrigem());
 		dto.setDataMov(entity.getCriadoEm());
 
-		if (entity.getProduto() != null) {
-			MovimentacaoResponseDto.ProdutoResumoResponseDto produto =
-					new MovimentacaoResponseDto.ProdutoResumoResponseDto();
-			produto.setId(entity.getProduto().getId());
-			produto.setSku(entity.getProduto().getSku());
-			produto.setNome(entity.getProduto().getNome());
-			dto.setProduto(produto);
-		}
+		// O produto vem da copia gravada na movimentacao, sem consultar o Bling.
+		MovimentacaoResponseDto.ProdutoResumoResponseDto produto =
+				new MovimentacaoResponseDto.ProdutoResumoResponseDto();
+		produto.setId(entity.getProdutoId());
+		produto.setSku(entity.getProdutoSku());
+		produto.setNome(entity.getProdutoNome());
+		dto.setProduto(produto);
 
 		if (entity.getUsuario() != null) {
 			MovimentacaoResponseDto.UsuarioResumoResponseDto usuario =

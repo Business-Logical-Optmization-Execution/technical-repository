@@ -1,7 +1,6 @@
 package com.portalblox.dto;
 
 import com.portalblox.entity.MotivoMovimentacao;
-import com.portalblox.entity.OrigemMovimentacao;
 import com.portalblox.entity.TipoMovimentacao;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
@@ -34,9 +33,6 @@ public class MovimentacaoResponseDto {
 	@Schema(description = "Documento de referência", example = "NF 12345")
 	private String documento;
 
-	@Schema(description = "Origem da movimentação", example = "MANUAL")
-	private OrigemMovimentacao origem;
-
 	@Schema(description = "Data e hora da movimentação", example = "2026-10-28T09:12:00")
 	private LocalDateTime dataMov;
 
@@ -46,15 +42,15 @@ public class MovimentacaoResponseDto {
 
 	public static class ProdutoResumoResponseDto {
 
-		private Integer id;
+		private Long id;
 
 		private String sku;
 
 		private String nome;
 
-		public Integer getId() { return id; }
+		public Long getId() { return id; }
 
-		public void setId(Integer id) { this.id = id; }
+		public void setId(Long id) { this.id = id; }
 
 		public String getSku() { return sku; }
 
@@ -113,10 +109,6 @@ public class MovimentacaoResponseDto {
 	public String getDocumento() { return documento; }
 
 	public void setDocumento(String documento) { this.documento = documento; }
-
-	public OrigemMovimentacao getOrigem() { return origem; }
-
-	public void setOrigem(OrigemMovimentacao origem) { this.origem = origem; }
 
 	public LocalDateTime getDataMov() { return dataMov; }
 

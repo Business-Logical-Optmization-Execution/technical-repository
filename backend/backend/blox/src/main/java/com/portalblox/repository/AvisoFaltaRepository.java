@@ -10,9 +10,9 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface AvisoFaltaRepository extends JpaRepository<AvisoFalta, Integer> {
 
-	Optional<AvisoFalta> findByProdutoIdAndStatus(Integer produtoId, StatusAviso status);
+	Optional<AvisoFalta> findByProdutoIdAndStatus(Long produtoId, StatusAviso status);
 
-	@EntityGraph(attributePaths = {"produto", "usuario"})
+	@EntityGraph(attributePaths = {"usuario"})
 	@Query("""
 			select a from AvisoFalta a
 			where (:status is null or a.status = :status)

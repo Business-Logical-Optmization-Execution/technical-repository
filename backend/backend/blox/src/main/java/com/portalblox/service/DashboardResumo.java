@@ -60,19 +60,19 @@ public class DashboardResumo {
 
 	public static class ProdutoMovimentado {
 
-		private final Integer id;
+		private final Long id;
 		private final String sku;
 		private final String nome;
 		private final long totalMovimentado;
 
-		public ProdutoMovimentado(Integer id, String sku, String nome, long totalMovimentado) {
+		public ProdutoMovimentado(Long id, String sku, String nome, long totalMovimentado) {
 			this.id = id;
 			this.sku = sku;
 			this.nome = nome;
 			this.totalMovimentado = totalMovimentado;
 		}
 
-		public Integer getId() { return id; }
+		public Long getId() { return id; }
 
 		public String getSku() { return sku; }
 
