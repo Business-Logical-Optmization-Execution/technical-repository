@@ -51,12 +51,16 @@ services:
       DB_URL: ${DB_URL:-jdbc:mysql://db:3306/controle_estoque}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
+      BLING_API_URL: ${BLING_API_URL:-http://bling-mock:3002/Api/v3}
+      BLING_API_TOKEN: ${BLING_API_TOKEN:-bling-test-token}
       # Datas da API e o "hoje" do dashboard no horario local da loja
       TZ: America/Sao_Paulo
     ports:
       - "8080:8080"
     depends_on:
       db:
+        condition: service_healthy
+      bling-mock:
         condition: service_healthy
     restart: unless-stopped
     networks:
