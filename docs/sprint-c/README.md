@@ -1,4 +1,4 @@
-# Sprint C — Portal como interface do Bling
+do# Sprint C — Portal como interface do Bling
 
 Guias de execução da entrega de **8/12/2026**. Este diretório distribui o trabalho; não substitui o contrato em [`PLANO-V1-BLING.md`](../PLANO-V1-BLING.md) nem as decisões em [`DECISOES-PORTAL-BLING.md`](../DECISOES-PORTAL-BLING.md).
 

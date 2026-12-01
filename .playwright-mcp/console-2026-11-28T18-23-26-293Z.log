@@ -1,0 +1,112 @@
+[     715ms] [ERROR] Executing inline event handler violates the following Content Security Policy directive 'script-src 'strict-dynamic' 'nonce-9c70db7ec92b47babaa942ec8b95b2f1''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked. @ https://trello.com/invite/accept-board:1
+[     896ms] [WARNING] {msg: An error has occurred checking the feature gate. Only the first occurrence of this error is logged., gateName: platform_moonjelly_bsc_master_killswitch, error: Error: Client must be initialized before using this method
+    at e.value (https://trello.com/asset…} @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:1
+[    1088ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://trello.com/1/member/me?fields=id%2CnodeId&boards=open%2Cstarred&board_fields=id%2CnodeId%2Cclosed%2CcreationMethod%2CdateLastActivity%2CdateLastView%2CdatePluginDisable%2CenterpriseOwned%2CidEnterprise%2CidOrganization%2Cname%2Cprefs%2CpremiumFeatures%2CshortLink%2CshortUrl%2Cstarred%2Csubscribed%2Curl&board_memberships=me&board_memberships_orgMemberType=true&board_organization=true&board_organization_fields=id%2CnodeId%2CdisplayName%2CidEnterprise%2ClogoHash%2Cname%2Coffering&organizations=all&organization_fields=id%2CnodeId%2Ccredits%2CdisplayName%2CidEnterprise%2Climits%2ClogoHash%2Cname%2Coffering%2Cprefs%2CpremiumFeatures%2Cproducts&organization_memberships=me&operationName=quickload:MemberBoards:1
+[    1089ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://trello.com/1/member/me?fields=id%2CnodeId%2CaaBlockSyncUntil%2CaaId%2CactivityBlocked%2CavatarHash%2CavatarUrl%2Cbio%2CbioData%2Cconfirmed%2CcredentialsRemovedCount%2CdomainClaimed%2Cemail%2CfullName%2CidBoards%2CidEnterprise%2CidEnterprisesAdmin%2CidEnterprisesDeactivated%2CidEnterprisesImplicitAdmin%2CidMemberReferrer%2CidOrganizations%2CidPremOrgsAdmin%2Cinitials%2CisAaMastered%2CixUpdate%2Climits%2CloginTypes%2CmarketingOptIn%2CmemberType%2CmessagesDismissed%2CnonPublic%2CnonPublicAvailable%2ConeTimeMessagesDismissed%2Cprefs%2Cproducts%2CrequiresAaOnboarding%2CsessionType%2Ctrophies%2Curl%2Cusername&campaigns=true&cohorts=true&enterpriseLicenses=true&enterprises=true&enterprise_filter=saml%2Cmember%2Cmember-unconfirmed%2Cowned&enterprise_fields=id%2CdisplayName%2CidAdmins%2ClogoUrl%2Cname%2Coffering%2CorganizationPrefs%2Cprefs%2Csandbox%2CsandboxExpiry&enterpriseWithRequiredConversion=true&logins=true&organizations=all&organization_fields=id%2CnodeId%2CcreationMethod%2CdisplayName%2CenterpriseJoinRequest%2CidEnterprise%2CidEntitlement%2CjwmLink%2ClogoHash%2Cname%2Coffering%2Cprefs%2CpremiumFeatures%2Cproducts%2Ctype&organization_enterprise=true&organization_paidAccount=true&organization_paidAccount_fields=billingDates%2CcanRenew%2CcardLast4%2CcardType%2CcontactEmail%2CcontactFullName%2CcontactLocale%2Ccountry%2CdateFirstSubscription%2CdatePendingDisabled%2CexpirationDates%2CinvoiceDetails%2CisVatRegistered%2CixSubscriber%2CneedsCreditCardUpdate%2CpaidProduct%2CpreviousSubscription%2CproductOverride%2Cproducts%2CscheduledChange%2Cstanding%2CstateTaxId%2CtaxId%2CtrialExpiration%2CtrialType%2Czip&pluginData=true&savedSearches=true&operationName=quickload:MemberHeader:1
+[    1230ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[    1369ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[    1641ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://trello.com/1/member/me?fields=id%2CnodeId%2Cconfirmed%2CfullName%2CidEnterprise%2CnonPublic&logins=true:1
+[    1698ms] [ERROR] g: invalid token
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1763ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://trello.com/1/member/me?fields=id%2CnodeId%2CidPremOrgsAdmin&organizations=all&organization_fields=id%2CnodeId%2CavailableLicenseCount%2CdisplayName%2CidEnterprise%2CmaximumLicenseCount%2Coffering%2CpremiumFeatures:1
+[    1765ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://trello.com/1/member/me?fields=id%2CnodeId&enterprises=true&enterprise_filter=saml%2Cmember%2Cmember-unconfirmed%2Cowned&enterprise_fields=id%2CdisplayName%2Cprefs:1
+[    1795ms] [ERROR] g: invalid token
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1826ms] [ERROR] g: invalid token
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1848ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://trello.com/1/organization/69128286f3e4220993c96377?fields=id%2CnodeId&enterprise=true:1
+[    1848ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://trello.com/1/organization/69128286f3e4220993c96377?fields=id%2CnodeId%2CbillableMemberCount%2Coffering%2CteamType:1
+[    1848ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://trello.com/1/organization/69128286f3e4220993c96377?fields=id%2Ccredits%2CdisplayName%2CidEntitlement%2ClogoHash%2Cname%2Coffering%2CpremiumFeatures&paidAccount=true&paidAccount_fields=canRenew%2CdateFirstSubscription%2CdatePendingDisabled%2CixSubscriber%2CproductOverride%2Cproducts%2CscheduledChange%2Cstanding%2CtrialExpiration%2CtrialType:1
+[    1849ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://trello.com/1/organization/69128286f3e4220993c96377?fields=id%2CnodeId%2CidEntitlement%2Cmemberships%2Cname%2Coffering%2CpremiumFeatures&memberships=me:1
+[    1850ms] [ERROR] g: unauthorized organization.
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1858ms] [ERROR] g: unauthorized organization.
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1864ms] [ERROR] g: unauthorized organization.
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1866ms] [ERROR] g: unauthorized organization.
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1868ms] [ERROR] g: unauthorized organization.
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1878ms] [ERROR] g: unauthorized organization.
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1883ms] [ERROR] g: unauthorized organization.
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[    1888ms] [ERROR] g: unauthorized organization.
+    at C (https://trello.com/assets/app.0387032f8c27e6958624.js:1603:37245)
+    at async e5 (https://trello.com/assets/app.0387032f8c27e6958624.js:1617:223985)
+    at async w.resolveClientField (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:14705)
+    at async m (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:12813)
+    at async Promise.all (index 0)
+    at async w.resolveSelectionSet (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:13428)
+    at async w.execute (https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:40:11319) @ https://trello.com/assets/ltp.20c491fcf4fb1240b4e2.js:47
+[  301278ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[  601448ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[  901624ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[ 1201792ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[ 1502086ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[ 1802362ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[ 2102507ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[ 2402649ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[ 2702793ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
+[ 3002940ms] [ERROR] Failed to load resource: the server responded with a status of 400 () @ https://api.atlassian.com/flags/api/v2/configurations:1
