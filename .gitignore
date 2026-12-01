@@ -1,2 +1,5 @@
 # Credenciais locais de ambiente (nunca versionar)
 .env
+
+# Artefatos locais do Playwright MCP (logs e snapshots de página)
+.playwright-mcp/
