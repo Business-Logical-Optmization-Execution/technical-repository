@@ -1,5 +1,6 @@
 package com.portalblox.exception;
 
+import com.portalblox.bling.BlingException;
 import com.portalblox.dto.ErroResponseDto;
 import com.portalblox.dto.ErroResponseDto.ErroCampo;
 import java.util.List;
@@ -84,6 +85,23 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<ErroResponseDto> tratarMetodoNaoSuportado(HttpRequestMethodNotSupportedException excecao) {
 		return resposta(HttpStatus.METHOD_NOT_ALLOWED, "Método HTTP não suportado para esta rota.", List.of());
+	}
+
+	@ExceptionHandler(BlingException.class)
+	public ResponseEntity<ErroResponseDto> tratarBling(BlingException excecao) {
+		List<ErroCampo> erros = excecao.getCampos().stream()
+				.map(campo -> new ErroCampo(campo.campo(), campo.mensagem()))
+				.toList();
+		return switch (excecao.getTipo()) {
+			case VALIDACAO -> resposta(HttpStatus.BAD_REQUEST, MENSAGEM_VALIDACAO, erros);
+			case AUTENTICACAO, ERRO -> resposta(HttpStatus.BAD_GATEWAY,
+					"A integração com o Bling não está configurada corretamente.", List.of());
+			case NAO_ENCONTRADO -> resposta(HttpStatus.NOT_FOUND, mensagemOuPadrao(excecao.getMessage()), List.of());
+			case COTA -> resposta(HttpStatus.TOO_MANY_REQUESTS,
+					"O Bling atingiu o limite de requisições. Tente de novo em alguns segundos.", List.of());
+			case INDISPONIVEL -> resposta(HttpStatus.SERVICE_UNAVAILABLE,
+					"Não foi possível falar com o Bling. Tente de novo.", List.of());
+		};
 	}
 
 	@ExceptionHandler(RuntimeException.class)
