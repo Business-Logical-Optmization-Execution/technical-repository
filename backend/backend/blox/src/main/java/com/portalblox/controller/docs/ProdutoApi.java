@@ -19,84 +19,71 @@ import org.springframework.http.ResponseEntity;
 public interface ProdutoApi {
 
 	@Operation(summary = "Listar produtos",
-			description = "Retorna somente produtos ativos por padrão; use ?incluirInativos=true "
-					+ "para incluir também os inativos (RN-04).")
+			description = "Retorna uma página do catálogo do Bling. Por padrão lista somente produtos "
+					+ "ativos; aceita busca por termo, situação, página e limite.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Lista de produtos retornada",
 					content = @Content(mediaType = "application/json",
-							examples = @ExampleObject(name = "produtoComMinimoProprio",
+							examples = @ExampleObject(name = "produtoDaPagina",
 									value = """
 										[
 										  {
-										    "id": 1,
-										    "sku": "1001",
-										    "nome": "Martelo",
-										    "peso": null,
-										    "tamanho": null,
-										    "descricao": "Martelo de unha 27 mm, cabo de madeira.",
-										    "preco": 34.90,
-										    "marca": null,
+										    "id": 6423817762,
+										    "sku": "000402",
+										    "nome": "Nível de Alumínio 60 cm",
+										    "preco": 49.9,
+										    "descricao": "Nível com três bolhas",
+										    "marca": "Ferragens Óttimos",
+										    "unidade": "UN",
 										    "fotoUrl": null,
-										    "estoqueMinimo": 10,
-										    "estoqueMinimoEfetivo": 10,
+										    "localizacao": "D2",
+										    "estoqueMinimo": 3,
+										    "estoqueMinimoEfetivo": 3,
 										    "quantidade": 2,
-										    "ativo": true,
-										    "categoria": {
-										      "id": 1,
-										      "nome": "Ferragens"
-										    },
-										    "fornecedor": {
-										      "id": 1,
-										      "nome": "Ferragens Silva",
-										      "cnpj": "11222333000181"
-										    },
-										    "localizacoes": ["C3-P2"]
+										    "ativo": true
 										  }
 										]
-										""")))
+										"""))),
+			@ApiResponse(responseCode = "400", description = "Filtros inválidos")
 	})
 	ResponseEntity<List<ProdutoResponseDto>> listar(
-			@Parameter(description = "Inclui os registros inativos", example = "false")
-			boolean incluirInativos);
+			@Parameter(description = "Busca por nome, SKU ou localização", example = "broca")
+			String termo,
+			@Parameter(description = "Situação do produto", example = "ATIVOS")
+			String situacao,
+			@Parameter(description = "Página a partir de 1", example = "1")
+			Integer pagina,
+			@Parameter(description = "Itens por página, de 1 a 100", example = "25")
+			Integer limite);
 
 	@Operation(summary = "Buscar produto por id",
-			description = "Retorna o produto com sua categoria, fornecedor e localizações. "
-					+ "O saldo é global e aparece uma única vez em `quantidade`.")
+			description = "Retorna o produto do Bling, inclusive quando estiver inativo.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Produto encontrado",
 					content = @Content(mediaType = "application/json",
 							examples = @ExampleObject(name = "produtoSemMinimoProprio",
 									value = """
 										{
-										  "id": 2,
-										  "sku": "1002",
-										  "nome": "Chave de fenda",
-										  "peso": null,
-										  "tamanho": null,
-										  "descricao": null,
-										  "preco": 12.50,
-										  "marca": null,
+										  "id": 6423817762,
+										  "sku": "000402",
+										  "nome": "Nível de Alumínio 60 cm",
+										  "preco": 49.9,
+										  "descricao": "Nível com três bolhas",
+										  "marca": "Ferragens Óttimos",
+										  "unidade": "UN",
 										  "fotoUrl": null,
-										  "estoqueMinimo": null,
-										  "estoqueMinimoEfetivo": 5,
+										  "localizacao": "D2",
+										  "estoqueMinimo": 3,
+										  "estoqueMinimoEfetivo": 3,
 										  "quantidade": 2,
-										  "ativo": true,
-										  "categoria": {
-										    "id": 1,
-										    "nome": "Ferragens"
-										  },
-										  "fornecedor": {
-										    "id": 2,
-										    "nome": "Distribuidora Central",
-										    "cnpj": "22333444000172"
-										  },
-										  "localizacoes": ["C3-P2"]
+										  "ativo": true
 										}
 										"""))),
 			@ApiResponse(responseCode = "404", description = "Produto não encontrado")
 	})
 	ResponseEntity<ProdutoResponseDto> buscarPorId(
-			@Parameter(description = "Identificador do produto", example = "1") Long id);
+			@Parameter(description = "Identificador do produto no Bling", example = "6423817762")
+			Long id);
 
 	@Operation(summary = "Cadastrar produto",
 			description = "Cria o produto com categoria única, fornecedor opcional, localizações livres, "
