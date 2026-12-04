@@ -3,8 +3,6 @@ package com.portalblox.service;
 import com.portalblox.bling.BlingClient;
 import com.portalblox.bling.BlingException;
 import com.portalblox.bling.BlingProduto;
-import com.portalblox.bling.BlingSaldo;
-import com.portalblox.bling.DepositoService;
 import com.portalblox.dto.ProdutoAtualizacaoRequestDto;
 import com.portalblox.dto.ProdutoQuantidadeRequestDto;
 import com.portalblox.dto.ProdutoRequestDto;
@@ -17,7 +15,6 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -31,11 +28,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class ProdutoService {
 
-	private static final int LIMITE_CATALOGO = 100;
-
 	private static final int LIMITE_PAGINA_PADRAO = 25;
-
-	private static final String TIPO_PRODUTO = "PS";
 
 	private static final Set<String> SITUACOES = Set.of("ATIVOS", "INATIVOS", "TODOS");
 
@@ -45,14 +38,14 @@ public class ProdutoService {
 
 	private final BlingClient blingClient;
 
-	private final DepositoService depositoService;
+	private final CatalogoService catalogoService;
 
 	private final ConfiguracaoService configuracaoService;
 
-	public ProdutoService(BlingClient blingClient, DepositoService depositoService,
+	public ProdutoService(BlingClient blingClient, CatalogoService catalogoService,
 			ConfiguracaoService configuracaoService) {
 		this.blingClient = blingClient;
-		this.depositoService = depositoService;
+		this.catalogoService = catalogoService;
 		this.configuracaoService = configuracaoService;
 	}
 
@@ -60,10 +53,9 @@ public class ProdutoService {
 		FiltrosProduto filtros = validarFiltros(situacao, pagina, limite);
 		List<String> palavras = palavrasDoTermo(termo);
 		List<BlingProduto> detalhes = new ArrayList<>();
-
-		for (BlingProduto produto : buscarCatalogo(filtros.criterio())) {
-			BlingProduto detalhe = blingClient.buscarProduto(produto.id());
-			if (detalhe != null && correspondeAoTermo(detalhe, palavras)) {
+		for (BlingProduto detalhe : catalogoService.buscarDetalhes(
+				catalogoService.buscarCatalogo(filtros.criterio()))) {
+			if (correspondeAoTermo(detalhe, palavras)) {
 				detalhes.add(detalhe);
 			}
 		}
@@ -76,7 +68,7 @@ public class ProdutoService {
 		int fim = Math.min(inicio + filtros.limite(), detalhes.size());
 		List<BlingProduto> produtosDaPagina = detalhes.subList(inicio, fim);
 		List<Long> idsDaPagina = produtosDaPagina.stream().map(BlingProduto::id).toList();
-		Map<Long, Integer> saldos = buscarSaldos(idsDaPagina);
+		Map<Long, Integer> saldos = catalogoService.buscarSaldos(idsDaPagina);
 		int estoqueMinimoGlobal = configuracaoService.obterEstoqueMinimoGlobal();
 
 		return produtosDaPagina.stream()
@@ -100,7 +92,7 @@ public class ProdutoService {
 			throw new ProdutoNaoEncontradoException();
 		}
 
-		int quantidade = buscarSaldos(List.of(id)).getOrDefault(id, 0);
+		int quantidade = catalogoService.buscarSaldos(List.of(id)).getOrDefault(id, 0);
 		return ProdutoMapper.toResponseDto(produto, quantidade,
 				configuracaoService.obterEstoqueMinimoGlobal());
 	}
@@ -148,65 +140,6 @@ public class ProdutoService {
 			throw new ValidacaoException("Confira os campos destacados.", erros);
 		}
 		return new FiltrosProduto(situacaoEfetiva, paginaEfetiva, limiteEfetivo);
-	}
-
-	private List<BlingProduto> buscarCatalogo(int criterio) {
-		Map<Long, BlingProduto> produtos = new LinkedHashMap<>();
-		for (int filtroSaldo : new int[] { 0, 1, 2 }) {
-			Set<Long> idsDoFiltro = new LinkedHashSet<>();
-			int pagina = 1;
-			while (true) {
-				List<BlingProduto> lote = blingClient.listarProdutos(pagina, LIMITE_CATALOGO,
-						TIPO_PRODUTO, criterio, filtroSaldo);
-				boolean encontrouIdNovo = false;
-				for (BlingProduto produto : lote) {
-					if (produto != null && produto.id() != null) {
-						if (idsDoFiltro.add(produto.id())) {
-							encontrouIdNovo = true;
-						}
-						produtos.putIfAbsent(produto.id(), produto);
-					}
-				}
-				// Uma página cheia sem IDs novos indica que a API parou de avançar;
-				// continuar só repetiria o mesmo lote indefinidamente.
-				if (lote.size() < LIMITE_CATALOGO || !encontrouIdNovo) {
-					break;
-				}
-				pagina++;
-			}
-		}
-		return new ArrayList<>(produtos.values());
-	}
-
-	private Map<Long, Integer> buscarSaldos(List<Long> ids) {
-		List<Long> idsUnicos = new ArrayList<>(new LinkedHashSet<>(ids));
-		Map<Long, Integer> quantidades = new LinkedHashMap<>();
-		for (Long id : idsUnicos) {
-			if (id != null) {
-				quantidades.put(id, 0);
-			}
-		}
-		if (quantidades.isEmpty()) {
-			return quantidades;
-		}
-
-		Long depositoId = depositoService.depositoPadrao().id();
-		for (int filtroSaldo : new int[] { 1, 2 }) {
-			for (int inicio = 0; inicio < idsUnicos.size(); inicio += LIMITE_CATALOGO) {
-				List<Long> lote = idsUnicos.subList(inicio,
-						Math.min(inicio + LIMITE_CATALOGO, idsUnicos.size()));
-				for (BlingSaldo saldo : blingClient.buscarSaldos(depositoId, lote, filtroSaldo)) {
-					if (saldo == null || saldo.produto() == null || saldo.produto().id() == null) {
-						continue;
-					}
-					Long id = saldo.produto().id();
-					if (quantidades.containsKey(id)) {
-						quantidades.put(id, saldo.saldoFisicoTotal() == null ? 0 : saldo.saldoFisicoTotal());
-					}
-				}
-			}
-		}
-		return quantidades;
 	}
 
 	private boolean correspondeAoTermo(BlingProduto produto, List<String> palavras) {

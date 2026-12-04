@@ -14,7 +14,8 @@ public interface DashboardApi {
 
 	@Operation(summary = "Consultar resumo do dashboard",
 			description = "Devolve todos os indicadores em uma única chamada. Considera só produtos ativos nas "
-					+ "contagens: baixo estoque é 0 < quantidade <= mínimo efetivo, e zerado é quantidade <= 0. "
+					+ "contagens: baixo estoque é 0 < quantidade <= mínimo efetivo, zerado é quantidade == 0 "
+					+ "e negativo é quantidade < 0. "
 					+ "A série tem sempre 7 dias, do mais antigo até hoje, com entradas e saídas positivas, "
 					+ "calculadas pelo sinal da variação de qualquer tipo de movimentação. Mais movimentados "
 					+ "soma o valor absoluto das variações de todo o histórico, com até 5 produtos.")
@@ -24,9 +25,10 @@ public interface DashboardApi {
 							examples = @ExampleObject(name = "resumo",
 									value = """
 										{
-										  "totalProdutosAtivos": 11,
-										  "produtosBaixoEstoque": 6,
+										  "totalProdutosAtivos": 9,
+										  "produtosBaixoEstoque": 5,
 										  "produtosZerados": 2,
+										  "produtosNegativos": 1,
 										  "movimentacoesHoje": 0,
 										  "entradasSaidas7Dias": [
 										    { "data": "2026-10-29", "entradas": 0, "saidas": 1 },
