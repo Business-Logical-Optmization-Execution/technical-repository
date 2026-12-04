@@ -37,8 +37,11 @@ public class ProdutoController implements ProdutoApi {
 
 	@GetMapping
 	public ResponseEntity<List<ProdutoResponseDto>> listar(
-			@RequestParam(defaultValue = "false") boolean incluirInativos) {
-		return ResponseEntity.ok(produtoService.listar(incluirInativos));
+			@RequestParam(required = false) String termo,
+			@RequestParam(defaultValue = "ATIVOS") String situacao,
+			@RequestParam(defaultValue = "1") Integer pagina,
+			@RequestParam(defaultValue = "25") Integer limite) {
+		return ResponseEntity.ok(produtoService.listar(termo, situacao, pagina, limite));
 	}
 
 	@GetMapping("/{id}")
