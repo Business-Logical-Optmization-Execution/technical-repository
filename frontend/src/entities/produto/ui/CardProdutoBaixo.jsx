@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Card } from '@/shared/ui'
 import { ROTAS } from '@/shared/config'
-import { formatarLocalizacoes } from '../lib/formatarLocalizacoes'
+import { formatarLocalizacao } from '../lib/formatarLocalizacao'
 import { FotoProduto } from './FotoProduto'
 import { SeloSituacao } from './SeloSituacao'
 import estilos from './CardProdutoBaixo.module.css'
@@ -17,7 +17,7 @@ export function CardProdutoBaixo({ produto, exibirFoto = true }) {
                 <div className={estilos.rodape}>
                     <div className={estilos.textos}>
                         <h3 className={estilos.nome}>{produto.nome}</h3>
-                        <p className={estilos.local}>{formatarLocalizacoes(produto)}</p>
+                        <p className={estilos.local}>{formatarLocalizacao(produto)}</p>
                     </div>
                     <SeloSituacao produto={produto} />
                 </div>

@@ -9,8 +9,8 @@ export function filtrarProdutos(lista, termo) {
     }
 
     return lista.filter((produto) => {
-        const localizacoes = produto.localizacoes ?? [];
-        const texto = normalizarTexto([produto.nome, produto.sku, ...localizacoes].join(' '));
+        const localizacao = produto.localizacao ?? '';
+        const texto = normalizarTexto([produto.nome, produto.sku, localizacao].join(' '));
 
         return palavras.every((palavra) => texto.includes(palavra));
     });
