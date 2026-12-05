@@ -13,8 +13,12 @@ public class ConfiguracaoService {
 
 	private final ConfiguracaoRepository configuracaoRepository;
 
-	public ConfiguracaoService(ConfiguracaoRepository configuracaoRepository) {
+	private final CatalogoService catalogoService;
+
+	public ConfiguracaoService(ConfiguracaoRepository configuracaoRepository,
+			CatalogoService catalogoService) {
 		this.configuracaoRepository = configuracaoRepository;
+		this.catalogoService = catalogoService;
 	}
 
 	/**
@@ -34,12 +38,15 @@ public class ConfiguracaoService {
 	}
 
 	/**
-	 * Nulo ate o B7 recontar os produtos ativos do Bling com minimo proprio.
-	 * Um zero pareceria um resultado real; o nulo deixa claro que ainda nao foi calculado.
+	 * Conta os produtos ativos do Bling com mínimo próprio (estoque.minimo > 0).
+	 * Usa o mesmo percurso do catálogo que a análise e o Dashboard.
 	 */
 	public Long contarProdutosComMinimoProprio() {
-		// Refeito em B7
-		return null;
+		return catalogoService.buscarDetalhes(catalogoService.buscarCatalogoAtivo()).stream()
+				.filter(produto -> produto.estoque() != null
+						&& produto.estoque().minimo() != null
+						&& produto.estoque().minimo() > 0)
+				.count();
 	}
 
 }

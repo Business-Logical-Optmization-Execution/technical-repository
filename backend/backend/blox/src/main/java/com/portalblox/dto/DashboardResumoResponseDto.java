@@ -11,6 +11,8 @@ public class DashboardResumoResponseDto {
 
 	private long produtosZerados;
 
+	private long produtosNegativos;
+
 	private long movimentacoesHoje;
 
 	private List<EntradasSaidasDia> entradasSaidas7Dias;
@@ -88,6 +90,10 @@ public class DashboardResumoResponseDto {
 	public long getProdutosZerados() { return produtosZerados; }
 
 	public void setProdutosZerados(long produtosZerados) { this.produtosZerados = produtosZerados; }
+
+	public long getProdutosNegativos() { return produtosNegativos; }
+
+	public void setProdutosNegativos(long produtosNegativos) { this.produtosNegativos = produtosNegativos; }
 
 	public long getMovimentacoesHoje() { return movimentacoesHoje; }
 

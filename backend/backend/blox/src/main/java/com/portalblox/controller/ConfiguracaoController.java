@@ -32,9 +32,11 @@ public class ConfiguracaoController implements ConfiguracaoApi {
 
 	@PutMapping
 	public ResponseEntity<ConfiguracaoResponseDto> atualizar(@Valid @RequestBody ConfiguracaoRequestDto dto) {
+		// Conta antes de gravar: se o Bling falhar, nada foi salvo e o erro é seguro de repetir (A.1).
+		Long produtosComMinimoProprio = configuracaoService.contarProdutosComMinimoProprio();
 		return ResponseEntity.ok(ConfiguracaoMapper.toResponseDto(
 				configuracaoService.atualizar(dto.getEstoqueMinimoGlobal(), dto.getExibirFotos()),
-				configuracaoService.contarProdutosComMinimoProprio()));
+				produtosComMinimoProprio));
 	}
 
 }

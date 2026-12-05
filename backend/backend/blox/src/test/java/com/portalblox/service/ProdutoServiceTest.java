@@ -32,10 +32,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -55,8 +55,13 @@ class ProdutoServiceTest {
 	@Mock
 	private ConfiguracaoService configuracaoService;
 
-	@InjectMocks
 	private ProdutoService produtoService;
+
+	@BeforeEach
+	void setUp() {
+		produtoService = new ProdutoService(blingClient,
+				new CatalogoService(blingClient, depositoService), configuracaoService);
+	}
 
 	@Test
 	void montaODetalheDoNivelComSaldoDoDepositoPadrao() {
