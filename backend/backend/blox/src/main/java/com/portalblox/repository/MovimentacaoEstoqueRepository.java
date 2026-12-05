@@ -51,11 +51,30 @@ public interface MovimentacaoEstoqueRepository extends JpaRepository<Movimentaca
 			""")
 	List<TotalPorProduto> buscarMaisMovimentados(Pageable pageable);
 
+	// Mesmo agrupamento por ID do Bling; ordenado pelo nome para a lista de produtos movimentados.
+	@Query("""
+			select m.produtoId as id, max(m.produtoSku) as sku, max(m.produtoNome) as nome
+			from MovimentacaoEstoque m
+			group by m.produtoId
+			order by max(m.produtoNome), m.produtoId
+			""")
+	List<ProdutoMovimentado> buscarProdutosMovimentados();
+
 	interface VariacaoNoTempo {
 
 		LocalDateTime getCriadoEm();
 
 		Integer getVariacao();
+
+	}
+
+	interface ProdutoMovimentado {
+
+		Long getId();
+
+		String getSku();
+
+		String getNome();
 
 	}
 

@@ -2,6 +2,7 @@ package com.portalblox.dto;
 
 import com.portalblox.entity.MotivoMovimentacao;
 import com.portalblox.entity.TipoMovimentacao;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
@@ -39,6 +40,37 @@ public class MovimentacaoResponseDto {
 	private ProdutoResumoResponseDto produto;
 
 	private UsuarioResumoResponseDto usuario;
+
+	@Schema(description = "Identificador do lançamento no Bling", example = "9011")
+	private Long blingLancamentoId;
+
+	@Schema(description = "Aviso sobre a escrita, quando houver")
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	private AvisoResponseDto aviso;
+
+	public static class AvisoResponseDto {
+
+		private ResultadoEscrita resultado;
+
+		private String mensagem;
+
+		public ResultadoEscrita getResultado() { return resultado; }
+
+		public void setResultado(ResultadoEscrita resultado) { this.resultado = resultado; }
+
+		public String getMensagem() { return mensagem; }
+
+		public void setMensagem(String mensagem) { this.mensagem = mensagem; }
+
+	}
+
+	public Long getBlingLancamentoId() { return blingLancamentoId; }
+
+	public void setBlingLancamentoId(Long blingLancamentoId) { this.blingLancamentoId = blingLancamentoId; }
+
+	public AvisoResponseDto getAviso() { return aviso; }
+
+	public void setAviso(AvisoResponseDto aviso) { this.aviso = aviso; }
 
 	public static class ProdutoResumoResponseDto {
 

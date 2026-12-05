@@ -13,6 +13,8 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import java.net.ConnectException;
+import java.net.http.HttpConnectTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -254,6 +256,26 @@ class BlingClientTest {
 	void traduzFalhaDeConexaoComoIndisponibilidade() {
 		server.expect(requestTo(BASE + "/depositos?situacao=1"))
 				.andRespond(withException(new ConnectException("Connection refused")));
+
+		BlingException excecao = assertThrows(BlingException.class, () -> client.listarDepositos(1));
+
+		assertEquals(BlingException.Tipo.INDISPONIVEL, excecao.getTipo());
+	}
+
+	@Test
+	void traduzLeituraEsgotadaDepoisDoEnvioComoSemConfirmacao() {
+		server.expect(requestTo(BASE + "/depositos?situacao=1"))
+				.andRespond(withException(new HttpTimeoutException("request timed out")));
+
+		BlingException excecao = assertThrows(BlingException.class, () -> client.listarDepositos(1));
+
+		assertEquals(BlingException.Tipo.SEM_CONFIRMACAO, excecao.getTipo());
+	}
+
+	@Test
+	void traduzTempoDeConexaoEsgotadoComoIndisponibilidade() {
+		server.expect(requestTo(BASE + "/depositos?situacao=1"))
+				.andRespond(withException(new HttpConnectTimeoutException("connect timed out")));
 
 		BlingException excecao = assertThrows(BlingException.class, () -> client.listarDepositos(1));
 

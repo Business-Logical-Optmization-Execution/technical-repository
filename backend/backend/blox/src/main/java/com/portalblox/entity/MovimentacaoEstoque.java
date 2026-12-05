@@ -77,24 +77,20 @@ public class MovimentacaoEstoque {
 	protected MovimentacaoEstoque() {
 	}
 
-	public MovimentacaoEstoque(Long produtoId, String produtoSku, String produtoNome, Usuario usuario,
-			TipoMovimentacao tipo, Integer quantidade, Integer variacao,
-			Integer quantidadeAntes, Integer quantidadeDepois,
-			MotivoMovimentacao motivo, String observacao, String documento,
-			Long blingLancamentoId) {
-		this.produtoId = produtoId;
-		this.produtoSku = produtoSku;
-		this.produtoNome = produtoNome;
-		this.usuario = usuario;
-		this.tipo = tipo;
-		this.quantidade = quantidade;
-		this.variacao = variacao;
-		this.quantidadeAntes = quantidadeAntes;
-		this.quantidadeDepois = quantidadeDepois;
-		this.motivo = motivo;
-		this.observacao = observacao;
-		this.documento = documento;
-		this.blingLancamentoId = blingLancamentoId;
+	public MovimentacaoEstoque(DadosMovimentacao dados) {
+		this.produtoId = dados.produto().id();
+		this.produtoSku = dados.produto().sku();
+		this.produtoNome = dados.produto().nome();
+		this.usuario = dados.usuario();
+		this.tipo = dados.tipo();
+		this.quantidade = dados.quantidade();
+		this.variacao = dados.saldo().variacao();
+		this.quantidadeAntes = dados.saldo().antes();
+		this.quantidadeDepois = dados.saldo().depois();
+		this.motivo = dados.motivo();
+		this.observacao = dados.observacao();
+		this.documento = dados.documento();
+		this.blingLancamentoId = dados.blingLancamentoId();
 	}
 
 	@PrePersist
