@@ -831,6 +831,13 @@ Depois do login, o front envia `X-Usuario-Id: <id do usuário logado>` em toda r
 | `POST /usuarios`, `PUT /usuarios/{id}`, `DELETE /usuarios/{id}`, `PATCH /usuarios/{id}/senha` |
 | `PUT /configuracoes` |
 
+Nessas rotas, o autor é conferido antes de escrever, sempre com `erros: []`:
+- cabeçalho ausente ou que não seja inteiro positivo → 400 "Informe o usuário que fez a ação.";
+- usuário inexistente → 400 "O usuário que fez a ação não existe.", e não 404, para não confundir com o recurso da rota;
+- usuário inativo → 422 "O usuário que fez a ação está inativo.", como o autor inativo de uma movimentação.
+
+Um corpo inválido é recusado antes, com os erros dos campos.
+
 Na criação de movimentações e de avisos, `usuarioId` no corpo continua obrigatório; se o cabeçalho vier e divergir, responder 400 antes de escrever. Resolver aviso mantém o contrato atual e não registra o resolvedor.
 
 ### A.3 Autenticação

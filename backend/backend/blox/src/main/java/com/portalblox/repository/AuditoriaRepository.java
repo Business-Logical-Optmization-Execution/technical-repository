@@ -1,5 +1,6 @@
 package com.portalblox.repository;
 
+import com.portalblox.entity.AcaoAuditoria;
 import com.portalblox.entity.Auditoria;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,7 +22,7 @@ public interface AuditoriaRepository extends JpaRepository<Auditoria, Integer> {
 			""")
 	List<Auditoria> buscarComFiltros(
 			Integer usuarioId,
-			String acao,
+			AcaoAuditoria acao,
 			LocalDateTime de,
 			LocalDateTime ateExclusivo,
 			Pageable pageable);

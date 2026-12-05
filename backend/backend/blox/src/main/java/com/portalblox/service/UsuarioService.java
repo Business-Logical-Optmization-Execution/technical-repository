@@ -1,5 +1,8 @@
 package com.portalblox.service;
 
+import com.portalblox.entity.AcaoAuditoria;
+import com.portalblox.entity.AlvoAuditado;
+import com.portalblox.entity.EventoAuditoria;
 import com.portalblox.entity.PerfilAcesso;
 import com.portalblox.entity.Usuario;
 import com.portalblox.exception.CredenciaisInvalidasException;
@@ -28,10 +31,14 @@ public class UsuarioService {
 	private final UsuarioRepository usuarioRepository;
 	private final PerfilAcessoRepository perfilAcessoRepository;
 
+	private final AuditoriaService auditoriaService;
+
 	public UsuarioService(UsuarioRepository usuarioRepository,
-			PerfilAcessoRepository perfilAcessoRepository) {
+			PerfilAcessoRepository perfilAcessoRepository,
+			AuditoriaService auditoriaService) {
 		this.usuarioRepository = usuarioRepository;
 		this.perfilAcessoRepository = perfilAcessoRepository;
+		this.auditoriaService = auditoriaService;
 	}
 
 	public List<PerfilAcesso> listarPerfis() {
@@ -95,7 +102,7 @@ public class UsuarioService {
 	}
 
 	@Transactional
-	public void inativar(Integer id) {
+	public void inativar(Integer id, Usuario autor) {
 		Usuario usuario = buscarPorId(id);
 		if (!usuario.getAtivo()) {                                    // RN-05
 			throw new UsuarioJaInativoException();
@@ -106,6 +113,11 @@ public class UsuarioService {
 		}
 		usuario.setAtivo(false);                                       // RN-03
 		usuarioRepository.save(usuario);
+		auditar(autor, AcaoAuditoria.USUARIO_DESATIVADO, usuario);
+	}
+
+	private void auditar(Usuario autor, AcaoAuditoria acao, Usuario alvo) {
+		auditoriaService.registrar(autor, new EventoAuditoria(acao, AlvoAuditado.usuario(alvo), null));
 	}
 
 	private Usuario salvar(Usuario usuario) {
