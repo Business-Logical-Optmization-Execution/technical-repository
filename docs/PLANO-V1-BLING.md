@@ -943,7 +943,7 @@ Os quatro primeiros números vêm do catálogo do Bling, com a classificação d
 
 | Método e rota | Parâmetros | Resposta |
 | --- | --- | --- |
-| `GET /auditoria` | `usuarioId`, `acao`, `de`, `ate` (AAAA-MM-DD), `limite` (padrão 25), todos opcionais | 200 `Auditoria[]`, mais recente primeiro |
+| `GET /auditoria` | `usuarioId`, `acao`, `de`, `ate` (AAAA-MM-DD, inclusivos), `limite` (1 a 100, padrão 25), todos opcionais | 200 `Auditoria[]`, mais recente primeiro · 400 com todos os filtros inválidos juntos |
 
 ```json
 { "id": 4, "acao": "PRODUTO_EDITADO", "dataHora": "2026-11-28T16:10:00",
@@ -953,6 +953,8 @@ Os quatro primeiros números vêm do catálogo do Bling, com a classificação d
 ```
 
 `acao`: `PRODUTO_CRIADO` · `PRODUTO_EDITADO` · `PRODUTO_INATIVADO` · `USUARIO_CRIADO` · `USUARIO_EDITADO` · `USUARIO_DESATIVADO` · `SENHA_ALTERADA` · `CONFIGURACAO_ALTERADA`. `alvo.tipo`: `PRODUTO` · `USUARIO` · `CONFIGURACAO`.
+
+A auditoria é gravada na mesma transação da ação e só depois que ela deu certo. O `detalhe` lista os campos alterados no formato `"Campo: antes → depois"`, separados por `"; "`, e fica nulo quando nada mudou. A senha nunca aparece; a redefinição sem `senhaAtual` grava o detalhe "Senha redefinida sem a senha atual".
 
 ### A.12 Estado do Bling
 

@@ -1,9 +1,14 @@
 package com.portalblox.service;
 
+import com.portalblox.dto.AuditoriaFiltro;
 import com.portalblox.entity.Auditoria;
 import com.portalblox.entity.EventoAuditoria;
 import com.portalblox.entity.Usuario;
 import com.portalblox.repository.AuditoriaRepository;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 /**
@@ -24,6 +29,21 @@ public class AuditoriaService {
 
 	public void registrar(Usuario autor, EventoAuditoria evento) {
 		auditoriaRepository.save(new Auditoria(autor, comDetalheNoLimite(evento)));
+	}
+
+	/** Do mais recente para o mais antigo. */
+	public List<Auditoria> listar(AuditoriaFiltro filtro) {
+		return auditoriaRepository.buscarComFiltros(filtro.usuarioId(), filtro.acao(),
+				inicioDoDia(filtro.de()), fimExclusivo(filtro.ate()), PageRequest.of(0, filtro.limite()));
+	}
+
+	/** De e Ate sao inclusivos: o fim vira o inicio do dia seguinte, exclusivo. */
+	private LocalDateTime inicioDoDia(LocalDate dia) {
+		return dia == null ? null : dia.atStartOfDay();
+	}
+
+	private LocalDateTime fimExclusivo(LocalDate dia) {
+		return dia == null ? null : dia.plusDays(1).atStartOfDay();
 	}
 
 	private EventoAuditoria comDetalheNoLimite(EventoAuditoria evento) {
