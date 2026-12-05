@@ -17,6 +17,11 @@ import com.portalblox.exception.UsuarioNaoEncontradoException;
 import com.portalblox.exception.ValidacaoException;
 import com.portalblox.repository.PerfilAcessoRepository;
 import com.portalblox.repository.UsuarioRepository;
+import com.portalblox.service.auditoria.DetalheAlteracao;
+import com.portalblox.service.auditoria.DetalheAlteracao.Campo;
+import com.portalblox.service.usuario.AlteracaoUsuario;
+import com.portalblox.service.usuario.NovoUsuario;
+import com.portalblox.service.usuario.TrocaDeSenha;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -27,6 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class UsuarioService {
 
 	private static final String PERFIL_ADMINISTRADOR = "Administrador";
+
+	private static final String DETALHE_REDEFINICAO = "Senha redefinida sem a senha atual";
 
 	private final UsuarioRepository usuarioRepository;
 	private final PerfilAcessoRepository perfilAcessoRepository;
@@ -69,36 +76,49 @@ public class UsuarioService {
 		return usuario;
 	}
 
-	public Usuario cadastrar(Usuario usuario, Integer perfilAcessoId) {
+	@Transactional
+	public Usuario cadastrar(NovoUsuario novo, Usuario autor) {
+		Usuario usuario = novo.usuario();
 		if (usuarioRepository.existsByEmail(usuario.getEmail())) {    // RN-02
 			throw new UsuarioJaExisteException();
 		}
-		usuario.setPerfilAcesso(buscarPerfil(perfilAcessoId));        // RN-08
+		usuario.setPerfilAcesso(buscarPerfil(novo.perfilAcessoId())); // RN-08
 		usuario.setAtivo(true);
-		return salvar(usuario);
+		Usuario salvo = salvar(usuario);
+		auditoriaService.registrar(autor, evento(AcaoAuditoria.USUARIO_CRIADO, salvo));
+		return salvo;
 	}
 
-	public Usuario atualizar(Integer id, Usuario dados, Integer perfilAcessoId) {
-		Usuario existente = buscarPorId(id);
-		if (usuarioRepository.existsByEmailAndIdNot(dados.getEmail(), id)) {
+	@Transactional
+	public Usuario atualizar(AlteracaoUsuario alteracao, Usuario autor) {
+		Usuario existente = buscarPorId(alteracao.id());
+		Usuario dados = alteracao.dados();
+		if (usuarioRepository.existsByEmailAndIdNot(dados.getEmail(), alteracao.id())) {
 			throw new UsuarioJaExisteException();                      // RN-02
 		}
+		Usuario anterior = copiaEditavel(existente);                   // antes de alterar
 		existente.setNome(dados.getNome());                           // só campos editáveis;
 		existente.setEmail(dados.getEmail());                          // senha e ativo preservados
-		existente.setPerfilAcesso(buscarPerfil(perfilAcessoId));       // RN-08
-		return salvar(existente);
+		existente.setPerfilAcesso(buscarPerfil(alteracao.perfilAcessoId())); // RN-08
+		Usuario salvo = salvar(existente);
+		auditoriaService.registrar(autor, new EventoAuditoria(AcaoAuditoria.USUARIO_EDITADO, AlvoAuditado.usuario(salvo),
+				mudancas(anterior, salvo)));
+		return salvo;
 	}
 
-	public void alterarSenha(Integer id, String senhaAtual, String novaSenha) {
-		Usuario usuario = buscarPorId(id);
+	@Transactional
+	public void alterarSenha(TrocaDeSenha troca, Usuario autor) {
+		Usuario usuario = buscarPorId(troca.id());
 		if (!Boolean.TRUE.equals(usuario.getAtivo())) {
 			throw new UsuarioInativoException("Usuário inativo não pode ter a senha alterada.");
 		}
-		if (senhaAtual != null && !senhaAtual.equals(usuario.getSenha())) {
+		if (troca.senhaAtual() != null && !troca.senhaAtual().equals(usuario.getSenha())) {
 			throw new ValidacaoException("senhaAtual", "A senha atual está incorreta.");
 		}
-		usuario.setSenha(novaSenha);
+		usuario.setSenha(troca.novaSenha());
 		usuarioRepository.save(usuario);
+		auditoriaService.registrar(autor, new EventoAuditoria(AcaoAuditoria.SENHA_ALTERADA, AlvoAuditado.usuario(usuario),
+				troca.senhaAtual() == null ? DETALHE_REDEFINICAO : null));
 	}
 
 	@Transactional
@@ -113,11 +133,28 @@ public class UsuarioService {
 		}
 		usuario.setAtivo(false);                                       // RN-03
 		usuarioRepository.save(usuario);
-		auditar(autor, AcaoAuditoria.USUARIO_DESATIVADO, usuario);
+		auditoriaService.registrar(autor, evento(AcaoAuditoria.USUARIO_DESATIVADO, usuario));
 	}
 
-	private void auditar(Usuario autor, AcaoAuditoria acao, Usuario alvo) {
-		auditoriaService.registrar(autor, new EventoAuditoria(acao, AlvoAuditado.usuario(alvo), null));
+	/** Evento sem detalhe. */
+	private EventoAuditoria evento(AcaoAuditoria acao, Usuario alvo) {
+		return new EventoAuditoria(acao, AlvoAuditado.usuario(alvo), null);
+	}
+
+	private Usuario copiaEditavel(Usuario usuario) {
+		Usuario copia = new Usuario();
+		copia.setNome(usuario.getNome());
+		copia.setEmail(usuario.getEmail());
+		copia.setPerfilAcesso(usuario.getPerfilAcesso());
+		return copia;
+	}
+
+	private String mudancas(Usuario antes, Usuario depois) {
+		return new DetalheAlteracao()
+				.comparar(new Campo("Nome", antes.getNome(), depois.getNome()))
+				.comparar(new Campo("E-mail", antes.getEmail(), depois.getEmail()))
+				.comparar(new Campo("Perfil", antes.getPerfilAcesso().getNome(), depois.getPerfilAcesso().getNome()))
+				.texto();
 	}
 
 	private Usuario salvar(Usuario usuario) {

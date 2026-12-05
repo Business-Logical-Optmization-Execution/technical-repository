@@ -50,21 +50,24 @@ public class UsuarioController implements UsuarioApi {
 	}
 
 	@PostMapping
-	public ResponseEntity<UsuarioResponseDto> cadastrar(@Valid @RequestBody UsuarioCriacaoRequestDto dto) {
-		Usuario salvo = usuarioService.cadastrar(UsuarioMapper.toEntity(dto), dto.getPerfilAcessoId());
+	public ResponseEntity<UsuarioResponseDto> cadastrar(@Valid @RequestBody UsuarioCriacaoRequestDto dto,
+			@RequestHeader(value = "X-Usuario-Id", required = false) String autor) {
+		Usuario salvo = usuarioService.cadastrar(UsuarioMapper.toNovoUsuario(dto), autorDaAcao.exigir(autor));
 		return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioMapper.toResponseDto(salvo));
 	}
 
 	@PutMapping("/{id}")
 	public ResponseEntity<UsuarioResponseDto> atualizar(@PathVariable Integer id,
-			@Valid @RequestBody UsuarioAtualizacaoRequestDto dto) {
-		Usuario atualizado = usuarioService.atualizar(id, UsuarioMapper.toEntity(dto), dto.getPerfilAcessoId());
+			@Valid @RequestBody UsuarioAtualizacaoRequestDto dto,
+			@RequestHeader(value = "X-Usuario-Id", required = false) String autor) {
+		Usuario atualizado = usuarioService.atualizar(UsuarioMapper.toAlteracao(id, dto), autorDaAcao.exigir(autor));
 		return ResponseEntity.ok(UsuarioMapper.toResponseDto(atualizado));
 	}
 
 	@PatchMapping("/{id}/senha")
-	public ResponseEntity<Void> alterarSenha(@PathVariable Integer id, @Valid @RequestBody AlterarSenhaRequestDto dto) {
-		usuarioService.alterarSenha(id, dto.getSenhaAtual(), dto.getNovaSenha());
+	public ResponseEntity<Void> alterarSenha(@PathVariable Integer id, @Valid @RequestBody AlterarSenhaRequestDto dto,
+			@RequestHeader(value = "X-Usuario-Id", required = false) String autor) {
+		usuarioService.alterarSenha(UsuarioMapper.toTrocaDeSenha(id, dto), autorDaAcao.exigir(autor));
 		return ResponseEntity.noContent().build();
 	}
 
