@@ -6,6 +6,7 @@ import com.portalblox.dto.UsuarioCriacaoRequestDto;
 import com.portalblox.dto.UsuarioResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -91,8 +92,18 @@ public interface UsuarioApi {
 					+ "O último administrador ativo não pode ser inativado.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "204", description = "Usuário inativado"),
+			@ApiResponse(responseCode = "400", description = "X-Usuario-Id ausente, inválido ou de usuário inexistente",
+					content = @Content(mediaType = "application/json",
+							examples = @ExampleObject(name = "autorNaoInformado",
+									value = """
+										{
+										  "status": 400,
+										  "mensagem": "Informe o usuário que fez a ação.",
+										  "erros": []
+										}
+										"""))),
 			@ApiResponse(responseCode = "404", description = "Usuário não encontrado"),
-			@ApiResponse(responseCode = "422", description = "Usuário já inativo (RN-05) ou último administrador ativo",
+			@ApiResponse(responseCode = "422", description = "Usuário já inativo (RN-05), último administrador ativo ou autor inativo",
 					content = @Content(mediaType = "application/json",
 							examples = @ExampleObject(name = "ultimoAdministrador",
 									value = """
@@ -104,6 +115,9 @@ public interface UsuarioApi {
 										""")))
 	})
 	ResponseEntity<Void> inativar(
-			@Parameter(description = "Identificador do usuário", example = "4") Integer id);
+			@Parameter(description = "Identificador do usuário", example = "4") Integer id,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = true,
+					description = "Usuário que faz a ação; fica registrado na auditoria.", example = "1")
+			String autor);
 
 }
