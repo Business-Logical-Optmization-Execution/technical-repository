@@ -10,6 +10,7 @@ public class BlingException extends RuntimeException {
 		NAO_ENCONTRADO,
 		COTA,
 		INDISPONIVEL,
+		SEM_CONFIRMACAO,
 		ERRO
 	}
 

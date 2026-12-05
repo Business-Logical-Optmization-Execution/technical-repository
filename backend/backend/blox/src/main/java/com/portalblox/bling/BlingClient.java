@@ -1,6 +1,8 @@
 package com.portalblox.bling;
 
 import com.portalblox.bling.BlingException.Campo;
+import java.net.http.HttpConnectTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +27,7 @@ public class BlingClient {
 	private static final String MENSAGEM_AUTENTICACAO = "A integração com o Bling não está configurada corretamente.";
 	private static final String MENSAGEM_COTA = "O Bling atingiu o limite de requisições. Tente de novo em alguns segundos.";
 	private static final String MENSAGEM_INDISPONIVEL = "Não foi possível falar com o Bling. Tente de novo.";
+	private static final String MENSAGEM_SEM_CONFIRMACAO = "O Bling não respondeu a tempo depois do envio.";
 	private static final String MENSAGEM_NAO_ENCONTRADO = "Recurso não encontrado no Bling.";
 
 	private final RestClient restClient;
@@ -175,11 +178,30 @@ public class BlingClient {
 			throw traduzir(excecao);
 		}
 		catch (ResourceAccessException excecao) {
-			throw new BlingException(BlingException.Tipo.INDISPONIVEL, MENSAGEM_INDISPONIVEL);
+			throw traduzirFalhaDeRede(excecao);
 		}
 		catch (RestClientException excecao) {
 			throw new BlingException(BlingException.Tipo.ERRO, MENSAGEM_AUTENTICACAO);
 		}
+	}
+
+	private BlingException traduzirFalhaDeRede(ResourceAccessException excecao) {
+		if (foiEnviadoSemConfirmacao(excecao)) {
+			return new BlingException(BlingException.Tipo.SEM_CONFIRMACAO, MENSAGEM_SEM_CONFIRMACAO);
+		}
+		return new BlingException(BlingException.Tipo.INDISPONIVEL, MENSAGEM_INDISPONIVEL);
+	}
+
+	// Tempo de leitura esgotado depois do envio: o Bling pode ter aplicado o pedido.
+	// Tempo de conexao esgotado (HttpConnectTimeoutException herda de HttpTimeoutException) nao chegou a enviar.
+	private boolean foiEnviadoSemConfirmacao(Throwable causa) {
+		if (causa == null || causa instanceof HttpConnectTimeoutException) {
+			return false;
+		}
+		if (causa instanceof HttpTimeoutException) {
+			return true;
+		}
+		return foiEnviadoSemConfirmacao(causa.getCause());
 	}
 
 	private BlingException traduzir(RestClientResponseException excecao) {

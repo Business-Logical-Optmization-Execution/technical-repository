@@ -14,128 +14,126 @@ import java.util.Set;
  * Filtros de GET /movimentacoes ja convertidos. Os parametros chegam como texto para
  * que todos os invalidos sejam reunidos em uma unica resposta 400.
  */
-public class MovimentacaoFiltro {
+public record MovimentacaoFiltro(
+		Long produtoId,
+		Integer usuarioId,
+		TipoMovimentacao tipo,
+		LocalDate de,
+		LocalDate ate,
+		Integer limite) {
 
 	private static final Set<TipoMovimentacao> TIPOS_FILTRO = EnumSet.of(
 			TipoMovimentacao.SALDO_INICIAL, TipoMovimentacao.ENTRADA,
 			TipoMovimentacao.SAIDA, TipoMovimentacao.AJUSTE);
 
-	private final Long produtoId;
-	private final Integer usuarioId;
-	private final TipoMovimentacao tipo;
-	private final LocalDate de;
-	private final LocalDate ate;
-	private final Integer limite;
-
-	private MovimentacaoFiltro(Long produtoId, Integer usuarioId, TipoMovimentacao tipo,
-			LocalDate de, LocalDate ate, Integer limite) {
-		this.produtoId = produtoId;
-		this.usuarioId = usuarioId;
-		this.tipo = tipo;
-		this.de = de;
-		this.ate = ate;
-		this.limite = limite;
+	public static MovimentacaoFiltro validar(MovimentacaoConsulta consulta) {
+		LeitorDeParametros leitor = new LeitorDeParametros();
+		MovimentacaoFiltro filtro = new MovimentacaoFiltro(
+				leitor.longPositivo(new Parametro("produtoId", consulta.produtoId())),
+				leitor.identificadorInteiro(new Parametro("usuarioId", consulta.usuarioId())),
+				leitor.tipo(consulta.tipo()),
+				leitor.data(new Parametro("de", consulta.de())),
+				leitor.data(new Parametro("ate", consulta.ate())),
+				leitor.inteiroPositivo(new Parametro("limite", consulta.limite())));
+		leitor.lancarSeHouverErros();
+		return filtro;
 	}
 
-	public Long getProdutoId() { return produtoId; }
+	private record Parametro(String nome, String valor) {
+	}
 
-	public Integer getUsuarioId() { return usuarioId; }
+	/**
+	 * Converte cada parametro e guarda o erro do campo. Os erros saem juntos em lancarSeHouverErros.
+	 */
+	private static final class LeitorDeParametros {
 
-	public TipoMovimentacao getTipo() { return tipo; }
+		private static final String MENSAGEM_IDENTIFICADOR = "Use um identificador numérico.";
 
-	public LocalDate getDe() { return de; }
+		private static final String MENSAGEM_INTEIRO = "Use um inteiro maior que zero.";
 
-	public LocalDate getAte() { return ate; }
+		private static final String MENSAGEM_TIPO = "Use SALDO_INICIAL, ENTRADA, SAIDA ou AJUSTE.";
 
-	public Integer getLimite() { return limite; }
+		private static final String MENSAGEM_DATA = "Use uma data no formato AAAA-MM-DD.";
 
-	public static MovimentacaoFiltro validar(String produtoId, String usuarioId, String tipo,
-			String de, String ate, String limite) {
-		Map<String, String> erros = new LinkedHashMap<>();
+		private final Map<String, String> erros = new LinkedHashMap<>();
 
-		Long produto = longPositivo(produtoId, "produtoId", "Use um identificador numérico.", erros);
-		Integer usuario = inteiroPositivo(usuarioId, "usuarioId", "Use um identificador numérico.", erros);
-		Integer limiteNumerico = inteiroPositivo(limite, "limite", "Use um inteiro maior que zero.", erros);
-		TipoMovimentacao tipoEnum = converterTipo(tipo, erros);
-		LocalDate dataInicial = converterData(de, "de", erros);
-		LocalDate dataFinal = converterData(ate, "ate", erros);
+		// O ID do produto e o do Bling (ate 64 bits, como 6423817753): nao cabe em Integer.
+		Long longPositivo(Parametro parametro) {
+			return numeroPositivo(parametro, MENSAGEM_IDENTIFICADOR);
+		}
 
-		if (!erros.isEmpty()) {
+		Integer identificadorInteiro(Parametro parametro) {
+			return inteiroPositivo(parametro, MENSAGEM_IDENTIFICADOR);
+		}
+
+		Integer inteiroPositivo(Parametro parametro) {
+			return inteiroPositivo(parametro, MENSAGEM_INTEIRO);
+		}
+
+		TipoMovimentacao tipo(String valor) {
+			if (valor == null) {
+				return null;
+			}
+			try {
+				TipoMovimentacao tipo = TipoMovimentacao.valueOf(valor.trim().toUpperCase(Locale.ROOT));
+				return TIPOS_FILTRO.contains(tipo) ? tipo : recusar("tipo", MENSAGEM_TIPO);
+			}
+			catch (IllegalArgumentException excecao) {
+				return recusar("tipo", MENSAGEM_TIPO);
+			}
+		}
+
+		LocalDate data(Parametro parametro) {
+			if (parametro.valor() == null) {
+				return null;
+			}
+			try {
+				return LocalDate.parse(parametro.valor());
+			}
+			catch (DateTimeParseException excecao) {
+				return recusar(parametro.nome(), MENSAGEM_DATA);
+			}
+		}
+
+		void lancarSeHouverErros() {
+			if (erros.isEmpty()) {
+				return;
+			}
 			throw new ValidacaoException("Confira os filtros informados.", erros);
 		}
-		return new MovimentacaoFiltro(produto, usuario, tipoEnum, dataInicial, dataFinal, limiteNumerico);
-	}
 
-	// O ID do produto e o do Bling (ate 64 bits, como 6423817753): nao cabe em Integer.
-	private static Long longPositivo(String valor, String campo, String mensagem, Map<String, String> erros) {
-		if (valor == null) {
-			return null;
-		}
-		if (!valor.matches("\\d+")) {
-			erros.put(campo, mensagem);
-			return null;
-		}
-		try {
-			long numero = Long.parseLong(valor);
-			if (numero <= 0) {
-				erros.put(campo, mensagem);
+		private Long numeroPositivo(Parametro parametro, String mensagem) {
+			if (parametro.valor() == null) {
 				return null;
 			}
-			return numero;
-		} catch (NumberFormatException excecao) {
-			erros.put(campo, mensagem);
-			return null;
+			if (!parametro.valor().matches("\\d+")) {
+				return recusar(parametro.nome(), mensagem);
+			}
+			try {
+				long numero = Long.parseLong(parametro.valor());
+				return numero > 0 ? numero : recusar(parametro.nome(), mensagem);
+			}
+			catch (NumberFormatException excecao) {
+				return recusar(parametro.nome(), mensagem);
+			}
 		}
-	}
 
-	private static Integer inteiroPositivo(String valor, String campo, String mensagem, Map<String, String> erros) {
-		if (valor == null) {
-			return null;
-		}
-		if (!valor.matches("\\d+")) {
-			erros.put(campo, mensagem);
-			return null;
-		}
-		try {
-			int numero = Integer.parseInt(valor);
-			if (numero <= 0) {
-				erros.put(campo, mensagem);
+		private Integer inteiroPositivo(Parametro parametro, String mensagem) {
+			Long numero = numeroPositivo(parametro, mensagem);
+			if (numero == null) {
 				return null;
 			}
-			return numero;
-		} catch (NumberFormatException excecao) {
+			if (numero > Integer.MAX_VALUE) {
+				return recusar(parametro.nome(), mensagem);
+			}
+			return numero.intValue();
+		}
+
+		private <T> T recusar(String campo, String mensagem) {
 			erros.put(campo, mensagem);
 			return null;
 		}
-	}
 
-	private static TipoMovimentacao converterTipo(String valor, Map<String, String> erros) {
-		if (valor == null) {
-			return null;
-		}
-		try {
-			TipoMovimentacao tipo = TipoMovimentacao.valueOf(valor.trim().toUpperCase(Locale.ROOT));
-			if (!TIPOS_FILTRO.contains(tipo)) {
-				erros.put("tipo", "Use SALDO_INICIAL, ENTRADA, SAIDA ou AJUSTE.");
-				return null;
-			}
-			return tipo;
-		} catch (IllegalArgumentException excecao) {
-			erros.put("tipo", "Use SALDO_INICIAL, ENTRADA, SAIDA ou AJUSTE.");
-			return null;
-		}
-	}
-
-	private static LocalDate converterData(String valor, String campo, Map<String, String> erros) {
-		if (valor == null) {
-			return null;
-		}
-		try {
-			return LocalDate.parse(valor);
-		} catch (DateTimeParseException excecao) {
-			erros.put(campo, "Use uma data no formato AAAA-MM-DD.");
-			return null;
-		}
 	}
 
 }
