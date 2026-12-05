@@ -2,7 +2,7 @@
 export { listarProdutos, buscarProduto } from './api/produtoApi'
 export { calcularSituacao, ordenarPorCriticidade } from './model/situacao'
 export { filtrarProdutos } from './lib/buscarPorTermo'
-export { formatarLocalizacoes } from './lib/formatarLocalizacoes'
+export { formatarLocalizacao } from './lib/formatarLocalizacao'
 export { FotoProduto } from './ui/FotoProduto'
 export { SeloSituacao } from './ui/SeloSituacao'
 export { CardProdutoBaixo } from './ui/CardProdutoBaixo'

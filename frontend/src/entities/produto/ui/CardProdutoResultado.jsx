@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Card } from '@/shared/ui'
 import { ROTAS } from '@/shared/config'
-import { formatarMoeda } from '@/shared/lib'
-import { formatarLocalizacoes } from '../lib/formatarLocalizacoes'
+import { formatarMoeda, formatarQuantidade } from '@/shared/lib'
+import { formatarLocalizacao } from '../lib/formatarLocalizacao'
 import { FotoProduto } from './FotoProduto'
 import { SeloSituacao } from './SeloSituacao'
 import estilos from './CardProdutoResultado.module.css'
@@ -18,9 +18,9 @@ export function CardProdutoResultado({ produto, exibirFoto = true }) {
                 <div className={estilos.dados}>
                     <p>ID <span className={estilos.codigo}>{produto.sku}</span></p>
                     <h3 className={estilos.nome}>{produto.nome}</h3>
-                    <p>Qtd {produto.quantidade} · {formatarMoeda(produto.preco)}</p>
+                    <p>Qtd {formatarQuantidade(produto.quantidade, { sinal: true })} · {formatarMoeda(produto.preco)}</p>
                     <p className={estilos.local}>
-                        {produto.localizacoes?.length ? 'Local ' : ''}{formatarLocalizacoes(produto)}
+                        {formatarLocalizacao(produto)}
                     </p>
                     <SeloSituacao produto={produto} mostrarNome />
                 </div>
