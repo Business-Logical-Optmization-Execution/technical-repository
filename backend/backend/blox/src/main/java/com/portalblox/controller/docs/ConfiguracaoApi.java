@@ -3,6 +3,8 @@ package com.portalblox.controller.docs;
 import com.portalblox.dto.ConfiguracaoRequestDto;
 import com.portalblox.dto.ConfiguracaoResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -45,7 +47,7 @@ public interface ConfiguracaoApi {
 										  "produtosComMinimoProprio": 4
 										}
 										"""))),
-			@ApiResponse(responseCode = "400", description = "Campo ausente ou valor inválido",
+			@ApiResponse(responseCode = "400", description = "Campo ausente ou inválido, ou X-Usuario-Id ausente, inválido ou de usuário inexistente",
 					content = @Content(mediaType = "application/json",
 							examples = @ExampleObject(name = "minimoInvalido",
 									value = """
@@ -56,8 +58,12 @@ public interface ConfiguracaoApi {
 										    { "campo": "estoqueMinimoGlobal", "mensagem": "Use um número inteiro igual ou maior que zero." }
 										  ]
 										}
-										""")))
+										"""))),
+			@ApiResponse(responseCode = "422", description = "Autor da ação inativo")
 	})
-	ResponseEntity<ConfiguracaoResponseDto> atualizar(ConfiguracaoRequestDto dto);
+	ResponseEntity<ConfiguracaoResponseDto> atualizar(ConfiguracaoRequestDto dto,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = true,
+					description = "Usuário que faz a ação; fica registrado na auditoria.", example = "1")
+			String autor);
 
 }

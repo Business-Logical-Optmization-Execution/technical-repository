@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.verify;
 
+import com.portalblox.dto.AuditoriaFiltro;
 import com.portalblox.entity.AcaoAuditoria;
 import com.portalblox.entity.AlvoAuditado;
 import com.portalblox.entity.AlvoAuditoria;
@@ -13,6 +14,9 @@ import com.portalblox.entity.EventoAuditoria;
 import com.portalblox.entity.ProdutoCopia;
 import com.portalblox.entity.Usuario;
 import com.portalblox.repository.AuditoriaRepository;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import org.springframework.data.domain.PageRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -76,6 +80,22 @@ class AuditoriaServiceTest {
 				AcaoAuditoria.CONFIGURACAO_ALTERADA, AlvoAuditado.configuracao(), "x".repeat(600)));
 
 		assertEquals(500, gravada().getDetalhe().length());
+	}
+
+	@Test
+	void listarIncluiODiaFinalInteiroEPaginaPeloLimite() {
+		auditoriaService.listar(new AuditoriaFiltro(1, AcaoAuditoria.USUARIO_DESATIVADO,
+				LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 5), 10));
+
+		verify(auditoriaRepository).buscarComFiltros(1, AcaoAuditoria.USUARIO_DESATIVADO,
+				LocalDateTime.of(2026, 12, 1, 0, 0), LocalDateTime.of(2026, 12, 6, 0, 0), PageRequest.of(0, 10));
+	}
+
+	@Test
+	void listarSemPeriodoNaoFiltraPorData() {
+		auditoriaService.listar(new AuditoriaFiltro(null, null, null, null, 25));
+
+		verify(auditoriaRepository).buscarComFiltros(null, null, null, null, PageRequest.of(0, 25));
 	}
 
 	private Auditoria gravada() {

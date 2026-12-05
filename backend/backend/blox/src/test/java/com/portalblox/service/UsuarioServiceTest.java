@@ -18,9 +18,14 @@ import com.portalblox.entity.EventoAuditoria;
 import com.portalblox.entity.PerfilAcesso;
 import com.portalblox.entity.Usuario;
 import com.portalblox.exception.UltimoAdministradorException;
+import com.portalblox.exception.UsuarioJaExisteException;
 import com.portalblox.exception.UsuarioJaInativoException;
+import com.portalblox.exception.ValidacaoException;
 import com.portalblox.repository.PerfilAcessoRepository;
 import com.portalblox.repository.UsuarioRepository;
+import com.portalblox.service.usuario.AlteracaoUsuario;
+import com.portalblox.service.usuario.NovoUsuario;
+import com.portalblox.service.usuario.TrocaDeSenha;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -89,6 +94,98 @@ class UsuarioServiceTest {
 		doThrow(falha).when(auditoriaService).registrar(any(), any());
 
 		assertSame(falha, assertThrows(IllegalStateException.class, () -> usuarioService.inativar(4, marcia)));
+	}
+
+	@Test
+	void cadastrarRegistraUsuarioCriado() {
+		Usuario lucia = usuario(5, "Lúcia", "Operador");
+		given(perfilAcessoRepository.findById(2)).willReturn(Optional.of(lucia.getPerfilAcesso()));
+		given(usuarioRepository.saveAndFlush(lucia)).willReturn(lucia);
+
+		usuarioService.cadastrar(new NovoUsuario(lucia, 2), marcia);
+
+		EventoAuditoria evento = eventoRegistrado();
+		assertEquals(AcaoAuditoria.USUARIO_CRIADO, evento.acao());
+		assertEquals(5L, evento.alvo().id());
+		assertEquals("Lúcia", evento.alvo().descricao());
+		assertNull(evento.detalhe());
+	}
+
+	@Test
+	void emailDuplicadoNaoGeraAuditoria() {
+		Usuario lucia = usuario(5, "Lúcia", "Operador");
+		lucia.setEmail("marcia@ottimos.com");
+		given(usuarioRepository.existsByEmail("marcia@ottimos.com")).willReturn(true);
+
+		assertThrows(UsuarioJaExisteException.class,
+				() -> usuarioService.cadastrar(new NovoUsuario(lucia, 2), marcia));
+		verifyNoInteractions(auditoriaService);
+	}
+
+	@Test
+	void edicaoListaSoOsCamposAlterados() {
+		Usuario ronaldo = usuario(3, "Ronaldo", "Operador");
+		editar(ronaldo, usuario(3, "Ronaldo Lima", "Administrador"));
+
+		EventoAuditoria evento = eventoRegistrado();
+		assertEquals(AcaoAuditoria.USUARIO_EDITADO, evento.acao());
+		assertEquals("Ronaldo Lima", evento.alvo().descricao());
+		assertEquals("Nome: Ronaldo → Ronaldo Lima; Perfil: Operador → Administrador", evento.detalhe());
+	}
+
+	@Test
+	void edicaoSemMudancaTemDetalheNulo() {
+		editar(usuario(3, "Ronaldo", "Operador"), usuario(3, "Ronaldo", "Operador"));
+
+		assertNull(eventoRegistrado().detalhe());
+	}
+
+	@Test
+	void trocaComASenhaAtualNaoTemDetalhe() {
+		Usuario ronaldo = comSenha(usuario(3, "Ronaldo", "Operador"), "senha-antiga");
+		given(usuarioRepository.findById(3)).willReturn(Optional.of(ronaldo));
+
+		usuarioService.alterarSenha(new TrocaDeSenha(3, "senha-antiga", "senha-nova-1"), marcia);
+
+		EventoAuditoria evento = eventoRegistrado();
+		assertEquals(AcaoAuditoria.SENHA_ALTERADA, evento.acao());
+		assertNull(evento.detalhe());
+		assertFalse(evento.toString().contains("senha-"));
+	}
+
+	@Test
+	void redefinicaoSemASenhaAtualFicaMarcadaNoDetalhe() {
+		Usuario ronaldo = comSenha(usuario(3, "Ronaldo", "Operador"), "senha-antiga");
+		given(usuarioRepository.findById(3)).willReturn(Optional.of(ronaldo));
+
+		usuarioService.alterarSenha(new TrocaDeSenha(3, null, "senha-nova-1"), marcia);
+
+		EventoAuditoria evento = eventoRegistrado();
+		assertEquals("Senha redefinida sem a senha atual", evento.detalhe());
+		assertFalse(evento.toString().contains("senha-"));
+	}
+
+	@Test
+	void senhaAtualErradaNaoGeraAuditoria() {
+		Usuario ronaldo = comSenha(usuario(3, "Ronaldo", "Operador"), "senha-antiga");
+		given(usuarioRepository.findById(3)).willReturn(Optional.of(ronaldo));
+
+		assertThrows(ValidacaoException.class,
+				() -> usuarioService.alterarSenha(new TrocaDeSenha(3, "errada", "senha-nova-1"), marcia));
+		verifyNoInteractions(auditoriaService);
+	}
+
+	private void editar(Usuario existente, Usuario dados) {
+		given(usuarioRepository.findById(3)).willReturn(Optional.of(existente));
+		given(perfilAcessoRepository.findById(2)).willReturn(Optional.of(dados.getPerfilAcesso()));
+		given(usuarioRepository.saveAndFlush(existente)).willReturn(existente);
+
+		usuarioService.atualizar(new AlteracaoUsuario(3, dados, 2), marcia);
+	}
+
+	private Usuario comSenha(Usuario usuario, String senha) {
+		usuario.setSenha(senha);
+		return usuario;
 	}
 
 	private EventoAuditoria eventoRegistrado() {

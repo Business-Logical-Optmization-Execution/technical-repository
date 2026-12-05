@@ -43,12 +43,16 @@ public interface UsuarioApi {
 					+ "o e-mail deve ser único (RN-02) e o usuário nasce ativo.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "201", description = "Usuário criado"),
-			@ApiResponse(responseCode = "400", description = "Payload inválido"),
+			@ApiResponse(responseCode = "400", description = "Payload inválido, ou X-Usuario-Id ausente, inválido ou de usuário inexistente"),
 			@ApiResponse(responseCode = "404", description = "Perfil de acesso inexistente"),
+			@ApiResponse(responseCode = "422", description = "Autor da ação inativo"),
 			@ApiResponse(responseCode = "409", description = "E-mail já cadastrado")
 	})
 	ResponseEntity<UsuarioResponseDto> cadastrar(
-			UsuarioCriacaoRequestDto dto);
+			UsuarioCriacaoRequestDto dto,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = true,
+					description = "Usuário que faz a ação; fica registrado na auditoria.", example = "1")
+			String autor);
 
 	@Operation(summary = "Atualizar usuário",
 			description = "Altera somente nome, e-mail e perfil de acesso; senha e estado ativo "
@@ -56,13 +60,17 @@ public interface UsuarioApi {
 					+ "se o campo for enviado no JSON, é ignorado.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Usuário atualizado"),
-			@ApiResponse(responseCode = "400", description = "Payload inválido"),
+			@ApiResponse(responseCode = "400", description = "Payload inválido, ou X-Usuario-Id ausente, inválido ou de usuário inexistente"),
 			@ApiResponse(responseCode = "404", description = "Usuário ou perfil inexistente"),
+			@ApiResponse(responseCode = "422", description = "Autor da ação inativo"),
 			@ApiResponse(responseCode = "409", description = "E-mail já cadastrado a outro usuário")
 	})
 	ResponseEntity<UsuarioResponseDto> atualizar(
 			@Parameter(description = "Identificador do usuário", example = "3") Integer id,
-			UsuarioAtualizacaoRequestDto dto);
+			UsuarioAtualizacaoRequestDto dto,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = true,
+					description = "Usuário que faz a ação; fica registrado na auditoria.", example = "1")
+			String autor);
 
 	@Operation(summary = "Alterar ou redefinir senha",
 			description = "Com senhaAtual preenchida, confere antes de trocar. Com senhaAtual ausente ou nula, redefine "
@@ -70,7 +78,7 @@ public interface UsuarioApi {
 					+ "à rede pode redefinir a senha de qualquer usuário; é uma decisão de POC, a ser corrigida com JWT.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "204", description = "Senha alterada"),
-			@ApiResponse(responseCode = "400", description = "Senha atual incorreta ou nova senha inválida",
+			@ApiResponse(responseCode = "400", description = "Senha atual incorreta, nova senha inválida ou X-Usuario-Id ausente",
 					content = @Content(mediaType = "application/json",
 							examples = @ExampleObject(name = "senhaAtualIncorreta",
 									value = """
@@ -81,11 +89,14 @@ public interface UsuarioApi {
 										}
 										"""))),
 			@ApiResponse(responseCode = "404", description = "Usuário não encontrado"),
-			@ApiResponse(responseCode = "422", description = "Usuário inativo")
+			@ApiResponse(responseCode = "422", description = "Usuário ou autor da ação inativo")
 	})
 	ResponseEntity<Void> alterarSenha(
 			@Parameter(description = "Identificador do usuário", example = "3") Integer id,
-			AlterarSenhaRequestDto dto);
+			AlterarSenhaRequestDto dto,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = true,
+					description = "Usuário que faz a ação; fica registrado na auditoria.", example = "1")
+			String autor);
 
 	@Operation(summary = "Inativar usuário",
 			description = "Exclusão lógica (RN-03): define ativo=false; o registro permanece no banco. "
