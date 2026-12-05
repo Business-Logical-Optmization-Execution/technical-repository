@@ -23,6 +23,8 @@ public class CatalogoService {
 
 	private static final String TIPO_PRODUTO = "PS";
 
+	private static final int CRITERIO_ATIVOS = 2;
+
 	private final BlingClient blingClient;
 
 	private final DepositoService depositoService;
@@ -30,6 +32,11 @@ public class CatalogoService {
 	public CatalogoService(BlingClient blingClient, DepositoService depositoService) {
 		this.blingClient = blingClient;
 		this.depositoService = depositoService;
+	}
+
+	/** Catálogo só com os produtos ativos (`criterio=2`), usado pela análise, Dashboard e Configurações. */
+	public List<BlingProduto> buscarCatalogoAtivo() {
+		return buscarCatalogo(CRITERIO_ATIVOS);
 	}
 
 	/**

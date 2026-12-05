@@ -60,12 +60,23 @@ class AnaliseEstoqueServiceTest {
 
 	@Test
 	void ordenaDuasZeradasPeloNomeNormalizado() {
-		configurar(List.of(produto(2L, "000002", "Zerado B", 10),
-				produto(1L, "000001", "Ábaco zerado", 10)), Map.of(1L, 0, 2L, 0));
+		// IDs na ordem contrária à dos nomes: só o desempate pelo nome explica o resultado.
+		configurar(List.of(produto(1L, "000001", "Zerado B", 10),
+				produto(2L, "000002", "Ábaco zerado", 10)), Map.of(1L, 0, 2L, 0));
 
 		List<ItemAnaliseResponseDto> itens = analiseEstoqueService.listar(null);
 
-		assertEquals(List.of(1L, 2L), itens.stream().map(ItemAnaliseResponseDto::getId).toList());
+		assertEquals(List.of(2L, 1L), itens.stream().map(ItemAnaliseResponseDto::getId).toList());
+	}
+
+	@Test
+	void desempataMesmoNomePeloId() {
+		configurar(List.of(produto(9L, "000009", "Broca", 10),
+				produto(3L, "000003", "broca", 10)), Map.of(9L, 0, 3L, 0));
+
+		List<ItemAnaliseResponseDto> itens = analiseEstoqueService.listar(null);
+
+		assertEquals(List.of(3L, 9L), itens.stream().map(ItemAnaliseResponseDto::getId).toList());
 	}
 
 	@Test
@@ -86,13 +97,13 @@ class AnaliseEstoqueServiceTest {
 	@Test
 	void desempataBaixosDeMesmaProporcaoPeloNome() {
 		configurar(List.of(
-				produto(20L, "000201", "Parafuso Sextavado 1/4 x 2", 200),
-				produto(10L, "000101", "Broca Aço Rápido 3 mm", 10)),
-				Map.of(20L, 100, 10L, 5));
+				produto(10L, "000201", "Parafuso Sextavado 1/4 x 2", 200),
+				produto(20L, "000101", "Broca Aço Rápido 3 mm", 10)),
+				Map.of(10L, 100, 20L, 5));
 
 		List<ItemAnaliseResponseDto> itens = analiseEstoqueService.listar(null);
 
-		assertEquals(List.of(10L, 20L),
+		assertEquals(List.of(20L, 10L),
 				itens.stream().map(ItemAnaliseResponseDto::getId).toList());
 	}
 
@@ -104,7 +115,7 @@ class AnaliseEstoqueServiceTest {
 				.listar("NEGATIVO,ZERADO").stream().map(ItemAnaliseResponseDto::getSku).toList());
 		assertEquals(5, analiseEstoqueService.listar("baixo").size());
 		assertEquals(3, analiseEstoqueService.listar("negativo, zerado").size());
-		verify(catalogoService, times(3)).buscarCatalogo(2);
+		verify(catalogoService, times(3)).buscarCatalogoAtivo();
 	}
 
 	@Test
@@ -130,7 +141,7 @@ class AnaliseEstoqueServiceTest {
 
 	@Test
 	void catalogoVazioNaoConsultaSaldosNemMinimoGlobal() {
-		given(catalogoService.buscarCatalogo(2)).willReturn(List.of());
+		given(catalogoService.buscarCatalogoAtivo()).willReturn(List.of());
 		given(catalogoService.buscarDetalhes(anyList())).willReturn(List.of());
 
 		assertTrue(analiseEstoqueService.listar(null).isEmpty());
@@ -139,7 +150,7 @@ class AnaliseEstoqueServiceTest {
 	}
 
 	private void configurar(List<BlingProduto> detalhes, Map<Long, Integer> saldos) {
-		given(catalogoService.buscarCatalogo(2)).willReturn(detalhes);
+		given(catalogoService.buscarCatalogoAtivo()).willReturn(detalhes);
 		given(catalogoService.buscarDetalhes(anyList())).willReturn(detalhes);
 		given(catalogoService.buscarSaldos(anyList())).willReturn(saldos);
 		given(configuracaoService.obterEstoqueMinimoGlobal()).willReturn(MINIMO_GLOBAL);

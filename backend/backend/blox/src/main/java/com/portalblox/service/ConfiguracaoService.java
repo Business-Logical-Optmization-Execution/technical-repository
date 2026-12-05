@@ -42,7 +42,7 @@ public class ConfiguracaoService {
 	 * Usa o mesmo percurso do catálogo que a análise e o Dashboard.
 	 */
 	public Long contarProdutosComMinimoProprio() {
-		return catalogoService.buscarDetalhes(catalogoService.buscarCatalogo(2)).stream()
+		return catalogoService.buscarDetalhes(catalogoService.buscarCatalogoAtivo()).stream()
 				.filter(produto -> produto.estoque() != null
 						&& produto.estoque().minimo() != null
 						&& produto.estoque().minimo() > 0)

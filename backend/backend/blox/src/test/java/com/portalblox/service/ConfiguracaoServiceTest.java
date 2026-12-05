@@ -32,7 +32,7 @@ class ConfiguracaoServiceTest {
 				produto(1L, 5),
 				produto(2L, 0),
 				produto(3L, null));
-		given(catalogoService.buscarCatalogo(2)).willReturn(detalhes);
+		given(catalogoService.buscarCatalogoAtivo()).willReturn(detalhes);
 		given(catalogoService.buscarDetalhes(anyList())).willReturn(detalhes);
 
 		assertEquals(1L, configuracaoService.contarProdutosComMinimoProprio());

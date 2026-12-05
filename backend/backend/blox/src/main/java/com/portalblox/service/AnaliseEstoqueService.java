@@ -23,8 +23,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class AnaliseEstoqueService {
 
-	private static final int CRITERIO_ATIVOS = 2;
-
 	private static final Set<SituacaoEstoque> SITUACOES_DA_ANALISE = Set.of(
 			SituacaoEstoque.NEGATIVO, SituacaoEstoque.ZERADO, SituacaoEstoque.BAIXO);
 
@@ -66,7 +64,7 @@ public class AnaliseEstoqueService {
 
 	private List<ItemAnaliseResponseDto> classificarCatalogo() {
 		List<BlingProduto> detalhes = catalogoService.buscarDetalhes(
-				catalogoService.buscarCatalogo(CRITERIO_ATIVOS));
+				catalogoService.buscarCatalogoAtivo());
 		if (detalhes.isEmpty()) {
 			return List.of();
 		}
