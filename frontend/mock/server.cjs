@@ -543,10 +543,20 @@ server.get('/auditoria', (req, res) => {
 });
 
 // ---------- configurações ----------
+const contarMinimoProprio = () => db().get('produtos').filter((p) => p.ativo && p.estoqueMinimo !== null).size().value();
+
+const simOuNao = (valor) => (valor ? 'sim' : 'não');
+
+const detalheAlteracao = (campos) => campos
+  .filter(([, antes, depois]) => antes !== depois)
+  .map(([nome, antes, depois]) => `${nome}: ${antes} → ${depois}`)
+  .join('; ') || null;
+
+const ALVO_CONFIGURACAO = { tipo: 'CONFIGURACAO', id: null, descricao: 'Configurações' };
+
 server.get('/configuracoes', (req, res) => {
   const config = db().get('configuracoes').value();
-  const produtosComMinimoProprio = db().get('produtos').filter((p) => p.ativo && p.estoqueMinimo !== null).size().value();
-  res.json({ ...config, produtosComMinimoProprio });
+  res.json({ ...config, produtosComMinimoProprio: contarMinimoProprio() });
 });
 
 server.put('/configuracoes', (req, res) => {
@@ -556,15 +566,26 @@ server.put('/configuracoes', (req, res) => {
       { campo: 'estoqueMinimoGlobal', mensagem: 'Use um número inteiro igual ou maior que zero.' },
     ]);
   }
+
+  const { usuario: autor, status, mensagem } = lerAutor(req);
+  if (!autor) return erro(res, status, mensagem);
+
+  const antes = { ...db().get('configuracoes').value() };
   db().get('configuracoes').assign({ estoqueMinimoGlobal, exibirFotos: Boolean(exibirFotos) }).write();
-  const produtosComMinimoProprio = db().get('produtos').filter((p) => p.ativo && p.estoqueMinimo !== null).size().value();
-  res.json({ ...db().get('configuracoes').value(), produtosComMinimoProprio });
+  const depois = db().get('configuracoes').value();
+  registrarAuditoria('CONFIGURACAO_ALTERADA', autor, ALVO_CONFIGURACAO, detalheAlteracao([
+    ['Estoque mínimo global', antes.estoqueMinimoGlobal, depois.estoqueMinimoGlobal],
+    ['Exibir fotos', simOuNao(antes.exibirFotos), simOuNao(depois.exibirFotos)],
+  ]));
+  res.json({ ...depois, produtosComMinimoProprio: contarMinimoProprio() });
 });
 
 // ---------- usuários ----------
 server.get('/perfis-acesso', (req, res) => res.json(db().get('perfisAcesso').value()));
 
 const perfil = (id) => db().get('perfisAcesso').find({ id: Number(id) }).value();
+
+const alvoUsuario = (u) => ({ tipo: 'USUARIO', id: u.id, descricao: u.nome });
 
 server.get('/usuarios', (req, res) => {
   const incluirInativos = req.query.incluirInativos === 'true';
@@ -581,9 +602,14 @@ server.post('/usuarios', (req, res) => {
   const { nome, email, senha, perfilAcessoId } = req.body;
   if (!nome || !email || !senha) return erro(res, 400, 'Preencha nome, e-mail e senha.');
   if (!perfil(perfilAcessoId)) return erro(res, 404, 'Perfil de acesso não encontrado.');
+
+  const { usuario: autor, status, mensagem } = lerAutor(req);
+  if (!autor) return erro(res, status, mensagem);
+
   if (db().get('usuarios').find({ email }).value()) return erro(res, 409, 'Já existe um usuário com este e-mail.');
   const usuario = { id: proximoId('usuarios'), nome, email, senha, perfilAcesso: perfil(perfilAcessoId), ativo: true };
   db().get('usuarios').push(usuario).write();
+  registrarAuditoria('USUARIO_CRIADO', autor, alvoUsuario(usuario));
   res.status(201).json(semSenha(usuario));
 });
 
@@ -592,9 +618,21 @@ server.put('/usuarios/:id', (req, res) => {
   if (!ref.value()) return erro(res, 404, 'Usuário não encontrado.');
   const { nome, email, perfilAcessoId } = req.body;
   if (!perfil(perfilAcessoId)) return erro(res, 404, 'Perfil de acesso não encontrado.');
+
+  const { usuario: autor, status, mensagem } = lerAutor(req);
+  if (!autor) return erro(res, status, mensagem);
+
   const outro = db().get('usuarios').find((u) => u.email === email && u.id !== ref.value().id).value();
   if (outro) return erro(res, 409, 'Já existe um usuário com este e-mail.');
+
+  const antes = ref.value();
+  const detalhe = detalheAlteracao([
+    ['Nome', antes.nome, nome],
+    ['E-mail', antes.email, email],
+    ['Perfil', antes.perfilAcesso.nome, perfil(perfilAcessoId).nome],
+  ]);
   ref.assign({ nome, email, perfilAcesso: perfil(perfilAcessoId) }).write();
+  registrarAuditoria('USUARIO_EDITADO', autor, alvoUsuario(ref.value()), detalhe);
   res.json(semSenha(ref.value()));
 });
 
@@ -612,19 +650,30 @@ server.patch('/usuarios/:id/senha', (req, res) => {
       { campo: 'novaSenha', mensagem: 'Use pelo menos 8 caracteres.' },
     ]);
   }
+
+  const { usuario: autor, status, mensagem } = lerAutor(req);
+  if (!autor) return erro(res, status, mensagem);
+
   ref.assign({ senha: novaSenha }).write();
+  registrarAuditoria('SENHA_ALTERADA', autor, alvoUsuario(ref.value()),
+    senhaAtual === undefined ? 'Senha redefinida sem a senha atual' : null);
   res.status(204).end();
 });
 
 server.delete('/usuarios/:id', (req, res) => {
   const ref = db().get('usuarios').find({ id: Number(req.params.id) });
   if (!ref.value()) return erro(res, 404, 'Usuário não encontrado.');
+
+  const { usuario: autor, status, mensagem } = lerAutor(req);
+  if (!autor) return erro(res, status, mensagem);
+
   if (!ref.value().ativo) return erro(res, 422, 'Este usuário já está desativado.');
   const admins = db().get('usuarios').filter((u) => u.ativo && u.perfilAcesso.nome === 'Administrador').size().value();
   if (ref.value().perfilAcesso.nome === 'Administrador' && admins <= 1) {
     return erro(res, 422, 'Não é possível desativar o último administrador ativo.');
   }
   ref.assign({ ativo: false }).write();
+  registrarAuditoria('USUARIO_DESATIVADO', autor, alvoUsuario(ref.value()));
   res.status(204).end();
 });
 
