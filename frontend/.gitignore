@@ -25,3 +25,8 @@ dist-ssr
 
 # Mock (cópia de trabalho; o original é mock/db.seed.json)
 mock/db.json
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/

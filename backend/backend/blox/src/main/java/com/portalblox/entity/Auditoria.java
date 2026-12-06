@@ -2,6 +2,8 @@ package com.portalblox.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -12,11 +14,12 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * Registro das acoes que nao sao movimentacao de estoque: quem fez, o que foi
- * feito e sobre qual alvo. `acao` e `alvoTipo` ficam como texto; os valores
- * (Apendice A.11 do PLANO-V1-BLING.md) viram enums no B9.
+ * feito e sobre qual alvo (Apendice A.11 do PLANO-V1-BLING.md).
  */
 @Entity
 @Table(name = "auditoria")
@@ -30,11 +33,15 @@ public class Auditoria {
 	@JoinColumn(name = "usuario_id", nullable = false)
 	private Usuario usuario;
 
+	@Enumerated(EnumType.STRING)
+	@JdbcTypeCode(SqlTypes.VARCHAR)
 	@Column(nullable = false, length = 40)
-	private String acao;
+	private AcaoAuditoria acao;
 
+	@Enumerated(EnumType.STRING)
+	@JdbcTypeCode(SqlTypes.VARCHAR)
 	@Column(name = "alvo_tipo", nullable = false, length = 30)
-	private String alvoTipo;
+	private AlvoAuditoria alvoTipo;
 
 	// ID do alvo; para produto e o ID do Bling (BIGINT).
 	@Column(name = "alvo_id")
@@ -52,14 +59,13 @@ public class Auditoria {
 	protected Auditoria() {
 	}
 
-	public Auditoria(Usuario usuario, String acao, String alvoTipo, Long alvoId,
-			String alvoDescricao, String detalhe) {
-		this.usuario = usuario;
-		this.acao = acao;
-		this.alvoTipo = alvoTipo;
-		this.alvoId = alvoId;
-		this.alvoDescricao = alvoDescricao;
-		this.detalhe = detalhe;
+	public Auditoria(Usuario autor, EventoAuditoria evento) {
+		this.usuario = autor;
+		this.acao = evento.acao();
+		this.alvoTipo = evento.alvo().tipo();
+		this.alvoId = evento.alvo().id();
+		this.alvoDescricao = evento.alvo().descricao();
+		this.detalhe = evento.detalhe();
 	}
 
 	@PrePersist
@@ -72,9 +78,9 @@ public class Auditoria {
 
 	public Usuario getUsuario() { return usuario; }
 
-	public String getAcao() { return acao; }
+	public AcaoAuditoria getAcao() { return acao; }
 
-	public String getAlvoTipo() { return alvoTipo; }
+	public AlvoAuditoria getAlvoTipo() { return alvoTipo; }
 
 	public Long getAlvoId() { return alvoId; }
 

@@ -1,10 +1,14 @@
 package com.portalblox.mapper;
 
+import com.portalblox.dto.AlterarSenhaRequestDto;
 import com.portalblox.dto.UsuarioAtualizacaoRequestDto;
 import com.portalblox.dto.UsuarioCriacaoRequestDto;
 import com.portalblox.dto.UsuarioResponseDto;
 import com.portalblox.entity.PerfilAcesso;
 import com.portalblox.entity.Usuario;
+import com.portalblox.service.usuario.AlteracaoUsuario;
+import com.portalblox.service.usuario.NovoUsuario;
+import com.portalblox.service.usuario.TrocaDeSenha;
 import java.util.List;
 
 public class UsuarioMapper {
@@ -28,6 +32,18 @@ public class UsuarioMapper {
 		usuario.setNome(dto.getNome());
 		usuario.setEmail(dto.getEmail());
 		return usuario;
+	}
+
+	public static NovoUsuario toNovoUsuario(UsuarioCriacaoRequestDto dto) {
+		return new NovoUsuario(toEntity(dto), dto.getPerfilAcessoId());
+	}
+
+	public static AlteracaoUsuario toAlteracao(Integer id, UsuarioAtualizacaoRequestDto dto) {
+		return new AlteracaoUsuario(id, toEntity(dto), dto.getPerfilAcessoId());
+	}
+
+	public static TrocaDeSenha toTrocaDeSenha(Integer id, AlterarSenhaRequestDto dto) {
+		return new TrocaDeSenha(id, dto.getSenhaAtual(), dto.getNovaSenha());
 	}
 
 	public static UsuarioResponseDto toResponseDto(Usuario entity) {

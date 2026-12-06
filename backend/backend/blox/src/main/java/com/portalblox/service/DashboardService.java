@@ -1,6 +1,5 @@
 package com.portalblox.service;
 
-import com.portalblox.exception.FuncionalidadePendenteException;
 import com.portalblox.repository.MovimentacaoEstoqueRepository;
 import com.portalblox.repository.MovimentacaoEstoqueRepository.VariacaoNoTempo;
 import java.time.LocalDate;
@@ -19,15 +18,22 @@ public class DashboardService {
 
 	private final MovimentacaoEstoqueRepository movimentacaoRepository;
 
-	public DashboardService(MovimentacaoEstoqueRepository movimentacaoRepository) {
+	private final AnaliseEstoqueService analiseEstoqueService;
+
+	public DashboardService(MovimentacaoEstoqueRepository movimentacaoRepository,
+			AnaliseEstoqueService analiseEstoqueService) {
 		this.movimentacaoRepository = movimentacaoRepository;
+		this.analiseEstoqueService = analiseEstoqueService;
 	}
 
 	public DashboardResumo obterResumo() {
-		// Refeito em B7: os numeros do catalogo (ativos, baixo estoque, zerados e
-		// negativos) passam a vir do Bling. Os helpers abaixo, que leem o historico
-		// local, continuam prontos para o B7 reaproveitar.
-		throw new FuncionalidadePendenteException("B7");
+		AnaliseEstoqueService.ContagemEstoque contagem = analiseEstoqueService.contar();
+		LocalDate hoje = LocalDate.now();
+		long movimentacoesHoje = movimentacaoRepository.contarNoPeriodo(
+				hoje.atStartOfDay(), hoje.plusDays(1).atStartOfDay());
+		return new DashboardResumo(contagem.total(), contagem.baixos(), contagem.zerados(),
+				contagem.negativos(), movimentacoesHoje, montarSerie(hoje),
+				buscarMaisMovimentados());
 	}
 
 	private List<DashboardResumo.EntradasSaidasDia> montarSerie(LocalDate hoje) {
