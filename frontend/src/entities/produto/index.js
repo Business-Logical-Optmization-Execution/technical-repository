@@ -1,5 +1,12 @@
 // API pública do slice produto
-export { listarProdutos, buscarProduto } from './api/produtoApi'
+export {
+  listarProdutos,
+  buscarProduto,
+  criarProduto,
+  editarProduto,
+  inativarProduto,
+  listarAnaliseEstoque,
+} from './api/produtoApi'
 export { calcularSituacao, ordenarPorCriticidade } from './model/situacao'
 export { filtrarProdutos } from './lib/buscarPorTermo'
 export { formatarLocalizacoes } from './lib/formatarLocalizacoes'
