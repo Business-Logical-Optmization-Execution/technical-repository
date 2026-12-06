@@ -1,10 +1,9 @@
 /**
  * E2E tests for F2 — Produto do Bling
- * 
+ *
  * Cenários: Broca 5 mm (estoque negativo) e Nível (localização D2).
  * Login via helper `entrar` usando usuários do mock.
  * Seletores baseados em texto acessível, não em CSS Modules.
- * Playwright ainda não configurado — testes são referenciais.
  */
 
 import { test, expect } from '@playwright/test'
