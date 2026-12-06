@@ -13,7 +13,7 @@ public class ConfiguracaoResponseDto {
 	@Schema(description = "Indica se as fotos dos produtos devem ser exibidas", example = "true")
 	private Boolean exibirFotos;
 
-	@Schema(description = "Quantidade de produtos ativos com estoqueMinimo preenchido", example = "4")
+	@Schema(description = "Quantidade de produtos ativos com estoque mínimo próprio", example = "9")
 	private Long produtosComMinimoProprio;
 
 	public Integer getEstoqueMinimoGlobal() { return estoqueMinimoGlobal; }

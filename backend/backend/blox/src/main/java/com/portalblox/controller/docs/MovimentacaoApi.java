@@ -34,20 +34,20 @@ public interface MovimentacaoApi {
 									@ExampleObject(name = "entradaRegistrada",
 											value = """
 												{
-												  "id": 5,
+												  "id": 2,
 												  "tipo": "ENTRADA",
 												  "quantidade": 5,
-												  "quantidadeAntes": 10,
-												  "quantidadeDepois": 15,
+												  "quantidadeAntes": 2,
+												  "quantidadeDepois": 7,
 												  "motivo": null,
 												  "observacao": null,
 												  "documento": "NF 12345",
-												  "blingLancamentoId": 9011,
-												  "dataMov": "2026-11-03T10:00:00",
+												  "blingLancamentoId": 1,
+												  "dataMov": "2026-11-05T10:00:00",
 												  "produto": {
-												    "id": 7,
-												    "sku": "1020",
-												    "nome": "Parafuso sextavado 6 mm"
+												    "id": 6423817762,
+												    "sku": "000402",
+												    "nome": "Nível de Alumínio 60 cm"
 												  },
 												  "usuario": {
 												    "id": 3,
@@ -61,17 +61,17 @@ public interface MovimentacaoApi {
 												  "id": null,
 												  "tipo": "ENTRADA",
 												  "quantidade": 5,
-												  "quantidadeAntes": 10,
-												  "quantidadeDepois": 15,
+												  "quantidadeAntes": 2,
+												  "quantidadeDepois": 7,
 												  "motivo": null,
 												  "observacao": null,
 												  "documento": "NF 12345",
-												  "blingLancamentoId": 9011,
-												  "dataMov": "2026-11-03T10:00:00",
+												  "blingLancamentoId": 1,
+												  "dataMov": "2026-11-05T10:00:00",
 												  "produto": {
-												    "id": 7,
-												    "sku": "1020",
-												    "nome": "Parafuso sextavado 6 mm"
+												    "id": 6423817762,
+												    "sku": "000402",
+												    "nome": "Nível de Alumínio 60 cm"
 												  },
 												  "usuario": {
 												    "id": 3,
@@ -115,6 +115,9 @@ public interface MovimentacaoApi {
 										  "resultado": "NAO_APLICADO"
 										}
 										"""))),
+			@ApiResponse(responseCode = "429", description = "Cota do Bling atingida. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "502", description = "Falha de integração com o Bling. "
+					+ "`resultado` NAO_APLICADO."),
 			@ApiResponse(responseCode = "503", description = "Bling indisponível (`resultado` NAO_APLICADO) "
 					+ "ou tempo esgotado depois do envio (`resultado` INCERTO, com `produtoId`).",
 					content = @Content(mediaType = "application/json",
@@ -125,7 +128,7 @@ public interface MovimentacaoApi {
 										  "mensagem": "O Bling não confirmou o lançamento. Confira a quantidade antes de registrar de novo.",
 										  "erros": [],
 										  "resultado": "INCERTO",
-										  "produtoId": 7
+										  "produtoId": 6423817762
 										}
 										""")))
 	})
@@ -135,7 +138,7 @@ public interface MovimentacaoApi {
 					examples = @ExampleObject(name = "entrada",
 							value = """
 								{
-								  "produtoId": 7,
+								  "produtoId": 6423817762,
 								  "usuarioId": 3,
 								  "tipo": "ENTRADA",
 								  "quantidade": 5,
@@ -162,8 +165,8 @@ public interface MovimentacaoApi {
 										[
 										  {
 										    "id": 6423817762,
-										    "sku": "1020",
-										    "nome": "Parafuso sextavado 6 mm"
+										    "sku": "000402",
+										    "nome": "Nível de Alumínio 60 cm"
 										  }
 										]
 										""")))
@@ -177,28 +180,28 @@ public interface MovimentacaoApi {
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Lista de movimentações",
 					content = @Content(mediaType = "application/json",
-							examples = @ExampleObject(name = "saidaComSinal",
+							examples = @ExampleObject(name = "entradaDoSeed",
 									value = """
 										[
 										  {
-										    "id": 2,
-										    "tipo": "SAIDA",
-										    "quantidade": -1,
-										    "quantidadeAntes": 1,
-										    "quantidadeDepois": 0,
-										    "motivo": "AVARIA",
-										    "observacao": "Lâmina quebrada",
-										    "documento": null,
-										    "blingLancamentoId": 9010,
-										    "dataMov": "2026-10-29T15:40:00",
+										    "id": 1,
+										    "tipo": "ENTRADA",
+										    "quantidade": 2,
+										    "quantidadeAntes": 0,
+										    "quantidadeDepois": 2,
+										    "motivo": null,
+										    "observacao": null,
+										    "documento": "NF 12345",
+										    "blingLancamentoId": null,
+										    "dataMov": "2026-10-28T09:12:00",
 										    "produto": {
-										      "id": 3,
-										      "sku": "1003",
-										      "nome": "Serrote"
+										      "id": 6423817762,
+										      "sku": "000402",
+										      "nome": "Nível de Alumínio 60 cm"
 										    },
 										    "usuario": {
-										      "id": 4,
-										      "nome": "Valdir"
+										      "id": 3,
+										      "nome": "Ronaldo"
 										    }
 										  }
 										]

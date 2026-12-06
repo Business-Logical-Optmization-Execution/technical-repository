@@ -43,7 +43,10 @@ public interface ProdutoApi {
 										  }
 										]
 										"""))),
-			@ApiResponse(responseCode = "400", description = "Filtros inválidos")
+			@ApiResponse(responseCode = "400", description = "Filtros inválidos"),
+			@ApiResponse(responseCode = "429", description = "O Bling atingiu o limite de requisições"),
+			@ApiResponse(responseCode = "502", description = "A integração com o Bling não está configurada corretamente"),
+			@ApiResponse(responseCode = "503", description = "Não foi possível falar com o Bling")
 	})
 	ResponseEntity<List<ProdutoResponseDto>> listar(
 			@Parameter(description = "Busca por nome, SKU ou localização", example = "broca")
@@ -78,7 +81,10 @@ public interface ProdutoApi {
 										  "ativo": true
 										}
 										"""))),
-			@ApiResponse(responseCode = "404", description = "Produto não encontrado")
+			@ApiResponse(responseCode = "404", description = "Produto não encontrado"),
+			@ApiResponse(responseCode = "429", description = "O Bling atingiu o limite de requisições"),
+			@ApiResponse(responseCode = "502", description = "A integração com o Bling não está configurada corretamente"),
+			@ApiResponse(responseCode = "503", description = "Não foi possível falar com o Bling")
 	})
 	ResponseEntity<ProdutoResponseDto> buscarPorId(
 			@Parameter(description = "Identificador do produto no Bling", example = "6423817762")

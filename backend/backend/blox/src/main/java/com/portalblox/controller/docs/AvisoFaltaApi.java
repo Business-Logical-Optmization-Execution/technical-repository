@@ -70,7 +70,7 @@ public interface AvisoFaltaApi {
 										  "quantidadeAvisos": 1,
 										  "somado": false,
 										  "criadoEm": "2026-11-05T09:30:00",
-										  "produto": { "id": 6423817761, "sku": "000401", "nome": "Fita Métrica 5 m" },
+										  "produto": { "id": 6423817762, "sku": "000402", "nome": "Nível de Alumínio 60 cm" },
 										  "usuario": { "id": 3, "nome": "Ronaldo" }
 										}
 										"""))),
@@ -79,14 +79,14 @@ public interface AvisoFaltaApi {
 							examples = @ExampleObject(name = "avisoSomado",
 									value = """
 										{
-										  "id": 2,
+										  "id": 1,
 										  "status": "ABERTO",
-										  "observacao": "Acabou na prateleira",
+										  "observacao": "acabou na prateleira",
 										  "quantidadeAvisos": 2,
 										  "somado": true,
-										  "criadoEm": "2026-11-05T09:30:00",
+										  "criadoEm": "2026-10-31T10:15:00",
 										  "produto": { "id": 6423817761, "sku": "000401", "nome": "Fita Métrica 5 m" },
-										  "usuario": { "id": 3, "nome": "Ronaldo" }
+										  "usuario": { "id": 4, "nome": "Valdir" }
 										}
 										"""))),
 			@ApiResponse(responseCode = "400",
@@ -97,6 +97,17 @@ public interface AvisoFaltaApi {
 			@ApiResponse(responseCode = "502", description = "A integração com o Bling não está configurada corretamente"),
 			@ApiResponse(responseCode = "503", description = "Não foi possível falar com o Bling")
 	})
+	@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Dados do aviso de falta",
+			required = true,
+			content = @Content(mediaType = "application/json",
+					examples = @ExampleObject(name = "novoAviso",
+							value = """
+								{
+								  "produtoId": 6423817762,
+								  "usuarioId": 3,
+								  "observacao": "Acabou na prateleira"
+								}
+								""")))
 	ResponseEntity<AvisoFaltaResponseDto> registrar(
 			AvisoFaltaRequestDto dto,
 			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = false,

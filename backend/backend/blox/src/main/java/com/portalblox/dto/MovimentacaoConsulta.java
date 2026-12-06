@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Parametros de GET /movimentacoes. Chegam como texto para que a validacao reuna todos os erros.
  */
 public record MovimentacaoConsulta(
-		@Schema(description = "Filtra por produto", example = "7")
+		@Schema(description = "Filtra por produto", example = "6423817762")
 		String produtoId,
 		@Schema(description = "Filtra por usuário autor", example = "3")
 		String usuarioId,

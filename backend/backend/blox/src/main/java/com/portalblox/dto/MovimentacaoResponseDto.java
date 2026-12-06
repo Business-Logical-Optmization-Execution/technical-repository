@@ -16,13 +16,13 @@ public class MovimentacaoResponseDto {
 	@Schema(description = "Tipo da movimentação", example = "ENTRADA")
 	private TipoMovimentacao tipo;
 
-	@Schema(description = "Variação assinada do saldo", example = "10")
+	@Schema(description = "Variação assinada do saldo", example = "2")
 	private Integer quantidade;
 
 	@Schema(description = "Saldo antes da movimentação", example = "0")
 	private Integer quantidadeAntes;
 
-	@Schema(description = "Saldo depois da movimentação", example = "10")
+	@Schema(description = "Saldo depois da movimentação", example = "2")
 	private Integer quantidadeDepois;
 
 	@Schema(description = "Motivo informado, quando houver", example = "AVARIA")
@@ -41,7 +41,7 @@ public class MovimentacaoResponseDto {
 
 	private UsuarioResumoResponseDto usuario;
 
-	@Schema(description = "Identificador do lançamento no Bling", example = "9011")
+	@Schema(description = "Identificador do lançamento no Bling", example = "1")
 	private Long blingLancamentoId;
 
 	@Schema(description = "Aviso sobre a escrita, quando houver")
