@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 public class AvisoFaltaRequestDto {
 
-	@Schema(description = "ID do produto no Bling", example = "6423817761")
+	@Schema(description = "ID do produto no Bling", example = "6423817762")
 	@NotNull(message = "Informe o produto.")
 	private Long produtoId;
 

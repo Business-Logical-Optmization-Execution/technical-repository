@@ -18,7 +18,9 @@ public interface DashboardApi {
 					+ "e negativo é quantidade < 0. "
 					+ "A série tem sempre 7 dias, do mais antigo até hoje, com entradas e saídas positivas, "
 					+ "calculadas pelo sinal da variação de qualquer tipo de movimentação. Mais movimentados "
-					+ "soma o valor absoluto das variações de todo o histórico, com até 5 produtos.")
+					+ "soma o valor absoluto das variações de todo o histórico, com até 5 produtos. "
+					+ "O exemplo usa o snapshot do seed de demonstração, cuja única movimentação é a "
+					+ "entrada de 2 unidades do Nível de Alumínio em 2026-10-28.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Resumo calculado",
 					content = @Content(mediaType = "application/json",
@@ -29,22 +31,24 @@ public interface DashboardApi {
 										  "produtosBaixoEstoque": 5,
 										  "produtosZerados": 2,
 										  "produtosNegativos": 1,
-										  "movimentacoesHoje": 0,
+										  "movimentacoesHoje": 1,
 										  "entradasSaidas7Dias": [
-										    { "data": "2026-10-29", "entradas": 0, "saidas": 1 },
-										    { "data": "2026-10-30", "entradas": 2, "saidas": 3 },
-										    { "data": "2026-10-31", "entradas": 0, "saidas": 0 },
-										    { "data": "2026-11-01", "entradas": 0, "saidas": 0 },
-										    { "data": "2026-11-02", "entradas": 0, "saidas": 0 },
-										    { "data": "2026-11-03", "entradas": 0, "saidas": 0 },
-										    { "data": "2026-11-04", "entradas": 0, "saidas": 0 }
+										    { "data": "2026-10-22", "entradas": 0, "saidas": 0 },
+										    { "data": "2026-10-23", "entradas": 0, "saidas": 0 },
+										    { "data": "2026-10-24", "entradas": 0, "saidas": 0 },
+										    { "data": "2026-10-25", "entradas": 0, "saidas": 0 },
+										    { "data": "2026-10-26", "entradas": 0, "saidas": 0 },
+										    { "data": "2026-10-27", "entradas": 0, "saidas": 0 },
+										    { "data": "2026-10-28", "entradas": 2, "saidas": 0 }
 										  ],
 										  "maisMovimentados": [
-										    { "produto": { "id": 7, "sku": "1020", "nome": "Parafuso sextavado 6 mm" }, "totalMovimentado": 10 },
-										    { "produto": { "id": 10, "sku": "2002", "nome": "Tomada 2P+T 10 A" }, "totalMovimentado": 3 }
+										    { "produto": { "id": 6423817762, "sku": "000402", "nome": "Nível de Alumínio 60 cm" }, "totalMovimentado": 2 }
 										  ]
 										}
-										""")))
+										"""))),
+			@ApiResponse(responseCode = "429", description = "O Bling atingiu o limite de requisições"),
+			@ApiResponse(responseCode = "502", description = "A integração com o Bling não está configurada corretamente"),
+			@ApiResponse(responseCode = "503", description = "Não foi possível falar com o Bling")
 	})
 	ResponseEntity<DashboardResumoResponseDto> obterResumo();
 

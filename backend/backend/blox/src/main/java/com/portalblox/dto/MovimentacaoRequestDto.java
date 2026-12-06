@@ -6,10 +6,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 		description = "Registro manual de entrada, saída ou ajuste de estoque")
 public class MovimentacaoRequestDto {
 
-	@Schema(description = "Produto movimentado", example = "1")
+	@Schema(description = "Produto movimentado", example = "6423817762")
 	private Long produtoId;
 
-	@Schema(description = "Usuário autor da movimentação", example = "1")
+	@Schema(description = "Usuário autor da movimentação", example = "3")
 	private Integer usuarioId;
 
 	@Schema(description = "Tipo da movimentação", example = "ENTRADA",

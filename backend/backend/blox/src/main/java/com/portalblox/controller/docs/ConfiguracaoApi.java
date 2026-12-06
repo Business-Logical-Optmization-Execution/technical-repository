@@ -27,9 +27,12 @@ public interface ConfiguracaoApi {
 										{
 										  "estoqueMinimoGlobal": 5,
 										  "exibirFotos": true,
-										  "produtosComMinimoProprio": 4
+										  "produtosComMinimoProprio": 9
 										}
-										""")))
+										"""))),
+			@ApiResponse(responseCode = "429", description = "O Bling atingiu o limite de requisições"),
+			@ApiResponse(responseCode = "502", description = "A integração com o Bling não está configurada corretamente"),
+			@ApiResponse(responseCode = "503", description = "Não foi possível falar com o Bling")
 	})
 	ResponseEntity<ConfiguracaoResponseDto> obter();
 
@@ -44,7 +47,7 @@ public interface ConfiguracaoApi {
 										{
 										  "estoqueMinimoGlobal": 5,
 										  "exibirFotos": true,
-										  "produtosComMinimoProprio": 4
+										  "produtosComMinimoProprio": 9
 										}
 										"""))),
 			@ApiResponse(responseCode = "400", description = "Campo ausente ou inválido, ou X-Usuario-Id ausente, inválido ou de usuário inexistente",
@@ -59,7 +62,10 @@ public interface ConfiguracaoApi {
 										  ]
 										}
 										"""))),
-			@ApiResponse(responseCode = "422", description = "Autor da ação inativo")
+			@ApiResponse(responseCode = "422", description = "Autor da ação inativo"),
+			@ApiResponse(responseCode = "429", description = "O Bling atingiu o limite de requisições"),
+			@ApiResponse(responseCode = "502", description = "A integração com o Bling não está configurada corretamente"),
+			@ApiResponse(responseCode = "503", description = "Não foi possível falar com o Bling")
 	})
 	ResponseEntity<ConfiguracaoResponseDto> atualizar(ConfiguracaoRequestDto dto,
 			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = true,

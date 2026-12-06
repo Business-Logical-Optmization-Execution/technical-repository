@@ -7,8 +7,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record ProdutoMovimentadoResponseDto(
 		@Schema(description = "ID do produto no Bling", example = "6423817762")
 		Long id,
-		@Schema(description = "Código do produto", example = "1020")
+		@Schema(description = "Código do produto", example = "000402")
 		String sku,
-		@Schema(description = "Nome do produto", example = "Parafuso sextavado 6 mm")
+		@Schema(description = "Nome do produto", example = "Nível de Alumínio 60 cm")
 		String nome) {
 }
