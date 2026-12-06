@@ -6,8 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.portalblox.bling.BlingProduto;
+import com.portalblox.dto.ProdutoAtualizacaoRequestDto;
+import com.portalblox.dto.ProdutoRequestDto;
 import com.portalblox.dto.ProdutoResponseDto;
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ProdutoMapperTest {
@@ -83,6 +87,68 @@ class ProdutoMapperTest {
 
 		assertEquals(0, dto.getQuantidade());
 		assertEquals(5, dto.getEstoqueMinimoEfetivo());
+	}
+
+	@Test
+	void cadastroMapeiaCamposDoPortalParaOBling() {
+		ProdutoRequestDto dto = new ProdutoRequestDto();
+		dto.setSku("000403");
+		dto.setNome("Trena 3 m");
+		dto.setPreco(new BigDecimal("24.9"));
+		dto.setDescricao("Trena com trava");
+		dto.setMarca("Ferragens Óttimos");
+		dto.setLocalizacao("D3");
+		dto.setQuantidadeInicial(4);
+
+		Map<String, Object> corpo = ProdutoMapper.toBlingCreate(dto);
+
+		assertEquals("Trena 3 m", corpo.get("nome"));
+		assertEquals("000403", corpo.get("codigo"));
+		assertEquals("P", corpo.get("tipo"));
+		assertEquals("S", corpo.get("formato"));
+		assertEquals("A", corpo.get("situacao"));
+		assertEquals("UN", corpo.get("unidade"));
+		assertEquals("Trena com trava", corpo.get("descricaoCurta"));
+		assertEquals(Map.of("minimo", 0, "localizacao", "D3"), corpo.get("estoque"));
+		assertFalse(corpo.containsKey("midia"));
+	}
+
+	@Test
+	void cadastroComFotoUsaMidiaImagensURL() {
+		ProdutoRequestDto dto = new ProdutoRequestDto();
+		dto.setSku("000403");
+		dto.setNome("Trena 3 m");
+		dto.setFotoUrl("https://exemplo.local/imagens/trena.jpg");
+
+		Map<String, Object> corpo = ProdutoMapper.toBlingCreate(dto);
+
+		assertEquals(Map.of("imagens", Map.of("imagensURL",
+				List.of(Map.of("link", "https://exemplo.local/imagens/trena.jpg")))),
+				corpo.get("midia"));
+	}
+
+	@Test
+	void patchMapeiaSomenteOCampoRecebido() {
+		ProdutoAtualizacaoRequestDto dto = new ProdutoAtualizacaoRequestDto();
+		dto.setEstoqueMinimo(6);
+
+		Map<String, Object> corpo = ProdutoMapper.toBlingPatch(dto);
+
+		assertEquals(Map.of("estoque", Map.of("minimo", 6)), corpo);
+	}
+
+	@Test
+	void patchComMinimoNuloEnviaZeroEComFotoUsaMidia() {
+		ProdutoAtualizacaoRequestDto dto = new ProdutoAtualizacaoRequestDto();
+		dto.setEstoqueMinimo(null);
+		dto.setFotoUrl("https://exemplo.local/imagens/trena-2.jpg");
+
+		Map<String, Object> corpo = ProdutoMapper.toBlingPatch(dto);
+
+		assertEquals(Map.of("minimo", 0), corpo.get("estoque"));
+		assertEquals(Map.of("imagens", Map.of("imagensURL",
+				List.of(Map.of("link", "https://exemplo.local/imagens/trena-2.jpg")))),
+				corpo.get("midia"));
 	}
 
 }

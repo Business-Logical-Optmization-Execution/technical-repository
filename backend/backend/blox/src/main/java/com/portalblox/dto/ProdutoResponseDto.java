@@ -1,8 +1,11 @@
 
 package com.portalblox.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 
+@Schema(name = "Produto", description = "Produto do catálogo do Bling (A.4)")
 public class ProdutoResponseDto {
 
 	private Long id;
@@ -18,6 +21,9 @@ public class ProdutoResponseDto {
 	private Integer estoqueMinimoEfetivo;
 	private Integer quantidade;
 	private Boolean ativo;
+
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	private AvisoResponseDto aviso;
 
 	public Long getId() {
 		return id;
@@ -121,5 +127,37 @@ public class ProdutoResponseDto {
 
 	public void setAtivo(Boolean ativo) {
 		this.ativo = ativo;
+	}
+
+	public AvisoResponseDto getAviso() {
+		return aviso;
+	}
+
+	public void setAviso(AvisoResponseDto aviso) {
+		this.aviso = aviso;
+	}
+
+	@Schema(name = "AvisoEscrita", description = "Aviso de escrita confirmada com passo local incompleto (A.1)")
+	public static class AvisoResponseDto {
+
+		private ResultadoEscrita resultado;
+		private String mensagem;
+
+		public AvisoResponseDto() {
+		}
+
+		public AvisoResponseDto(ResultadoEscrita resultado, String mensagem) {
+			this.resultado = resultado;
+			this.mensagem = mensagem;
+		}
+
+		public ResultadoEscrita getResultado() { return resultado; }
+
+		public void setResultado(ResultadoEscrita resultado) { this.resultado = resultado; }
+
+		public String getMensagem() { return mensagem; }
+
+		public void setMensagem(String mensagem) { this.mensagem = mensagem; }
+
 	}
 }

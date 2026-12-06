@@ -36,6 +36,8 @@ public class GlobalExceptionHandler {
 	private static final String MENSAGEM_COTA = "O Bling atingiu o limite de requisições. Tente de novo em alguns segundos.";
 	private static final String MENSAGEM_INDISPONIVEL = "Não foi possível falar com o Bling. Tente de novo.";
 	private static final String MENSAGEM_INCERTA = "O Bling não confirmou o lançamento. Confira a quantidade antes de registrar de novo.";
+	private static final String MENSAGEM_INCERTA_CADASTRO =
+			"O Bling não confirmou o cadastro. Confira o código antes de cadastrar de novo.";
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ErroResponseDto> tratarValidacaoDeCampos(MethodArgumentNotValidException excecao) {
@@ -105,6 +107,14 @@ public class GlobalExceptionHandler {
 		return resposta(ErroResponseDto.de(HttpStatus.SERVICE_UNAVAILABLE, MENSAGEM_INCERTA)
 				.comResultado(ResultadoEscrita.INCERTO)
 				.comProdutoId(excecao.getProdutoId()));
+	}
+
+	/** Cadastro enviado sem confirmacao: o identificador conhecido e o SKU (A.1). */
+	@ExceptionHandler(EscritaBlingIncertaComSkuException.class)
+	public ResponseEntity<ErroResponseDto> tratarEscritaIncertaComSku(EscritaBlingIncertaComSkuException excecao) {
+		return resposta(ErroResponseDto.de(HttpStatus.SERVICE_UNAVAILABLE, MENSAGEM_INCERTA_CADASTRO)
+				.comResultado(ResultadoEscrita.INCERTO)
+				.comSku(excecao.getSku()));
 	}
 
 	@ExceptionHandler(RuntimeException.class)
