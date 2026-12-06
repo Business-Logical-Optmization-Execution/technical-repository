@@ -1,6 +1,6 @@
 import { Pencil } from 'lucide-react'
 import { useSessao } from '@/entities/sessao'
-import { FotoProduto, SeloSituacao, formatarLocalizacoes } from '@/entities/produto'
+import { FotoProduto, SeloSituacao, formatarLocalizacao } from '@/entities/produto'
 import { Botao, Card } from '@/shared/ui'
 import { formatarMoeda, formatarQuantidade } from '@/shared/lib'
 import { CampoLeitura } from './CampoLeitura'
@@ -45,7 +45,7 @@ export function CartaoProduto({ produto }) {
                         {produto.descricao || '—'}
                     </CampoLeitura>
                     <CampoLeitura rotulo="Localização" className={estilos.metade}>
-                        {formatarLocalizacoes(produto)}
+                        {formatarLocalizacao(produto)}
                     </CampoLeitura>
                     <CampoLeitura rotulo="Estoque mínimo" className={estilos.metade}>
                         {textoEstoqueMinimo(produto)}

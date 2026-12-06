@@ -1,6 +1,12 @@
+import { normalizarTexto } from '@/shared/lib';
+
 export function calcularSituacao(produto) {
 
-    if (produto.quantidade <= 0) {
+    if (produto.quantidade < 0) {
+        return 'NEGATIVO';
+    }
+
+    if (produto.quantidade === 0) {
         return 'ZERADO';
     }
 
@@ -22,26 +28,51 @@ function razaoDoMinimo(produto) {
 
 export function ordenarPorCriticidade(lista) {
 
+    const prioridade = (s) => {
+        if (s === 'NEGATIVO') return 1;
+        if (s === 'ZERADO') return 2;
+        if (s === 'BAIXO') return 3;
+        return 4; // OK
+    };
+
     return [...lista].sort((a, b) => {
 
-        const aZerado = calcularSituacao(a) === 'ZERADO';
-        const bZerado = calcularSituacao(b) === 'ZERADO';
+        const pa = prioridade(calcularSituacao(a));
+        const pb = prioridade(calcularSituacao(b));
 
-        if (aZerado && !bZerado) {
-            return -1;
+        if (pa !== pb) {
+            return pa - pb;
         }
 
-        if (bZerado && !aZerado) {
-            return 1;
+        // Mesmo nível de criticidade:
+        // - Para BAIXO: aplicar proporção (razaoDoMinimo)
+        // - Para outros níveis: pular para desempate por nome/ID
+        if (pa === 3) { // BAIXO
+            const razaoA = razaoDoMinimo(a);
+            const razaoB = razaoDoMinimo(b);
+
+            if (razaoA !== razaoB) {
+                // Infinity sempre vem por último
+                if (razaoA === Infinity && razaoB !== Infinity) return 1;
+                if (razaoB === Infinity && razaoA !== Infinity) return -1;
+                return razaoA < razaoB ? -1 : 1;
+            }
+            // Se proporção empatada, continuar para desempate por nome
         }
 
-        const razaoA = razaoDoMinimo(a);
-        const razaoB = razaoDoMinimo(b);
-
-        if (razaoA === razaoB) {
-            return 0;
+        // Desempate por nome normalizado
+        const nomeA = a.nome ? normalizarTexto(a.nome) : '';
+        const nomeB = b.nome ? normalizarTexto(b.nome) : '';
+        const nomeComparacao = nomeA.localeCompare(nomeB);
+        if (nomeComparacao !== 0) {
+            return nomeComparacao;
         }
 
-        return razaoA < razaoB ? -1 : 1;
+        // Empate no nome: comparar por ID (ascendente)
+        if (a.id && b.id) {
+            return a.id - b.id;
+        }
+
+        return 0;
     });
 }

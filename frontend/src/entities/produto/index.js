@@ -8,7 +8,7 @@ export {
   listarAnaliseEstoque,
 } from './api/produtoApi'
 export { calcularSituacao, ordenarPorCriticidade } from './model/situacao'
-export { formatarLocalizacoes } from './lib/formatarLocalizacoes'
+export { formatarLocalizacao } from './lib/formatarLocalizacao'
 export { FotoProduto } from './ui/FotoProduto'
 export { SeloSituacao } from './ui/SeloSituacao'
 export { CardProdutoBaixo } from './ui/CardProdutoBaixo'
