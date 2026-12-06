@@ -1,6 +1,6 @@
 import { nomeProduto, useRequisicao } from '@/shared/lib'
 import { Botao } from '@/shared/ui'
-import { listarProdutos } from '@/entities/produto'
+import { listarProdutosMovimentados } from '@/entities/movimentacao'
 import { listarUsuarios } from '@/entities/usuario'
 import estilos from './FiltrosHistorico.module.css'
 
@@ -18,9 +18,8 @@ const OPCOES_TIPO = [
   { valor: 'AJUSTE', rotulo: 'Ajuste' },
 ];
 
-// O histórico também mostra quem foi desativado e o que foi inativado.
 function buscarOpcoes() {
-  return Promise.all([listarProdutos({ incluirInativos: true }), listarUsuarios({ incluirInativos: true })])
+  return Promise.all([listarProdutosMovimentados(), listarUsuarios({ incluirInativos: true })])
 }
 
 export function FiltrosHistorico({ valores, aoMudar }) {
@@ -32,6 +31,13 @@ export function FiltrosHistorico({ valores, aoMudar }) {
     { valor: '', rotulo: 'Todos os produtos' },
     ...produtos.map((produto) => ({ valor: String(produto.id), rotulo: nomeProduto(produto) })),
   ]
+  const produtoForaDaLista = dados && valores.produtoId
+    && !produtos.some((produto) => String(produto.id) === valores.produtoId)
+
+  if (produtoForaDaLista) {
+    opcoesProduto.push({ valor: valores.produtoId, rotulo: 'Produto sem movimentação' })
+  }
+
   const opcoesUsuario = [
     { valor: '', rotulo: 'Todos os usuários' },
     ...usuarios.map((usuario) => ({ valor: String(usuario.id), rotulo: usuario.nome })),
