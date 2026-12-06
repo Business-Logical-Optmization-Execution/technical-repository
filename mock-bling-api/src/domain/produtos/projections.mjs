@@ -66,10 +66,12 @@ export function saldoNoDeposito(produto, deposito) {
 }
 
 export function toResumo(produto) {
-  return {
+  const resumo = {
     ...pick(produto, BASE_FIELDS),
     estoque: { saldoVirtualTotal: saldoTotal(produto) },
   };
+  aplicarImagemPrincipal(resumo, produto);
+  return resumo;
 }
 
 export function toDetalhe(produto) {
@@ -77,10 +79,35 @@ export function toDetalhe(produto) {
     ...pick(produto.estoque ?? {}, ESTOQUE_FIELDS),
     saldoVirtualTotal: saldoTotal(produto),
   };
-  return {
+  const detalhe = {
     ...pick(produto, [...BASE_FIELDS, ...DETALHE_FIELDS]),
     estoque,
     duns: [],
     variacoes: [],
   };
+  aplicarImagemPrincipal(detalhe, produto);
+  return detalhe;
+}
+
+// A imagem gravada chega em midia.imagens.imagensURL (somente escrita). A
+// releitura projeta a primeira imagem nesse formato em imagemURL.
+function aplicarImagemPrincipal(destino, produto) {
+  const imagem = primeiraImagem(produto);
+  if (imagem !== undefined) {
+    destino.imagemURL = imagem;
+  } else {
+    delete destino.imagemURL;
+  }
+}
+
+function primeiraImagem(produto) {
+  const imagens = produto?.midia?.imagens;
+  for (const lista of [imagens?.imagensURL, imagens?.externas, imagens?.internas]) {
+    if (!Array.isArray(lista)) continue;
+    for (const imagem of lista) {
+      const link = imagem?.link ?? imagem?.url;
+      if (typeof link === 'string' && link.trim() !== '') return link;
+    }
+  }
+  return produto?.imagemURL;
 }

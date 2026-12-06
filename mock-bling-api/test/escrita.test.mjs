@@ -15,10 +15,10 @@ test('POST cria produto simples e permite consultar por detalhe e lista', async 
   t.after(() => server.stop());
 
   const body = produtoValido({
-    nome: 'Broca de Vídea 10 mm',
+    nome: 'Broca de Vï¿½dea 10 mm',
     codigo: '000910',
     preco: 45.9,
-    marca: 'Ferragens Óttimos',
+    marca: 'Ferragens ï¿½ttimos',
     unidade: 'UN',
     dimensoes: { largura: 1, altura: 1, profundidade: 8, unidadeMedida: '1' },
   });
@@ -42,7 +42,7 @@ test('POST cria produto simples e permite consultar por detalhe e lista', async 
   assert.equal(lista.body.data[0].duns, undefined);
 });
 
-test('POST inválido devolve 400 e não grava', async (t) => {
+test('POST invï¿½lido devolve 400 e nï¿½o grava', async (t) => {
   const server = await startMockServer();
   t.after(() => server.stop());
 
@@ -115,7 +115,7 @@ test('PUT substitui campos comuns e pode remover marca anterior', async (t) => {
   assert.notEqual(detalhe.body.data.marca, 'Marca Antiga');
 });
 
-test('PUT inválido preserva estado e ID inexistente em PUT/PATCH retorna 400 sem criar', async (t) => {
+test('PUT invï¿½lido preserva estado e ID inexistente em PUT/PATCH retorna 400 sem criar', async (t) => {
   const server = await startMockServer();
   t.after(() => server.stop());
 
@@ -145,7 +145,7 @@ test('PUT inválido preserva estado e ID inexistente em PUT/PATCH retorna 400 sem
   assert.deepEqual(lista.body.data.map((p) => p.id), [id]);
 });
 
-test('duns é ignorado em POST, PUT e PATCH e detalhe sempre retorna []', async (t) => {
+test('duns ï¿½ ignorado em POST, PUT e PATCH e detalhe sempre retorna []', async (t) => {
   const server = await startMockServer();
   t.after(() => server.stop());
 
@@ -191,3 +191,36 @@ test('duns é ignorado em POST, PUT e PATCH e detalhe sempre retorna []', async (
   for (const item of lista.body.data) assert.equal(item.duns, undefined);
 });
 
+test('mÃ­dia gravada em POST e PATCH aparece como imagemURL na releitura', async (t) => {
+  const server = await startMockServer();
+  t.after(() => server.stop());
+
+  const primeira = 'https://exemplo.local/imagens/trena.jpg';
+  const criado = await api(server, 'POST', '/produtos', {
+    body: produtoValido({
+      nome: 'Trena 3 m',
+      codigo: '000930',
+      midia: { imagens: { imagensURL: [{ link: primeira }] } },
+    }),
+  });
+  assert.equal(criado.status, 201);
+  const id = criado.body.data.id;
+
+  const detalhe = await api(server, 'GET', `/produtos/${id}`);
+  assert.equal(detalhe.status, 200);
+  assert.equal(detalhe.body.data.imagemURL, primeira);
+
+  const lista = await api(server, 'GET', '/produtos?codigos[]=000930&filtroSaldoEstoque=0');
+  assert.equal(lista.status, 200);
+  assert.equal(lista.body.data[0].imagemURL, primeira);
+
+  const segunda = 'https://exemplo.local/imagens/trena-2.jpg';
+  const patch = await api(server, 'PATCH', `/produtos/${id}`, {
+    body: { midia: { imagens: { imagensURL: [{ link: segunda }] } } },
+  });
+  assert.equal(patch.status, 200);
+
+  const relido = await api(server, 'GET', `/produtos/${id}`);
+  assert.equal(relido.status, 200);
+  assert.equal(relido.body.data.imagemURL, segunda);
+});

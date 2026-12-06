@@ -2,15 +2,22 @@ package com.portalblox.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -19,12 +26,25 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import com.portalblox.bling.BlingClient;
 import com.portalblox.bling.BlingDeposito;
 import com.portalblox.bling.BlingException;
+import com.portalblox.bling.BlingLancamento;
 import com.portalblox.bling.BlingProduto;
 import com.portalblox.bling.BlingSaldo;
 import com.portalblox.bling.DepositoService;
+import com.portalblox.dto.ProdutoAtualizacaoRequestDto;
+import com.portalblox.dto.ProdutoRequestDto;
 import com.portalblox.dto.ProdutoResponseDto;
+import com.portalblox.dto.ResultadoEscrita;
+import com.portalblox.entity.AcaoAuditoria;
+import com.portalblox.entity.Usuario;
+import com.portalblox.exception.EscritaBlingIncertaComSkuException;
+import com.portalblox.exception.EscritaBlingIncertaException;
+import com.portalblox.exception.EscritaNaoAplicadaException;
+import com.portalblox.exception.ProdutoInativoException;
+import com.portalblox.exception.ProdutoJaExisteException;
+import com.portalblox.exception.ProdutoJaInativoException;
 import com.portalblox.exception.ProdutoNaoEncontradoException;
 import com.portalblox.exception.ValidacaoException;
+import com.portalblox.service.movimentacao.SaldoInicial;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -35,6 +55,8 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -55,12 +77,19 @@ class ProdutoServiceTest {
 	@Mock
 	private ConfiguracaoService configuracaoService;
 
+	@Mock
+	private MovimentacaoEstoqueService movimentacaoEstoqueService;
+
+	@Mock
+	private AuditoriaService auditoriaService;
+
 	private ProdutoService produtoService;
 
 	@BeforeEach
 	void setUp() {
 		produtoService = new ProdutoService(blingClient,
-				new CatalogoService(blingClient, depositoService), configuracaoService);
+				new CatalogoService(blingClient, depositoService), configuracaoService,
+				depositoService, movimentacaoEstoqueService, auditoriaService);
 	}
 
 	@Test
@@ -568,6 +597,403 @@ class ProdutoServiceTest {
 		assertEquals(100, produtos.size());
 		verify(blingClient, times(2)).listarProdutos(anyInt(), eq(100), eq("PS"), eq(2), eq(0));
 		verify(blingClient, times(100)).buscarProduto(anyLong());
+	}
+
+	@Test
+	void skuRepetidoResponde409SemCriarNoBling() {
+		ProdutoRequestDto dto = novoProduto("000402", "Nível de Alumínio 60 cm", 0);
+		configurarSkuExistente("000402", 1, NIVEL_ID);
+
+		EscritaNaoAplicadaException excecao = assertThrows(EscritaNaoAplicadaException.class,
+				() -> produtoService.cadastrar(dto, autor()));
+
+		ProdutoJaExisteException causa = assertInstanceOf(ProdutoJaExisteException.class, excecao.getCausa());
+		assertEquals("Já existe um produto com o código 000402.", causa.getMessage());
+		verify(blingClient, never()).criarProduto(anyMap());
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 0, 1, 2 })
+	void skuEhEncontradoEmQualquerFiltroDeSaldo(int filtro) {
+		ProdutoRequestDto dto = novoProduto("000402", "Nível de Alumínio 60 cm", 0);
+		configurarSkuExistente("000402", filtro, NIVEL_ID);
+
+		EscritaNaoAplicadaException excecao = assertThrows(EscritaNaoAplicadaException.class,
+				() -> produtoService.cadastrar(dto, autor()));
+
+		assertInstanceOf(ProdutoJaExisteException.class, excecao.getCausa());
+		verify(blingClient, never()).criarProduto(anyMap());
+	}
+
+	@Test
+	void criaComQuantidadeInicialLancaBalancoERegistraSaldoInicial() {
+		ProdutoRequestDto dto = novoProduto("000403", "Trena 3 m", 4);
+		configurarSkuLivre("000403");
+		configurarDepositoPadrao();
+		given(blingClient.criarProduto(anyMap())).willReturn(100L);
+		given(blingClient.lancarEstoque(100L, DEPOSITO_ID, "B", 4,
+				"Saldo inicial no cadastro do produto."))
+				.willReturn(new BlingLancamento(9001L));
+		configurarReleitura(100L, produto(100L, "000403", "Trena 3 m", "A", 0, "D3", null), 4);
+		Usuario autor = autor();
+
+		ProdutoResponseDto resposta = produtoService.cadastrar(dto, autor);
+
+		assertEquals(4, resposta.getQuantidade());
+		assertNull(resposta.getAviso());
+
+		@SuppressWarnings("unchecked")
+		ArgumentCaptor<Map<String, Object>> corpo = ArgumentCaptor.forClass(Map.class);
+		verify(blingClient).criarProduto(corpo.capture());
+		assertEquals("P", corpo.getValue().get("tipo"));
+		assertEquals("S", corpo.getValue().get("formato"));
+		assertEquals("A", corpo.getValue().get("situacao"));
+		assertEquals("000403", corpo.getValue().get("codigo"));
+		assertEquals(Map.of("minimo", 0, "localizacao", "D3"), corpo.getValue().get("estoque"));
+
+		ArgumentCaptor<SaldoInicial> saldo = ArgumentCaptor.forClass(SaldoInicial.class);
+		verify(movimentacaoEstoqueService).registrarSaldoInicial(saldo.capture());
+		assertEquals(100L, saldo.getValue().produto().id());
+		assertEquals("000403", saldo.getValue().produto().sku());
+		assertEquals(4, saldo.getValue().quantidade());
+		assertEquals(9001L, saldo.getValue().blingLancamentoId());
+		assertSame(autor, saldo.getValue().usuario());
+
+		verify(auditoriaService).registrar(eq(autor),
+				argThat(evento -> evento.acao() == AcaoAuditoria.PRODUTO_CRIADO));
+	}
+
+	@Test
+	void quantidadeInicialZeroNaoLancaBalanco() {
+		ProdutoRequestDto dto = novoProduto("000403", "Trena 3 m", 0);
+		configurarSkuLivre("000403");
+		given(blingClient.criarProduto(anyMap())).willReturn(100L);
+		configurarReleitura(100L, produto(100L, "000403", "Trena 3 m", "A", 0, "D3", null), 0);
+
+		ProdutoResponseDto resposta = produtoService.cadastrar(dto, autor());
+
+		assertEquals(0, resposta.getQuantidade());
+		verify(blingClient, never()).lancarEstoque(anyLong(), anyLong(), anyString(), anyInt(), any());
+		verifyNoInteractions(movimentacaoEstoqueService);
+	}
+
+	@Test
+	void balancoRecusadoResponde201ComAvisoEAuditoriaDeCriacao() {
+		ProdutoRequestDto dto = novoProduto("000403", "Trena 3 m", 4);
+		configurarSkuLivre("000403");
+		configurarDepositoPadrao();
+		given(blingClient.criarProduto(anyMap())).willReturn(100L);
+		given(blingClient.lancarEstoque(eq(100L), eq(DEPOSITO_ID), eq("B"), eq(4), anyString()))
+				.willThrow(new BlingException(BlingException.Tipo.VALIDACAO, "Confira os campos destacados."));
+		configurarReleitura(100L, produto(100L, "000403", "Trena 3 m", "A", 0, "D3", null), 0);
+		Usuario autor = autor();
+
+		ProdutoResponseDto resposta = produtoService.cadastrar(dto, autor);
+
+		assertEquals(0, resposta.getQuantidade());
+		assertNotNull(resposta.getAviso());
+		assertEquals(ResultadoEscrita.PARCIAL, resposta.getAviso().getResultado());
+		assertEquals("Produto cadastrado; saldo inicial não lançado.", resposta.getAviso().getMensagem());
+		verify(movimentacaoEstoqueService, never()).registrarSaldoInicial(any());
+		verify(auditoriaService).registrar(eq(autor),
+				argThat(evento -> evento.acao() == AcaoAuditoria.PRODUTO_CRIADO));
+		verify(blingClient, times(1)).lancarEstoque(eq(100L), eq(DEPOSITO_ID), eq("B"), eq(4), anyString());
+	}
+
+	@Test
+	void balancoSemRespostaResponde201ComAvisoNaoConfirmado() {
+		ProdutoRequestDto dto = novoProduto("000403", "Trena 3 m", 4);
+		configurarSkuLivre("000403");
+		configurarDepositoPadrao();
+		given(blingClient.criarProduto(anyMap())).willReturn(100L);
+		given(blingClient.lancarEstoque(eq(100L), eq(DEPOSITO_ID), eq("B"), eq(4), anyString()))
+				.willThrow(new BlingException(BlingException.Tipo.SEM_CONFIRMACAO, "Sem confirmação."));
+		configurarReleitura(100L, produto(100L, "000403", "Trena 3 m", "A", 0, "D3", null), 0);
+
+		ProdutoResponseDto resposta = produtoService.cadastrar(dto, autor());
+
+		assertEquals(ResultadoEscrita.PARCIAL, resposta.getAviso().getResultado());
+		assertEquals("Produto cadastrado; saldo inicial não confirmado.", resposta.getAviso().getMensagem());
+		verify(movimentacaoEstoqueService, never()).registrarSaldoInicial(any());
+	}
+
+	@Test
+	void falhaNoHistoricoDepoisDoBalancoConfirmadoResponde201Parcial() {
+		ProdutoRequestDto dto = novoProduto("000403", "Trena 3 m", 4);
+		configurarSkuLivre("000403");
+		configurarDepositoPadrao();
+		given(blingClient.criarProduto(anyMap())).willReturn(100L);
+		given(blingClient.lancarEstoque(eq(100L), eq(DEPOSITO_ID), eq("B"), eq(4), anyString()))
+				.willReturn(new BlingLancamento(9001L));
+		doThrow(new RuntimeException("falha no histórico"))
+				.when(movimentacaoEstoqueService).registrarSaldoInicial(any());
+		configurarReleitura(100L, produto(100L, "000403", "Trena 3 m", "A", 0, "D3", null), 4);
+		Usuario autor = autor();
+
+		ProdutoResponseDto resposta = produtoService.cadastrar(dto, autor);
+
+		assertEquals(4, resposta.getQuantidade());
+		assertEquals(ResultadoEscrita.PARCIAL, resposta.getAviso().getResultado());
+		assertEquals("Produto cadastrado; saldo inicial não registrado no histórico.",
+				resposta.getAviso().getMensagem());
+		verify(auditoriaService).registrar(eq(autor),
+				argThat(evento -> evento.acao() == AcaoAuditoria.PRODUTO_CRIADO));
+	}
+
+	@Test
+	void falhaDeAuditoriaNaCriacaoResponde201Parcial() {
+		ProdutoRequestDto dto = novoProduto("000403", "Trena 3 m", 0);
+		configurarSkuLivre("000403");
+		given(blingClient.criarProduto(anyMap())).willReturn(100L);
+		doThrow(new RuntimeException("falha na auditoria"))
+				.when(auditoriaService).registrar(any(), any());
+		configurarReleitura(100L, produto(100L, "000403", "Trena 3 m", "A", 0, "D3", null), 0);
+
+		ProdutoResponseDto resposta = produtoService.cadastrar(dto, autor());
+
+		assertEquals(ResultadoEscrita.PARCIAL, resposta.getAviso().getResultado());
+		assertEquals("Operação confirmada no Bling; auditoria não registrada.",
+				resposta.getAviso().getMensagem());
+	}
+
+	@Test
+	void falhaSimultaneaDoSaldoInicialEDaAuditoriaPreservaOsDoisAvisos() {
+		ProdutoRequestDto dto = novoProduto("000403", "Trena 3 m", 4);
+		configurarSkuLivre("000403");
+		configurarDepositoPadrao();
+		given(blingClient.criarProduto(anyMap())).willReturn(100L);
+		given(blingClient.lancarEstoque(eq(100L), eq(DEPOSITO_ID), eq("B"), eq(4), anyString()))
+				.willThrow(new BlingException(BlingException.Tipo.VALIDACAO, "Confira os campos destacados."));
+		doThrow(new RuntimeException("falha na auditoria"))
+				.when(auditoriaService).registrar(any(), any());
+		configurarReleitura(100L, produto(100L, "000403", "Trena 3 m", "A", 0, "D3", null), 0);
+		Usuario autor = autor();
+
+		ProdutoResponseDto resposta = produtoService.cadastrar(dto, autor);
+
+		assertEquals(0, resposta.getQuantidade());
+		assertEquals(ResultadoEscrita.PARCIAL, resposta.getAviso().getResultado());
+		assertEquals("Produto cadastrado; saldo inicial não lançado. "
+				+ "Operação confirmada no Bling; auditoria não registrada.",
+				resposta.getAviso().getMensagem());
+		verify(movimentacaoEstoqueService, never()).registrarSaldoInicial(any());
+		verify(auditoriaService).registrar(eq(autor),
+				argThat(evento -> evento.acao() == AcaoAuditoria.PRODUTO_CRIADO));
+		verify(blingClient, times(1)).lancarEstoque(eq(100L), eq(DEPOSITO_ID), eq("B"), eq(4), anyString());
+	}
+
+	@Test
+	void patchEnviaSomenteOCampoRecebido() {
+		ProdutoAtualizacaoRequestDto dto = new ProdutoAtualizacaoRequestDto();
+		dto.setEstoqueMinimo(6);
+		BlingProduto antes = produto(100L, "000402", "Nível de Alumínio 60 cm", "A", 3, "D2", null);
+		BlingProduto depois = produto(100L, "000402", "Nível de Alumínio 60 cm", "A", 6, "D2", null);
+		given(blingClient.buscarProduto(100L)).willReturn(antes, depois);
+		given(blingClient.alterarProduto(eq(100L), anyMap())).willReturn(100L);
+		configurarDepositoPadrao();
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(100L), 1))
+				.willReturn(List.of(saldo(100L, 2)));
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(100L), 2)).willReturn(List.of());
+		given(configuracaoService.obterEstoqueMinimoGlobal()).willReturn(5);
+		Usuario autor = autor();
+
+		ProdutoResponseDto resposta = produtoService.atualizar(100L, dto, autor);
+
+		assertEquals(6, resposta.getEstoqueMinimo());
+		@SuppressWarnings("unchecked")
+		ArgumentCaptor<Map<String, Object>> corpo = ArgumentCaptor.forClass(Map.class);
+		verify(blingClient).alterarProduto(eq(100L), corpo.capture());
+		assertEquals(1, corpo.getValue().size());
+		assertEquals(Map.of("minimo", 6), corpo.getValue().get("estoque"));
+		verify(auditoriaService).registrar(eq(autor),
+				argThat(evento -> evento.acao() == AcaoAuditoria.PRODUTO_EDITADO
+						&& "Estoque mínimo: 3 → 6".equals(evento.detalhe())));
+	}
+
+	@Test
+	void estoqueMinimoNuloEnviaZeroAoBling() {
+		ProdutoAtualizacaoRequestDto dto = new ProdutoAtualizacaoRequestDto();
+		dto.setEstoqueMinimo(null);
+		BlingProduto antes = produto(100L, "000402", "Nível de Alumínio 60 cm", "A", 3, "D2", null);
+		BlingProduto depois = produto(100L, "000402", "Nível de Alumínio 60 cm", "A", 0, "D2", null);
+		given(blingClient.buscarProduto(100L)).willReturn(antes, depois);
+		given(blingClient.alterarProduto(eq(100L), anyMap())).willReturn(100L);
+		configurarDepositoPadrao();
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(100L), 1))
+				.willReturn(List.of(saldo(100L, 2)));
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(100L), 2)).willReturn(List.of());
+		given(configuracaoService.obterEstoqueMinimoGlobal()).willReturn(5);
+		Usuario autor = autor();
+
+		ProdutoResponseDto resposta = produtoService.atualizar(100L, dto, autor);
+
+		assertNull(resposta.getEstoqueMinimo());
+		assertEquals(5, resposta.getEstoqueMinimoEfetivo());
+		@SuppressWarnings("unchecked")
+		ArgumentCaptor<Map<String, Object>> corpo = ArgumentCaptor.forClass(Map.class);
+		verify(blingClient).alterarProduto(eq(100L), corpo.capture());
+		assertEquals(Map.of("minimo", 0), corpo.getValue().get("estoque"));
+		verify(auditoriaService).registrar(eq(autor),
+				argThat(evento -> "Estoque mínimo: 3 → padrão".equals(evento.detalhe())));
+	}
+
+	@Test
+	void produtoInativoNaoAceitaEdicao() {
+		ProdutoAtualizacaoRequestDto dto = new ProdutoAtualizacaoRequestDto();
+		dto.setNome("Arruela");
+		given(blingClient.buscarProduto(100L))
+				.willReturn(produto(100L, "000203", "Arruela Lisa 1/4", "I", 0, null, null));
+
+		EscritaNaoAplicadaException excecao = assertThrows(EscritaNaoAplicadaException.class,
+				() -> produtoService.atualizar(100L, dto, autor()));
+
+		assertInstanceOf(ProdutoInativoException.class, excecao.getCausa());
+		verify(blingClient, never()).alterarProduto(anyLong(), anyMap());
+	}
+
+	@Test
+	void inativarProdutoJaInativoResponde422() {
+		given(blingClient.buscarProduto(100L))
+				.willReturn(produto(100L, "000203", "Arruela Lisa 1/4", "I", 0, null, null));
+
+		EscritaNaoAplicadaException excecao = assertThrows(EscritaNaoAplicadaException.class,
+				() -> produtoService.inativar(100L, autor()));
+
+		ProdutoJaInativoException causa = assertInstanceOf(ProdutoJaInativoException.class, excecao.getCausa());
+		assertEquals("Arruela Lisa 1/4 já está inativa.", causa.getMessage());
+		verify(blingClient, never()).alterarSituacao(anyLong(), anyString());
+	}
+
+	@Test
+	void inativaProdutoAtivoERegistraAuditoria() {
+		given(blingClient.buscarProduto(100L))
+				.willReturn(produto(100L, "000402", "Nível de Alumínio 60 cm", "A", 3, "D2", null));
+		Usuario autor = autor();
+
+		produtoService.inativar(100L, autor);
+
+		verify(blingClient).alterarSituacao(100L, "I");
+		verify(auditoriaService).registrar(eq(autor),
+				argThat(evento -> evento.acao() == AcaoAuditoria.PRODUTO_INATIVADO));
+	}
+
+	@Test
+	void falhaDeAuditoriaNaInativacaoRespondeParcialSemRepetirEscrita() {
+		BlingProduto ativo = produto(100L, "000402", "Nível de Alumínio 60 cm", "A", 3, "D2", null);
+		BlingProduto inativo = produto(100L, "000402", "Nível de Alumínio 60 cm", "I", 3, "D2", null);
+		given(blingClient.buscarProduto(100L)).willReturn(ativo, inativo);
+		configurarDepositoPadrao();
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(100L), 1)).willReturn(List.of());
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(100L), 2)).willReturn(List.of());
+		given(configuracaoService.obterEstoqueMinimoGlobal()).willReturn(5);
+		doThrow(new RuntimeException("falha na auditoria"))
+				.when(auditoriaService).registrar(any(), any());
+
+		ProdutoResponseDto resposta = produtoService.inativar(100L, autor());
+
+		assertNotNull(resposta);
+		assertFalse(resposta.getAtivo());
+		assertEquals(ResultadoEscrita.PARCIAL, resposta.getAviso().getResultado());
+		assertEquals("Operação confirmada no Bling; auditoria não registrada.",
+				resposta.getAviso().getMensagem());
+		verify(blingClient, times(1)).alterarSituacao(100L, "I");
+	}
+
+	@Test
+	void tempoEsgotadoNaCriacaoViraIncertoComSku() {
+		ProdutoRequestDto dto = novoProduto("000403", "Trena 3 m", 0);
+		configurarSkuLivre("000403");
+		given(blingClient.criarProduto(anyMap()))
+				.willThrow(new BlingException(BlingException.Tipo.SEM_CONFIRMACAO, "Sem confirmação."));
+
+		EscritaBlingIncertaComSkuException excecao = assertThrows(EscritaBlingIncertaComSkuException.class,
+				() -> produtoService.cadastrar(dto, autor()));
+
+		assertEquals("000403", excecao.getSku());
+		verify(blingClient, never()).lancarEstoque(anyLong(), anyLong(), anyString(), anyInt(), any());
+	}
+
+	@Test
+	void tempoEsgotadoNaEdicaoViraIncertoComProdutoId() {
+		ProdutoAtualizacaoRequestDto dto = new ProdutoAtualizacaoRequestDto();
+		dto.setPreco(new BigDecimal("30.0"));
+		given(blingClient.buscarProduto(100L))
+				.willReturn(produto(100L, "000402", "Nível de Alumínio 60 cm", "A", 3, "D2", null));
+		given(blingClient.alterarProduto(eq(100L), anyMap()))
+				.willThrow(new BlingException(BlingException.Tipo.SEM_CONFIRMACAO, "Sem confirmação."));
+
+		EscritaBlingIncertaException excecao = assertThrows(EscritaBlingIncertaException.class,
+				() -> produtoService.atualizar(100L, dto, autor()));
+
+		assertEquals(100L, excecao.getProdutoId());
+	}
+
+	@Test
+	void falhaDeAuditoriaNaEdicaoRespondeParcial() {
+		ProdutoAtualizacaoRequestDto dto = new ProdutoAtualizacaoRequestDto();
+		dto.setNome("Nível novo");
+		BlingProduto antes = produto(100L, "000402", "Nível de Alumínio 60 cm", "A", 3, "D2", null);
+		BlingProduto depois = produto(100L, "000402", "Nível novo", "A", 3, "D2", null);
+		given(blingClient.buscarProduto(100L)).willReturn(antes, depois);
+		given(blingClient.alterarProduto(eq(100L), anyMap())).willReturn(100L);
+		doThrow(new RuntimeException("falha na auditoria"))
+				.when(auditoriaService).registrar(any(), any());
+		configurarDepositoPadrao();
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(100L), 1))
+				.willReturn(List.of(saldo(100L, 2)));
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(100L), 2)).willReturn(List.of());
+		given(configuracaoService.obterEstoqueMinimoGlobal()).willReturn(5);
+
+		ProdutoResponseDto resposta = produtoService.atualizar(100L, dto, autor());
+
+		assertEquals(ResultadoEscrita.PARCIAL, resposta.getAviso().getResultado());
+		assertEquals("Operação confirmada no Bling; auditoria não registrada.",
+				resposta.getAviso().getMensagem());
+	}
+
+	private Usuario autor() {
+		Usuario autor = new Usuario();
+		autor.setId(1);
+		autor.setNome("Márcia");
+		autor.setAtivo(true);
+		return autor;
+	}
+
+	private ProdutoRequestDto novoProduto(String sku, String nome, int quantidadeInicial) {
+		ProdutoRequestDto dto = new ProdutoRequestDto();
+		dto.setSku(sku);
+		dto.setNome(nome);
+		dto.setPreco(new BigDecimal("24.9"));
+		dto.setDescricao("Trena com trava");
+		dto.setMarca("Ferragens Óttimos");
+		dto.setUnidade("UN");
+		dto.setLocalizacao("D3");
+		dto.setQuantidadeInicial(quantidadeInicial);
+		return dto;
+	}
+
+	private void configurarSkuLivre(String sku) {
+		for (int filtro : new int[] { 0, 1, 2 }) {
+			given(blingClient.listarProdutosPorCodigo(sku, 1, filtro)).willReturn(List.of());
+		}
+	}
+
+	private void configurarSkuExistente(String sku, int filtroComProduto, Long id) {
+		for (int filtro : new int[] { 0, 1, 2 }) {
+			given(blingClient.listarProdutosPorCodigo(sku, 1, filtro))
+					.willReturn(filtro == filtroComProduto
+							? List.of(produto(id, sku, "Produto existente", "A", 0, null, null))
+							: List.of());
+		}
+	}
+
+	private void configurarReleitura(Long id, BlingProduto produto, int quantidade) {
+		given(blingClient.buscarProduto(id)).willReturn(produto);
+		configurarDepositoPadrao();
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(id), 1))
+				.willReturn(quantidade > 0 ? List.of(saldo(id, quantidade)) : List.of());
+		given(blingClient.buscarSaldos(DEPOSITO_ID, List.of(id), 2)).willReturn(List.of());
+		given(configuracaoService.obterEstoqueMinimoGlobal()).willReturn(5);
 	}
 
 	private void configurarCatalogoAtivo(List<BlingProduto> produtos) {

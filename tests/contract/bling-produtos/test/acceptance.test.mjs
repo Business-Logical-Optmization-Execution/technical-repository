@@ -303,3 +303,35 @@ test('matriz das 9 operações e cenários de guias/hipóteses (6.2)', async (t) => 
     detalheExcluido: 404,
   });
 });
+
+test('foto gravada em midia aparece em imagemURL na releitura (6.3)', async (t) => {
+  const server = await startMock();
+  t.after(() => server.stop());
+
+  const client = createClient({ baseUrl: server.baseUrl, token: 'bling-test-token' });
+  const primeira = 'https://exemplo.local/imagens/trena.jpg';
+  const criado = await client.post('/produtos', {
+    nome: 'Trena com foto',
+    codigo: '000980',
+    tipo: 'P',
+    formato: 'S',
+    situacao: 'A',
+    midia: { imagens: { imagensURL: [{ link: primeira }] } },
+  });
+  assert.equal(criado.status, 201);
+  const id = criado.data.data.id;
+
+  const detalhe = await client.get(`/produtos/${id}`);
+  assert.equal(detalhe.status, 200);
+  assert.equal(detalhe.data.data.imagemURL, primeira);
+
+  const segunda = 'https://exemplo.local/imagens/trena-2.jpg';
+  const patch = await client.patch(`/produtos/${id}`, {
+    midia: { imagens: { imagensURL: [{ link: segunda }] } },
+  });
+  assert.equal(patch.status, 200);
+
+  const relido = await client.get(`/produtos/${id}`);
+  assert.equal(relido.status, 200);
+  assert.equal(relido.data.data.imagemURL, segunda);
+});
