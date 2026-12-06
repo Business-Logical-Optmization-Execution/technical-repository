@@ -39,9 +39,6 @@ export function fraseHistorico({ tipo, quantidade, quantidadeDepois, motivo, usu
     if (tipo === 'AJUSTE') {
         return { antes: usuario.nome + ' ajustou ', depois: ' para ' + formatarQuantidade(quantidadeDepois) };
     }
-    if (tipo === 'ESTORNO') {
-        return { antes: usuario.nome + ' estornou ' + movimento + ' de ', depois: '' };
-    }
 
     return { antes: usuario.nome + ' cadastrou ', depois: '' };
 }

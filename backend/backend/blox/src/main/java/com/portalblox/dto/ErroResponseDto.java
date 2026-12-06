@@ -23,6 +23,9 @@ public class ErroResponseDto {
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	private Long produtoId;
 
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	private String sku;
+
 	public ErroResponseDto() {
 	}
 
@@ -52,6 +55,12 @@ public class ErroResponseDto {
 		return copia;
 	}
 
+	public ErroResponseDto comSku(String sku) {
+		ErroResponseDto copia = copia();
+		copia.sku = sku;
+		return copia;
+	}
+
 	private ErroResponseDto copia() {
 		ErroResponseDto copia = new ErroResponseDto();
 		copia.status = this.status;
@@ -59,6 +68,7 @@ public class ErroResponseDto {
 		copia.erros = this.erros;
 		copia.resultado = this.resultado;
 		copia.produtoId = this.produtoId;
+		copia.sku = this.sku;
 		return copia;
 	}
 
@@ -83,6 +93,10 @@ public class ErroResponseDto {
 	public Long getProdutoId() { return produtoId; }
 
 	public void setProdutoId(Long produtoId) { this.produtoId = produtoId; }
+
+	public String getSku() { return sku; }
+
+	public void setSku(String sku) { this.sku = sku; }
 
 	public static class ErroCampo {
 

@@ -1,18 +1,75 @@
 import { useState } from 'react'
 import { SearchX } from 'lucide-react'
-import { Botao, EstadoVazio } from '@/shared/ui'
-import { CardProdutoResultado, filtrarProdutos } from '@/entities/produto'
+import { obterMensagemErro } from '@/shared/api'
+import { useRequisicao } from '@/shared/lib'
+import { Botao, EstadoVazio, Skeleton } from '@/shared/ui'
+import { useExibirFotos } from '@/entities/configuracao'
+import { CardProdutoResultado, listarProdutos } from '@/entities/produto'
 import estilos from './BuscaPage.module.css'
 
 const POR_PAGINA = 25;
 
-export function ResultadosBusca({ produtos, termo, exibirFotos }) {
+function buscarPagina(termo, pagina) {
+  return listarProdutos({ termo, pagina, limite: POR_PAGINA })
+}
 
-  const [visiveis, setVisiveis] = useState(POR_PAGINA)
+function textoContagem(total, temMais) {
 
-  const encontrados = filtrarProdutos(produtos, termo)
+  const texto = total === 1 ? '1 produto' : total + ' produtos'
 
-  if (encontrados.length === 0) {
+  if (!temMais) {
+    return texto
+  }
+
+  return texto + (total === 1 ? ' carregado' : ' carregados')
+}
+
+export function ResultadosBusca({ termo }) {
+
+  const { dados: primeiraPagina, carregando, erro, recarregar } = useRequisicao(() => buscarPagina(termo, 1), [termo])
+  const { exibirFotos, carregando: carregandoConfiguracao } = useExibirFotos()
+  const [pagina, setPagina] = useState(1)
+  const [outrasPaginas, setOutrasPaginas] = useState([])
+  const [acabou, setAcabou] = useState(false)
+  const [carregandoMais, setCarregandoMais] = useState(false)
+  const [erroMais, setErroMais] = useState(null)
+
+  async function carregarMais() {
+
+    setCarregandoMais(true)
+    setErroMais(null)
+
+    try {
+      const novos = await buscarPagina(termo, pagina + 1)
+      setOutrasPaginas([...outrasPaginas, ...novos])
+      setPagina(pagina + 1)
+      setAcabou(novos.length < POR_PAGINA)
+    } catch (falha) {
+      setErroMais(falha)
+    } finally {
+      setCarregandoMais(false)
+    }
+  }
+
+  if (carregando || carregandoConfiguracao) {
+    return (
+      <div className={estilos.grade} aria-busy="true">
+        <p className="visualmente-oculto">Carregando resultados...</p>
+        {Array.from({ length: 4 }, (_, indice) => <Skeleton key={indice} altura="244px" />)}
+      </div>
+    )
+  }
+
+  if (erro) {
+    return (
+      <div className={estilos.erro}>
+        <p>{obterMensagemErro(erro)}</p>
+        <Botao variante="secundario" onClick={recarregar}>Tentar de novo</Botao>
+      </div>
+    )
+  }
+
+  if (primeiraPagina.length === 0) {
     return (
       <EstadoVazio
         icone={SearchX}
@@ -21,20 +78,31 @@ export function ResultadosBusca({ produtos, termo, exibirFotos }) {
     )
   }
 
+  const produtos = [...primeiraPagina, ...outrasPaginas]
+  const temMais = primeiraPagina.length === POR_PAGINA && !acabou
+
   return (
     <>
       <p className={estilos.contagem}>
         <span className={estilos.resultados}>Resultados</span>
-        <span>{encontrados.length === 1 ? '1 produto' : encontrados.length + ' produtos'}</span>
+        <span>{textoContagem(produtos.length, temMais)}</span>
       </p>
       <div className={estilos.grade}>
-        {encontrados.slice(0, visiveis).map((produto) => (
+        {produtos.map((produto) => (
           <CardProdutoResultado key={produto.id} produto={produto} exibirFoto={exibirFotos} />
         ))}
       </div>
-      {visiveis < encontrados.length && (
+      {temMais && (
         <div className={estilos.mais}>
-          <Botao variante="secundario" onClick={() => setVisiveis(visiveis + POR_PAGINA)}>Carregar mais</Botao>
+          {erroMais && <p role="alert">{obterMensagemErro(erroMais)}</p>}
+          <Botao
+            variante="secundario"
+            carregando={carregandoMais}
+            textoCarregando="Carregando..."
+            onClick={carregarMais}
+          >
+            {erroMais ? 'Tentar de novo' : 'Carregar mais'}
+          </Botao>
         </div>
       )}
     </>
