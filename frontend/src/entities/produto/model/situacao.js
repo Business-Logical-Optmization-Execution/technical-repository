@@ -1,3 +1,5 @@
+import { normalizarTexto } from '@/shared/lib';
+
 export function calcularSituacao(produto) {
 
     if (produto.quantidade < 0) {
@@ -42,23 +44,28 @@ export function ordenarPorCriticidade(lista) {
             return pa - pb;
         }
 
-        // Mesmo nível de criticidade: comparar por proporção do mínimo (razaoDoMinimo)
-        const razaoA = razaoDoMinimo(a);
-        const razaoB = razaoDoMinimo(b);
+        // Mesmo nível de criticidade:
+        // - Para BAIXO: aplicar proporção (razaoDoMinimo)
+        // - Para outros níveis: pular para desempate por nome/ID
+        if (pa === 3) { // BAIXO
+            const razaoA = razaoDoMinimo(a);
+            const razaoB = razaoDoMinimo(b);
 
-        if (razaoA !== razaoB) {
-            // Tratar Infinity vs números: Infinity sempre vem por último
-            if (razaoA === Infinity && razaoB !== Infinity) return 1;
-            if (razaoB === Infinity && razaoA !== Infinity) return -1;
-            return razaoA < razaoB ? -1 : 1;
+            if (razaoA !== razaoB) {
+                // Infinity sempre vem por último
+                if (razaoA === Infinity && razaoB !== Infinity) return 1;
+                if (razaoB === Infinity && razaoA !== Infinity) return -1;
+                return razaoA < razaoB ? -1 : 1;
+            }
+            // Se proporção empatada, continuar para desempate por nome
         }
 
-        // Empate na proporção: comparar por nome (ascendente)
-        if (a.nome && b.nome) {
-            const nomeComparacao = a.nome.localeCompare(b.nome);
-            if (nomeComparacao !== 0) {
-                return nomeComparacao;
-            }
+        // Desempate por nome normalizado
+        const nomeA = a.nome ? normalizarTexto(a.nome) : '';
+        const nomeB = b.nome ? normalizarTexto(b.nome) : '';
+        const nomeComparacao = nomeA.localeCompare(nomeB);
+        if (nomeComparacao !== 0) {
+            return nomeComparacao;
         }
 
         // Empate no nome: comparar por ID (ascendente)
