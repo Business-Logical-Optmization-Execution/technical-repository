@@ -5,6 +5,7 @@ import com.portalblox.dto.AvisoFaltaResponseDto;
 import com.portalblox.entity.StatusAviso;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -32,7 +33,7 @@ public interface AvisoFaltaApi {
 										    "quantidadeAvisos": 1,
 										    "somado": false,
 										    "criadoEm": "2026-10-31T10:15:00",
-										    "produto": { "id": 8, "sku": "1543", "nome": "Fita veda-rosca 18 mm" },
+										    "produto": { "id": 6423817761, "sku": "000401", "nome": "Fita Métrica 5 m" },
 										    "usuario": { "id": 4, "nome": "Valdir" }
 										  }
 										]
@@ -53,9 +54,10 @@ public interface AvisoFaltaApi {
 			StatusAviso status);
 
 	@Operation(summary = "Registrar aviso de falta",
-			description = "Cada produto tem no máximo um aviso aberto. Sem aviso aberto, cria o aviso e responde 201. "
-					+ "Com aviso aberto, incrementa quantidadeAvisos e responde 200, mantendo o autor, a observação "
-					+ "e a data do primeiro aviso.")
+			description = "O produto é conferido no Bling (404 se não existe, 422 se inativo) e o código e o nome "
+					+ "são copiados para o aviso. Cada produto tem no máximo um aviso aberto. Sem aviso aberto, "
+					+ "cria o aviso e responde 201. Com aviso aberto, incrementa quantidadeAvisos e responde 200, "
+					+ "mantendo o autor, a observação e a data do primeiro aviso.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "201", description = "Aviso criado",
 					content = @Content(mediaType = "application/json",
@@ -68,7 +70,7 @@ public interface AvisoFaltaApi {
 										  "quantidadeAvisos": 1,
 										  "somado": false,
 										  "criadoEm": "2026-11-05T09:30:00",
-										  "produto": { "id": 1, "sku": "1001", "nome": "Martelo" },
+										  "produto": { "id": 6423817761, "sku": "000401", "nome": "Fita Métrica 5 m" },
 										  "usuario": { "id": 3, "nome": "Ronaldo" }
 										}
 										"""))),
@@ -83,15 +85,24 @@ public interface AvisoFaltaApi {
 										  "quantidadeAvisos": 2,
 										  "somado": true,
 										  "criadoEm": "2026-11-05T09:30:00",
-										  "produto": { "id": 1, "sku": "1001", "nome": "Martelo" },
+										  "produto": { "id": 6423817761, "sku": "000401", "nome": "Fita Métrica 5 m" },
 										  "usuario": { "id": 3, "nome": "Ronaldo" }
 										}
 										"""))),
-			@ApiResponse(responseCode = "400", description = "Campo obrigatório ausente ou observação longa"),
-			@ApiResponse(responseCode = "404", description = "Produto ou usuário não encontrado"),
-			@ApiResponse(responseCode = "422", description = "Produto ou usuário inativo")
+			@ApiResponse(responseCode = "400",
+					description = "Campo obrigatório ausente, observação longa ou X-Usuario-Id diferente de usuarioId"),
+			@ApiResponse(responseCode = "404", description = "Produto (no Bling) ou usuário não encontrado"),
+			@ApiResponse(responseCode = "422", description = "Produto ou usuário inativo"),
+			@ApiResponse(responseCode = "429", description = "O Bling atingiu o limite de requisições"),
+			@ApiResponse(responseCode = "502", description = "A integração com o Bling não está configurada corretamente"),
+			@ApiResponse(responseCode = "503", description = "Não foi possível falar com o Bling")
 	})
-	ResponseEntity<AvisoFaltaResponseDto> registrar(AvisoFaltaRequestDto dto);
+	ResponseEntity<AvisoFaltaResponseDto> registrar(
+			AvisoFaltaRequestDto dto,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = false,
+					description = "Usuário autor da requisição. Se informado, precisa ser igual a usuarioId.",
+					example = "3")
+			String usuarioCabecalho);
 
 	@Operation(summary = "Resolver aviso de falta",
 			description = "Muda o aviso para RESOLVIDO. Resolver um aviso já resolvido não altera nada e também responde 200.")
@@ -107,7 +118,7 @@ public interface AvisoFaltaApi {
 										  "quantidadeAvisos": 1,
 										  "somado": false,
 										  "criadoEm": "2026-10-31T10:15:00",
-										  "produto": { "id": 8, "sku": "1543", "nome": "Fita veda-rosca 18 mm" },
+										  "produto": { "id": 6423817761, "sku": "000401", "nome": "Fita Métrica 5 m" },
 										  "usuario": { "id": 4, "nome": "Valdir" }
 										}
 										"""))),
