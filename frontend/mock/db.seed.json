@@ -9,16 +9,6 @@
     {"id": 3, "nome": "Ronaldo", "email": "ronaldo@ottimos.com", "senha": "123456", "perfilAcesso": {"id": 2, "nome": "Operador"}, "ativo": true},
     {"id": 4, "nome": "Valdir", "email": "valdir@ottimos.com", "senha": "123456", "perfilAcesso": {"id": 2, "nome": "Operador"}, "ativo": true}
   ],
-  "categorias": [
-    {"id": 1, "nome": "Ferragens"},
-    {"id": 2, "nome": "Fixacao"},
-    {"id": 3, "nome": "Eletrica"}
-  ],
-  "fornecedores": [
-    {"id": 1, "nome": "Ferragens Silva", "cnpj": "11222333000181", "ativo": true, "criadoEm": "2026-10-01T08:00:00", "atualizadoEm": "2026-10-01T08:00:00"},
-    {"id": 2, "nome": "Distribuidora Central", "cnpj": "22333444000172", "ativo": true, "criadoEm": "2026-10-01T08:00:00", "atualizadoEm": "2026-10-01T08:00:00"},
-    {"id": 3, "nome": "Aco Forte", "cnpj": "33444555000163", "ativo": false, "criadoEm": "2026-10-01T08:00:00", "atualizadoEm": "2026-10-01T08:00:00"}
-  ],
   "produtos": [
     {"id": 6423817751, "sku": "000101", "nome": "Broca Aço Rápido 3 mm", "preco": 12.9, "descricao": "Broca para metal", "marca": "Ferragens Óttimos", "unidade": "UN", "fotoUrl": "https://exemplo.local/imagens/broca-3mm.jpg", "localizacao": "A1", "estoqueMinimo": 10, "quantidade": 5, "ativo": true},
     {"id": 6423817752, "sku": "000102", "nome": "Broca Aço Rápido 4 mm", "preco": 14.5, "descricao": "Broca para metal", "marca": "Ferragens Óttimos", "unidade": "UN", "fotoUrl": null, "localizacao": "A2", "estoqueMinimo": 10, "quantidade": 0, "ativo": true},
@@ -47,21 +37,5 @@
     {"id": 2, "acao": "PRODUTO_INATIVADO", "dataHora": "2026-11-27T09:00:00", "usuario": {"id": 1, "nome": "Márcia"}, "alvo": {"tipo": "PRODUTO", "id": 6423817757, "descricao": "000203 – Arruela Lisa 1/4"}, "detalhe": null},
     {"id": 3, "acao": "CONFIGURACAO_ALTERADA", "dataHora": "2026-11-28T11:30:00", "usuario": {"id": 1, "nome": "Márcia"}, "alvo": {"tipo": "CONFIGURACAO", "id": null, "descricao": "Configurações"}, "detalhe": "Estoque mínimo global: 3 → 5"}
   ],
-  "configuracoes": {"estoqueMinimoGlobal": 5, "exibirFotos": true},
-  "divergencias": [
-    {"id": 1, "tipo": "NEGATIVO", "quantidadePortal": 12, "quantidadeBling": -3, "abertaEm": "2026-10-27T08:00:00", "produto": {"id": 1, "sku": "1001", "nome": "Martelo"}},
-    {"id": 2, "tipo": "DIFERENTE", "quantidadePortal": 35, "quantidadeBling": 30, "abertaEm": "2026-10-29T08:00:00", "produto": {"id": 10, "sku": "2002", "nome": "Tomada 2P+T 10 A"}},
-    {"id": 3, "tipo": "NAO_ENCONTRADO", "quantidadePortal": 400, "quantidadeBling": null, "abertaEm": "2026-10-30T08:00:00", "produto": {"id": 11, "sku": "1030", "nome": "Bucha 8 mm"}}
-  ],
-  "integracao": {"conectado": false, "desconectadoDesde": "2026-10-31T14:32:00", "estagio": "SOMBRA", "ultimaSincronizacao": "2026-10-31T14:32:00", "ultimaConciliacao": "2026-10-31T06:00:00", "eventosAguardando": 0, "eventosComErro": 2},
-  "eventosIntegracao": [
-    {"id": 1, "dataHora": "2026-10-31T14:35:00", "evento": "PEDIDO", "situacao": "COM_ERRO", "detalhe": "O Bling não respondeu. Nova tentativa às 14:40."},
-    {"id": 2, "dataHora": "2026-10-31T14:20:00", "evento": "ESTOQUE", "situacao": "PROCESSADO", "detalhe": "Saldo de 1020 – Parafuso sextavado 6 mm atualizado."},
-    {"id": 3, "dataHora": "2026-10-31T13:58:00", "evento": "NOTA", "situacao": "COM_ERRO", "detalhe": "Nota 4471 sem itens reconhecidos."}
-  ],
-  "importacaoPrevia": [
-    {"id": 1, "codigo": "1001", "nome": "Martelo", "unidade": "un", "preco": 34.9, "quantidade": 2, "localizacao": "C3-P2"},
-    {"id": 2, "codigo": "1002", "nome": "Chave de fenda", "unidade": "un", "preco": 12.5, "quantidade": 2, "localizacao": "C3-P2"},
-    {"id": 3, "codigo": "1020", "nome": "Parafuso sextavado 6 mm", "unidade": "un", "preco": 0.45, "quantidade": 10, "localizacao": "C1-P4"}
-  ]
+  "configuracoes": {"estoqueMinimoGlobal": 5, "exibirFotos": true}
 }
