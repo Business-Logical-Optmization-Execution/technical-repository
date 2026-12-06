@@ -5,13 +5,17 @@ import { BotaoIcone } from '@/shared/ui'
 import { ROTAS } from '@/shared/config'
 import estilos from './CampoBusca.module.css'
 
-const MINIMO_LETRAS = 2;
+export const MINIMO_LETRAS = 2;
+
+function termoCurto(termo) {
+    return termo.length > 0 && termo.length < MINIMO_LETRAS;
+}
 
 export function CampoBusca({ valorInicial = '', focoAutomatico = false, comBotao = false, placeholder = 'Pesquisar produto' }) {
 
     const [termo, setTermo] = useState(valorInicial);
     const [valorAnterior, setValorAnterior] = useState(valorInicial);
-    const [mostrarAjuda, setMostrarAjuda] = useState(false);
+    const [mostrarAjuda, setMostrarAjuda] = useState(termoCurto(valorInicial));
     const refEntrada = useRef(null);
     const navegar = useNavigate();
     const id = useId();
@@ -20,7 +24,7 @@ export function CampoBusca({ valorInicial = '', focoAutomatico = false, comBotao
     if (valorInicial !== valorAnterior) {
         setValorAnterior(valorInicial);
         setTermo(valorInicial);
-        setMostrarAjuda(false);
+        setMostrarAjuda(termoCurto(valorInicial));
     }
 
     useEffect(() => {
