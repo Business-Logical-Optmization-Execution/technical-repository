@@ -42,7 +42,9 @@
 
 .mais {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espaco-12);
 }
 
 .erro {

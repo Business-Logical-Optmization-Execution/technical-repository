@@ -1,2 +1,2 @@
 // API pública do slice buscar-produto
-export { CampoBusca } from './ui/CampoBusca'
+export { CampoBusca, MINIMO_LETRAS } from './ui/CampoBusca'

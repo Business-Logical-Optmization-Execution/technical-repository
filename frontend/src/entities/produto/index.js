@@ -8,7 +8,6 @@ export {
   listarAnaliseEstoque,
 } from './api/produtoApi'
 export { calcularSituacao, ordenarPorCriticidade } from './model/situacao'
-export { filtrarProdutos } from './lib/buscarPorTermo'
 export { formatarLocalizacoes } from './lib/formatarLocalizacoes'
 export { FotoProduto } from './ui/FotoProduto'
 export { SeloSituacao } from './ui/SeloSituacao'
