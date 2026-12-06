@@ -60,11 +60,36 @@ server.post('/auth/login', (req, res) => {
 });
 
 // ---------- produtos ----------
+const normalizar = (texto) =>
+  String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const SITUACOES = ['ATIVOS', 'INATIVOS', 'TODOS'];
+
+const lerInteiro = (valor, padrao) => (valor === undefined || valor === '' ? padrao : Number(valor));
+
 server.get('/produtos', (req, res) => {
-  const incluirInativos = req.query.incluirInativos === 'true';
+  const { termo = '', situacao = 'ATIVOS' } = req.query;
+  const pagina = lerInteiro(req.query.pagina, 1);
+  const limite = lerInteiro(req.query.limite, 25);
+
+  const erros = [];
+  if (!SITUACOES.includes(situacao)) erros.push({ campo: 'situacao', mensagem: 'Use ATIVOS, INATIVOS ou TODOS.' });
+  if (!Number.isInteger(pagina) || pagina < 1) erros.push({ campo: 'pagina', mensagem: 'Use um número inteiro maior que zero.' });
+  if (!Number.isInteger(limite) || limite < 1 || limite > 100) erros.push({ campo: 'limite', mensagem: 'Use um número inteiro de 1 a 100.' });
+  if (erros.length) return erro(res, 400, 'Confira os campos destacados.', erros);
+
+  const palavras = normalizar(termo).split(/\s+/).filter(Boolean);
+
   const lista = db().get('produtos').value()
-    .filter((p) => incluirInativos || p.ativo)
+    .filter((p) => situacao === 'TODOS' || p.ativo === (situacao === 'ATIVOS'))
+    .filter((p) => {
+      const texto = normalizar([p.nome, p.sku, p.localizacao].join(' '));
+      return palavras.every((palavra) => texto.includes(palavra));
+    })
+    .sort((a, b) => normalizar(a.nome).localeCompare(normalizar(b.nome)) || a.id - b.id)
+    .slice((pagina - 1) * limite, pagina * limite)
     .map(comMinimoEfetivo);
+
   res.json(lista);
 });
 
