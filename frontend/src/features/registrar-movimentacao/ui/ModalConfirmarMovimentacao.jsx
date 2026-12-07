@@ -9,9 +9,7 @@ const TITULOS = {
     AJUSTE: 'Confirmar ajuste?',
 };
 
-const ERRO_DE_REDE = 'Não foi possível registrar. Seus dados foram mantidos.';
-
-export function ModalConfirmarMovimentacao({ aberto, tipo, quantidade, produto, enviando, erro, aoVoltar, aoConfirmar }) {
+export function ModalConfirmarMovimentacao({ aberto, tipo, quantidade, produto, enviando, falha, aoVoltar, aoConfirmar }) {
 
     function fechar() {
         if (!enviando) {
@@ -27,18 +25,22 @@ export function ModalConfirmarMovimentacao({ aberto, tipo, quantidade, produto, 
             acoes={
                 <>
                     <Botao variante="secundario" disabled={enviando} onClick={fechar}>Voltar</Botao>
-                    <Botao carregando={enviando} textoCarregando="Salvando..." onClick={aoConfirmar}>
-                        {erro ? 'Tentar de novo' : 'Confirmar alteração'}
-                    </Botao>
+                    {/* Sem confirmação do back (INCERTO) ou sem resposta, o lançamento pode
+                        já ter sido aplicado: nenhum botão de reenvio. */}
+                    {(!falha || falha.podeReenviar) && (
+                        <Botao carregando={enviando} textoCarregando="Salvando..." onClick={aoConfirmar}>
+                            {falha ? 'Tentar de novo' : 'Confirmar alteração'}
+                        </Botao>
+                    )}
                 </>
             }
         >
             <div className={estilos.corpo}>
                 <p>{fraseConfirmacao({ tipo, quantidade, produto, atual: produto.quantidade })}</p>
-                {erro && (
+                {falha && (
                     <p className={estilos.erro} role="alert">
                         <TriangleAlert size={16} aria-hidden="true" />
-                        {erro.response?.data?.mensagem ?? ERRO_DE_REDE}
+                        {falha.mensagem}
                     </p>
                 )}
             </div>

@@ -24,6 +24,13 @@ export function fraseSucesso({ tipo, quantidadeDepois }) {
     return registro[tipo] + '. Quantidade agora: ' + formatarQuantidade(quantidadeDepois);
 }
 
+// 201 com aviso (PARCIAL): o Bling lançou, mas o histórico do Portal não foi gravado.
+// A mensagem vem do back; a quantidade confirma o que já valeu no Bling.
+export function fraseAviso({ aviso, quantidadeDepois }) {
+
+    return aviso.mensagem + ' Quantidade agora: ' + formatarQuantidade(quantidadeDepois);
+}
+
 // Devolve o texto em volta do nome do produto, porque a tela mostra o nome como link.
 export function fraseHistorico({ tipo, quantidade, quantidadeDepois, motivo, usuario }) {
 

@@ -1,8 +1,6 @@
+// V1: a saída no Bling só aceita AVARIA e OUTRO (A.6). "Outro" exige descrição.
 export const MOTIVOS_SAIDA = [
-    { valor: 'PERDA', rotulo: 'Perda' },
     { valor: 'AVARIA', rotulo: 'Avaria' },
-    { valor: 'USO_INTERNO', rotulo: 'Uso interno' },
-    { valor: 'VENDA_BALCAO', rotulo: 'Venda de balcão não lançada' },
     { valor: 'OUTRO', rotulo: 'Outro' },
 ];
 
