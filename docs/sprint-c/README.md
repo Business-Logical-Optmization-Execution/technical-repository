@@ -29,7 +29,7 @@ Os dois perfis de Mauro no Trello representam uma pessoa e, por isso, existe uma
 
 | Card | Membros no export | Responsabilidade nesta divisão |
 |---|---|---|
-| [#79 GANTT](https://trello.com/c/na1eWDbt) | Tiago, Lesly | [Tiago consolida](Tiago/79-gantt.md); Lesly informa os marcos do back. |
+| [#79 GANTT](https://trello.com/c/na1eWDbt) | Tiago, Lesly | [Tiago consolida](Tiago/79-gantt.md); Lesly informa os marcos do back. GANTT: [GANTT-SPRINT-C.md](../GANTT-SPRINT-C.md). |
 | [#81 Dashboard](https://trello.com/c/AronT55t) | João, Tiago, ClauDiana, Mauro | [Integração](Joao/81-dashboard-integracao.md), [indicadores](ClauDiana/81-dashboard-indicadores.md), [reposição](Tiago/81-dashboard-reposicao.md) e [última movimentação/E2E](Mauro/81-dashboard-e2e.md). Só Dashboard, sem relatório separado. |
 | [#83 UAT](https://trello.com/c/cAPwcdym) | Alexandre | [Alexandre prepara a planilha](Alexandre/I4-uat.md); cada autor executa e preenche seu fluxo. |
 | [#86 React](https://trello.com/c/vM0DRmpa) | João, ClauDiana, Tiago | F0–F11 distribuídos nas três pastas; F12 é aceito no #81. |
@@ -37,7 +37,7 @@ Os dois perfis de Mauro no Trello representam uma pessoa e, por isso, existe uma
 | [#90 Aplicação finalizada](https://trello.com/c/wyEiRYnm) | **Sem membro no export** | O grupo confirmou [Mauro como coordenador de I1/I2](Mauro/I1-stack.md); cada autor corrige sua rota/tela. |
 | [#92 Cobertura e padrão](https://trello.com/c/GW2VVzIy) | **Sem membro no export** | O grupo confirmou Lesly: [B0](Lesly/B0-configuracao-testes.md), Adapter em [B1/B4](Lesly/B1-cliente-bling.md) e [B10](Lesly/B10-cobertura-documentacao.md). |
 | [#94 Slides V3](https://trello.com/c/WpLBLc6z) | Mauro | [Slides e roteiro I3](Mauro/I3-slides.md). |
-| [#95 Documentação](https://trello.com/c/hzBUlyIr) | Mauro, João, ClauDiana | [Proxy e ambientes](Joao/95-proxy-ambientes.md), [fluxos por perfil](ClauDiana/95-fluxos-perfil.md) e [consolidação](Mauro/95-consolidacao.md). |
+| [#95 Documentação](https://trello.com/c/hzBUlyIr) | Mauro, João, ClauDiana | [Proxy e ambientes](Joao/95-proxy-ambientes.md), [fluxos por perfil](ClauDiana/95-fluxos-perfil.md) e [consolidação](Mauro/95-consolidacao.md). Documento de entrega: [ENTREGA-V1.md](../ENTREGA-V1.md). |
 | [#96 Backend V1](https://trello.com/c/7rcS6lfn) | Lesly, Alexandre | B0–B10 nas pastas de ambos; Alexandre também libera a base comum. |
 | [#97 Mudanças para o projeto V2](https://trello.com/c/7YB6ERXE) | Todo o grupo | Cada frente revisa a comparação abaixo. O subtítulo desta entrega é **“Mudanças desta entrega: Portal como interface do Bling”**. |
 
