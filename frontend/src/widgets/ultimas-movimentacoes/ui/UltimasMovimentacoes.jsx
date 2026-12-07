@@ -5,7 +5,7 @@ import { obterMensagemErro } from '@/shared/api'
 import { formatarDataHora, formatarQuantidade, useRequisicao } from '@/shared/lib'
 import { Botao, EstadoVazio, Skeleton, Tabela } from '@/shared/ui'
 import { useSessao } from '@/entities/sessao'
-import { ROTULOS_TIPO, SeloOrigem, listarMovimentacoes, textoJustificativa } from '@/entities/movimentacao'
+import { ROTULOS_TIPO, listarMovimentacoes, textoJustificativa } from '@/entities/movimentacao'
 import estilos from './UltimasMovimentacoes.module.css'
 
 const LIMITE = 10;
@@ -16,7 +16,6 @@ const COLUNAS = [
     { titulo: 'Qtd.', valor: (mov) => formatarQuantidade(mov.quantidade, { sinal: true }) },
     { titulo: 'Quantidade depois', valor: (mov) => formatarQuantidade(mov.quantidadeDepois) },
     { titulo: 'Quem', valor: (mov) => mov.usuario.nome },
-    { titulo: 'Origem', valor: (mov) => <SeloOrigem origem={mov.origem} /> },
     { titulo: 'Motivo', valor: textoJustificativa },
 ];
 

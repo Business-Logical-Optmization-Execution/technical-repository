@@ -13,8 +13,4 @@ export const ROTAS = {
   dashboard: '/dashboard',
   perfil: '/perfil',
   configuracoes: '/configuracoes',
-  divergencias: '/divergencias',
-  divergencia: (id) => `/divergencias/${id}`,
-  importar: '/importar',
-  integracao: '/integracao',
 }
