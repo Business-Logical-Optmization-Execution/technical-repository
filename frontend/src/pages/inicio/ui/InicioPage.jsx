@@ -2,6 +2,7 @@ import { useTituloDocumento } from '@/shared/lib'
 import { Abas } from '@/shared/ui'
 import { CampoBusca } from '@/features/buscar-produto'
 import { PainelBaixoEstoque } from '@/widgets/painel-baixo-estoque'
+import { AvisosFalta } from '@/widgets/avisos-falta'
 import estilos from './InicioPage.module.css'
 
 const ABAS = [
@@ -21,7 +22,7 @@ export function InicioPage() {
         <CampoBusca focoAutomatico />
       </div>
       <PainelBaixoEstoque />
-      {/* Widget "Avisos de falta" entra aqui (exercício 4.1). */}
+      <AvisosFalta />
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { PackageX } from 'lucide-react'
 import { ROTAS } from '@/shared/config'
@@ -8,6 +9,7 @@ import { useSessao } from '@/entities/sessao'
 import { buscarProduto } from '@/entities/produto'
 import { CartaoProduto, CartaoProdutoEsqueleto } from '@/widgets/cartao-produto'
 import { UltimasMovimentacoes } from '@/widgets/ultimas-movimentacoes'
+import { ModalAvisarFalta } from '@/features/avisar-falta'
 import estilos from './ProdutoDetalhePage.module.css'
 
 export function ProdutoDetalhePage() {
@@ -16,6 +18,7 @@ export function ProdutoDetalhePage() {
   const location = useLocation()
   const { ehAdmin } = useSessao()
   const { dados: produto, carregando, erro, recarregar } = useRequisicao(() => buscarProduto(id), [id])
+  const [modalAvisoAberto, setModalAvisoAberto] = useState(false)
 
   const voltarPara = location.state?.de ?? ROTAS.busca
   const naoEncontrado = erro?.response?.status === 404
@@ -48,9 +51,14 @@ export function ProdutoDetalhePage() {
             <Botao como={Link} to={ROTAS.registrarEntrada(produto.id)} state={location.state}>Registrar entrada</Botao>
             <Botao variante="secundario" como={Link} to={ROTAS.registrarSaida(produto.id)} state={location.state}>Registrar saída</Botao>
             <Botao variante="secundario" como={Link} to={ROTAS.ajustarContagem(produto.id)} state={location.state}>Ajustar por contagem</Botao>
-            <Botao variante="secundario" disabled title="Em breve">Avisar que está em falta</Botao>
+            <Botao variante="secundario" onClick={() => setModalAvisoAberto(true)}>Avisar que está em falta</Botao>
           </div>
           <UltimasMovimentacoes produtoId={produto.id} />
+          <ModalAvisarFalta
+            aberto={modalAvisoAberto}
+            produto={produto}
+            aoFechar={() => setModalAvisoAberto(false)}
+          />
         </>
       )}
     </div>

@@ -1,0 +1,20 @@
+.corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-16);
+}
+
+.produto {
+    font-size: var(--texto-h3-tamanho);
+    font-weight: var(--texto-h3-peso);
+    line-height: var(--texto-h3-altura);
+}
+
+.erro {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-4);
+    color: var(--cor-erro);
+    font-size: var(--texto-legenda-tamanho);
+    line-height: var(--texto-legenda-altura);
+}
