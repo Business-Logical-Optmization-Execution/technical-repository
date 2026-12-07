@@ -4,6 +4,7 @@ export const ROTAS = {
   inicio: '/',
   busca: '/busca',
   buscaPor: (termo) => `/busca?q=${encodeURIComponent(termo)}`,
+  novoProduto: '/produtos/novo',
   produto: (id) => `/produtos/${id}`,
   registrarEntrada: (id) => `/produtos/${id}/entrada`,
   registrarSaida: (id) => `/produtos/${id}/saida`,
