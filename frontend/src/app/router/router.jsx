@@ -12,10 +12,6 @@ import { UsuariosPage } from '@/pages/usuarios'
 import { DashboardPage } from '@/pages/dashboard'
 import { MeuPerfilPage } from '@/pages/meu-perfil'
 import { ConfiguracoesPage } from '@/pages/configuracoes'
-import { DivergenciasPage } from '@/pages/divergencias'
-import { ResolverDivergenciaPage } from '@/pages/resolver-divergencia'
-import { ImportarProdutosPage } from '@/pages/importar-produtos'
-import { IntegracaoBlingPage } from '@/pages/integracao-bling'
 import { NaoEncontradaPage } from '@/pages/nao-encontrada'
 import { LayoutAutenticado } from '../layouts/LayoutAutenticado'
 import { ExigeLogin, ExigeAdmin } from './rotasProtegidas'
@@ -42,10 +38,6 @@ export const router = createBrowserRouter([
               { path: ROTAS.usuarios, element: <UsuariosPage /> },
               { path: ROTAS.dashboard, element: <DashboardPage /> },
               { path: ROTAS.configuracoes, element: <ConfiguracoesPage /> },
-              { path: ROTAS.divergencias, element: <DivergenciasPage /> },
-              { path: ROTAS.divergencia(':id'), element: <ResolverDivergenciaPage /> },
-              { path: ROTAS.importar, element: <ImportarProdutosPage /> },
-              { path: ROTAS.integracao, element: <IntegracaoBlingPage /> },
             ],
           },
         ],

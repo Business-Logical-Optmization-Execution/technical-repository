@@ -11,11 +11,4 @@ export const ROTULOS_TIPO = {
     ENTRADA: 'Entrada',
     SAIDA: 'Saída',
     AJUSTE: 'Ajuste',
-    ESTORNO: 'Estorno',
-};
-
-export const ROTULOS_ORIGEM = {
-    MANUAL: 'Manual',
-    BLING: 'Bling',
-    IMPORTACAO: 'Importação',
 };
