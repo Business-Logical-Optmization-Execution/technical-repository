@@ -9,6 +9,7 @@ export const ROTAS = {
   registrarSaida: (id) => `/produtos/${id}/saida`,
   ajustarContagem: (id) => `/produtos/${id}/ajuste`,
   historico: '/historico',
+  analise: '/analise',
   usuarios: '/usuarios',
   dashboard: '/dashboard',
   perfil: '/perfil',
