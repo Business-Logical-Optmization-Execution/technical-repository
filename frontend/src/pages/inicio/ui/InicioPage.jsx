@@ -4,6 +4,7 @@ import { ROTAS } from '@/shared/config'
 import { useSessao } from '@/entities/sessao'
 import { CampoBusca } from '@/features/buscar-produto'
 import { PainelBaixoEstoque } from '@/widgets/painel-baixo-estoque'
+import { AvisosFalta } from '@/widgets/avisos-falta'
 import estilos from './InicioPage.module.css'
 
 export function InicioPage() {
@@ -25,7 +26,7 @@ export function InicioPage() {
         <CampoBusca focoAutomatico />
       </div>
       <PainelBaixoEstoque />
-      {/* Widget "Avisos de falta" entra aqui (exercício 4.1). */}
+      <AvisosFalta />
     </div>
   )
 }
