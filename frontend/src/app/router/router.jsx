@@ -9,6 +9,7 @@ import { RegistrarEntradaPage } from '@/pages/registrar-entrada'
 import { RegistrarSaidaPage } from '@/pages/registrar-saida'
 import { AjustarContagemPage } from '@/pages/ajustar-contagem'
 import { HistoricoPage } from '@/pages/historico'
+import { AnaliseEstoquePage } from '@/pages/analise-estoque'
 import { UsuariosPage } from '@/pages/usuarios'
 import { DashboardPage } from '@/pages/dashboard'
 import { MeuPerfilPage } from '@/pages/meu-perfil'
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
             children: [
               { path: ROTAS.novoProduto, element: <CadastrarProdutoPage /> },
               { path: ROTAS.historico, element: <HistoricoPage /> },
+              { path: ROTAS.analise, element: <AnaliseEstoquePage /> },
               { path: ROTAS.usuarios, element: <UsuariosPage /> },
               { path: ROTAS.dashboard, element: <DashboardPage /> },
               { path: ROTAS.configuracoes, element: <ConfiguracoesPage /> },
