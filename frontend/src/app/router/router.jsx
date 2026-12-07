@@ -17,6 +17,7 @@ import { ConfiguracoesPage } from '@/pages/configuracoes'
 import { NaoEncontradaPage } from '@/pages/nao-encontrada'
 import { LayoutAutenticado } from '../layouts/LayoutAutenticado'
 import { ExigeLogin, ExigeAdmin } from './rotasProtegidas'
+import { AuditoriaPage } from '@/pages/auditoria'
 
 export const router = createBrowserRouter([
   { path: ROTAS.login, element: <LoginPage /> },
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
               { path: ROTAS.usuarios, element: <UsuariosPage /> },
               { path: ROTAS.dashboard, element: <DashboardPage /> },
               { path: ROTAS.configuracoes, element: <ConfiguracoesPage /> },
+              { path: ROTAS.auditoria, element: <AuditoriaPage /> },
             ],
           },
         ],

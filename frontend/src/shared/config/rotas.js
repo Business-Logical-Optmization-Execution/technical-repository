@@ -15,4 +15,5 @@ export const ROTAS = {
   dashboard: '/dashboard',
   perfil: '/perfil',
   configuracoes: '/configuracoes',
+  auditoria: '/auditoria',
 }
