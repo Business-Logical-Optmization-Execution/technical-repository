@@ -19,9 +19,12 @@ export function ProdutoDetalhePage() {
   const { ehAdmin } = useSessao()
   const { dados: produto, carregando, erro, recarregar } = useRequisicao(() => buscarProduto(id), [id])
   const [modalAvisoAberto, setModalAvisoAberto] = useState(false)
+  const [produtoAtualizado, setProdutoAtualizado] = useState(null)
+  const [editando, setEditando] = useState(false)
 
   const voltarPara = location.state?.de ?? ROTAS.busca
   const naoEncontrado = erro?.response?.status === 404
+  const produtoExibido = produtoAtualizado?.id === produto?.id ? produtoAtualizado : produto
 
   return (
     <div className={estilos.pagina}>
@@ -46,7 +49,16 @@ export function ProdutoDetalhePage() {
 
       {!carregando && !erro && produto && (
         <>
-          <CartaoProduto produto={produto} />
+          <CartaoProduto
+            produto={produtoExibido}
+            editando={editando}
+            onEditar={() => setEditando(true)}
+            onCancelarEdicao={() => setEditando(false)}
+            onProdutoAtualizado={(produtoAtualizado) => {
+              setProdutoAtualizado(produtoAtualizado)
+              setEditando(false)
+            }}
+          />
           <div className={estilos.movimentacoes}>
             <Botao como={Link} to={ROTAS.registrarEntrada(produto.id)} state={location.state}>Registrar entrada</Botao>
             <Botao variante="secundario" como={Link} to={ROTAS.registrarSaida(produto.id)} state={location.state}>Registrar saída</Botao>
