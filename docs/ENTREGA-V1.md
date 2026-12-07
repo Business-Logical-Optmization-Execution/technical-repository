@@ -40,7 +40,7 @@ Só referenciada, como combinado em B10 (Lesly):
 |---|---|---|---|
 | Unitários e cobertura do back | `./mvnw verify` em `backend/backend/blox` | [backend/README.md, "Testes e cobertura"](../backend/README.md#testes-e-cobertura); relatório em `target/site/jacoco/index.html` | Lesly (B10) |
 | E2E do front (Playwright) | `npm run e2e` em `frontend/` | `frontend/e2e/` | Mauro (F0) e o autor de cada tela |
-| UAT | Planilha do grupo | Link: _a preencher por Alexandre_ | Alexandre (I4) |
+| UAT | Planilha do grupo | v001 (05/12, Alexandre) e v002 (07/12, reexecução): `Teste UAT - Portal Ottimos - Sprint 3 - v002 (reexecucao 07-12).xlsx` com a pasta `UAT-evidencias-Sprint3-v002`; link no espaço do grupo: _a preencher_ | Alexandre (I4) |
 
 ## 6. Integração por rota (I2)
 
@@ -55,12 +55,13 @@ Roteiro de 5 minutos em [sprint-c/Mauro/I3-slides.md](sprint-c/Mauro/I3-slides.m
 | Evidência | Fluxo que produziu | Ambiente | Data | Quem executou | Resultado |
 |---|---|---|---|---|---|
 | Cobertura de linhas do back | `mvnw verify` (B10) | local | 06/12/2026 | Lesly | 279 testes, 0 falhas; 82,8% das linhas ([fonte](../backend/README.md#testes-e-cobertura)) |
-| Suíte Playwright contra o mock | `npm run e2e` | local (mock + Vite) | 07/12/2026 | Mauro | 56 de 56 testes passaram |
-| Suíte Playwright contra o Docker | I2, `PW_BASE_URL=http://localhost:8081` | `blox-e2e` | | | |
-| `/api/bling/status` com depósito padrão | I1 passo 4 | `blox-demo` | | | |
+| Suíte Playwright contra o mock | `npm run e2e` | local (mock + Vite) | 07/12/2026 | Mauro | 57 de 57 testes passaram |
+| Suíte Playwright contra o Docker | I2, `PW_BASE_URL=http://localhost:8081` | `blox-i2` (volumes novos) | 07/12/2026 | Mauro | 57 de 57 passaram. Na 1ª execução, 55 de 56: `avisos.spec.js` falhou porque os seeds do banco e do mock divergiam no aviso aberto; o seed do banco foi alinhado |
+| `/api/bling/status` com depósito padrão | I1 passo 4 | `blox-demo` (volumes novos) | 07/12/2026 | Mauro | 200 `{"conectado":true,"depositoPadrao":{"id":1,"descricao":"Depósito Geral"}}`; login da Márcia pelo nginx em :8081 com 200 |
 | Print da saída recusada | I3 passo 2 · UAT "Saída maior que o saldo" | `blox-demo` | | | |
 | Ensaio cronometrado do roteiro | I3 passo 4 | `blox-demo` | | | |
-| Cadastro parcialmente confirmado | I4 passo 4 · fluxo 9 | `blox-uat` | | | |
+| Cadastro parcialmente confirmado | I4 passo 4 · fluxo 9 · UAT CT6-Id6 | `blox-uat` (volumes novos) | 07/12/2026 | Mauro | 201 com aviso PARCIAL "Produto cadastrado; saldo inicial não lançado."; saldo 0; PRODUTO_CRIADO na auditoria; sem SALDO_INICIAL |
+| UAT completa (v002) | I4, 40 cenários em 6 casos de teste | `blox-uat` (volumes novos) | 07/12/2026 | Mauro | 40 de 40 OK. CT3-Id7 (produto inativo) falhou na 1ª passada, foi corrigido e reexecutado do zero |
 
 ## Revisão por autor
 

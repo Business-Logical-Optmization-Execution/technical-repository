@@ -75,7 +75,7 @@ export function CartaoProduto({
                 </dl>
             </div>
 
-            {ehAdmin && (
+            {ehAdmin && produto.ativo !== false && (
                 <div className={estilos.rodape}>
                     <Botao
                         variante="secundario"

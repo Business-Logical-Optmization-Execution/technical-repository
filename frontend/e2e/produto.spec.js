@@ -56,3 +56,13 @@ test('Ordem dos produtos no painel de baixo estoque', async ({ page }) => {
 
   await expect(titulos).toHaveText(ordemEsperada)
 })
+test('produto inativo avisa e não oferece movimentação nem edição (UAT CT3-Id7)', async ({ page }) => {
+  await entrar(page, USUARIOS.marcia)
+  await page.goto('/produtos/6423817757')
+
+  await expect(page.getByText('Arruela Lisa 1/4', { exact: true })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Produto inativo.' })).toBeVisible()
+  for (const acao of ['Registrar entrada', 'Registrar saída', 'Ajustar por contagem', 'Avisar que está em falta', 'Editar', 'Inativar produto']) {
+    await expect(page.getByRole('link', { name: acao }).or(page.getByRole('button', { name: acao }))).toHaveCount(0)
+  }
+})
