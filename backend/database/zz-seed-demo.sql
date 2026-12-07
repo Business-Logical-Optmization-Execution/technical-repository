@@ -89,14 +89,15 @@ ON DUPLICATE KEY UPDATE
 
 -- -----------------------------------------------------
 -- Avisos de falta de demonstracao
--- Aviso aberto da Fita Metrica. O banco garante um unico aviso ABERTO
--- por produto: um novo aviso da Fita soma a este (200), a nao ser que
--- ele seja resolvido antes.
+-- Aviso aberto da Broca 6 mm, igual ao seed do mock do front
+-- (frontend/mock/db.seed.json), para que a suite E2E rode igual nos dois.
+-- O banco garante um unico aviso ABERTO por produto: um novo aviso da
+-- Broca 6 mm soma a este (200), a nao ser que ele seja resolvido antes.
 -- -----------------------------------------------------
 INSERT INTO `avisos_falta`
   (`id`, `produto_id`, `produto_sku`, `produto_nome`, `usuario_id`, `status`, `observacao`, `quantidade_avisos`, `criado_em`)
 VALUES
-  (1, 6423817761, '000401', 'Fita Métrica 5 m', 4, 'ABERTO', 'acabou na prateleira', 1, '2026-10-31 10:15:00')
+  (1, 6423817754, '000104', 'Broca Aço Rápido 6 mm', 4, 'ABERTO', 'acabou na gaveta', 1, '2026-11-28 10:15:00')
 ON DUPLICATE KEY UPDATE
   `produto_id` = VALUES(`produto_id`),
   `produto_sku` = VALUES(`produto_sku`),

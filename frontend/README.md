@@ -111,19 +111,21 @@ Docker, use `PW_BASE_URL=http://localhost:8081 npm run e2e` (no PowerShell:
 
 ### Rotas por exercício do back
 
+No stack do Docker todas as rotas vão para o Spring, então a suíte do I2 testa as linhas de uma vez. Os autores ainda podem retestar a sua linha pelo Vite.
+
 "Testada em" e "Por quem" só são preenchidos depois de executar: acrescente a rota, reinicie o
 Vite, confirme o destino, abra as telas da linha e confira na aba Network que a resposta tem o
 formato do Apêndice A do plano.
 
 | Pronto | Rotas | Telas | Testada em | Por quem |
 |---|---|---|---|---|
-| E.4 | `auth`, `usuarios`, `perfis-acesso` | Login, Usuários | | |
-| B4 e B5 | `produtos` | Busca, Detalhe, Cadastrar, Editar, Inativar | | |
-| B6 | `movimentacoes` | Entrada, Saída, Ajuste, Histórico | | |
-| B7 | `analise-estoque`, `dashboard`, `configuracoes` | Início, Análise, Dashboard, Configurações | | |
-| B8 | `avisos-falta` | Avisos de falta | | |
-| B9 | `auditoria` (retestar `usuarios`) | Auditoria, Usuários | | |
-| B1 | `bling` | Conferência do I1 (`/api/bling/status`) | | |
+| E.4 | `auth`, `usuarios`, `perfis-acesso` | Login, Usuários | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B4 e B5 | `produtos` | Busca, Detalhe, Cadastrar, Editar, Inativar | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B6 | `movimentacoes` | Entrada, Saída, Ajuste, Histórico | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B7 | `analise-estoque`, `dashboard`, `configuracoes` | Início, Análise, Dashboard, Configurações | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B8 | `avisos-falta` | Avisos de falta | 07/12/2026 | Mauro, suíte I2 no Docker: passou depois de alinhar o aviso do seed do banco ao do mock (1ª execução falhou: o banco tinha o aviso aberto da Fita Métrica, o mock o da Broca 6 mm) |
+| B9 | `auditoria` (retestar `usuarios`) | Auditoria, Usuários | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B1 | `bling` | Conferência do I1 (`/api/bling/status`) | 07/12/2026 | Mauro, I1 em `blox-demo`: 200 com o Depósito Geral |
 
 ## Rodar em container
 
