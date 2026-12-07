@@ -4,6 +4,7 @@ import { LoginPage } from '@/pages/login'
 import { InicioPage } from '@/pages/inicio'
 import { BuscaPage } from '@/pages/busca'
 import { ProdutoDetalhePage } from '@/pages/produto-detalhe'
+import { CadastrarProdutoPage } from '@/pages/cadastrar-produto'
 import { RegistrarEntradaPage } from '@/pages/registrar-entrada'
 import { RegistrarSaidaPage } from '@/pages/registrar-saida'
 import { AjustarContagemPage } from '@/pages/ajustar-contagem'
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
           {
             element: <ExigeAdmin />,
             children: [
+              { path: ROTAS.novoProduto, element: <CadastrarProdutoPage /> },
               { path: ROTAS.historico, element: <HistoricoPage /> },
               { path: ROTAS.usuarios, element: <UsuariosPage /> },
               { path: ROTAS.dashboard, element: <DashboardPage /> },

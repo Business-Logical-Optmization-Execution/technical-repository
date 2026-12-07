@@ -1,15 +1,14 @@
+import { Link } from 'react-router-dom'
 import { useTituloDocumento } from '@/shared/lib'
-import { Abas } from '@/shared/ui'
+import { ROTAS } from '@/shared/config'
+import { useSessao } from '@/entities/sessao'
 import { CampoBusca } from '@/features/buscar-produto'
 import { PainelBaixoEstoque } from '@/widgets/painel-baixo-estoque'
 import estilos from './InicioPage.module.css'
 
-const ABAS = [
-  { rotulo: 'Início', ativa: true },
-  { rotulo: 'Cadastrar produto', desabilitada: true, title: 'Em breve' },
-]
-
 export function InicioPage() {
+
+  const { ehAdmin } = useSessao()
 
   useTituloDocumento('Início')
 
@@ -17,7 +16,12 @@ export function InicioPage() {
     <div className={estilos.pagina}>
       <h1 className="visualmente-oculto">Início</h1>
       <div className={estilos.topo}>
-        <Abas itens={ABAS} rotulo="Seções do Início" />
+        <nav aria-label="Seções do Início" className={estilos.abas}>
+          <span className={estilos.aba + ' ' + estilos.ativa} aria-current="page">Início</span>
+          {ehAdmin && (
+            <Link to={ROTAS.novoProduto} className={estilos.aba}>Cadastrar produto</Link>
+          )}
+        </nav>
         <CampoBusca focoAutomatico />
       </div>
       <PainelBaixoEstoque />
