@@ -14,6 +14,17 @@
     line-height: var(--texto-saldo-altura);
 }
 
+/* O número segue o tamanho dos outros cards; o texto ao lado fica no tamanho do corpo. */
+.valor:has(.complemento) {
+    align-items: baseline;
+}
+
+.complemento {
+    font-size: var(--texto-base-tamanho);
+    font-weight: var(--texto-rotulo-peso);
+    line-height: var(--texto-base-altura);
+}
+
 .alerta {
     color: var(--cor-alerta);
 }

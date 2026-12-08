@@ -30,12 +30,12 @@ export function DashboardPage() {
 
   const { dados, carregando, erro, recarregar } = useRequisicao(buscarComHorario)
 
-  function formatarTextoZerados(resumo) {
-    const { produtosZerados, produtosNegativos } = resumo
+  // O espaço inicial mantém o texto do card como "2 zerados · 1 negativo".
+  function complementoZerados({ produtosNegativos }) {
     if (produtosNegativos > 0) {
-      return `${produtosZerados} zerados · ${produtosNegativos} negativo${produtosNegativos > 1 ? 's' : ''}`
+      return ` zerados · ${produtosNegativos} negativo${produtosNegativos > 1 ? 's' : ''}`
     }
-    return `${produtosZerados} zerados`
+    return ' zerados'
   }
 
   function conteudo() {
@@ -68,7 +68,7 @@ export function DashboardPage() {
         <div className={estilos.indicadores}>
           <CardIndicador rotulo="Produtos ativos" valor={resumo.totalProdutosAtivos} />
           <CardIndicador rotulo="Com estoque baixo" valor={resumo.produtosBaixoEstoque} icone={TriangleAlert} tom="alerta" />
-          <CardIndicador rotulo="Zerados" valor={formatarTextoZerados(resumo)} tom="erro" />
+          <CardIndicador rotulo="Zerados" valor={resumo.produtosZerados} complemento={complementoZerados(resumo)} tom="erro" />
           <CardIndicador rotulo="Movimentações hoje" valor={resumo.movimentacoesHoje} />
         </div>
         <div className={estilos.paineis}>
