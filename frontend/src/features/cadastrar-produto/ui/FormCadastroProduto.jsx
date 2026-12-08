@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { obterErrosDeCampo, obterMensagemErro } from '@/shared/api'
 import { ROTAS } from '@/shared/config'
+import { useFocoNoPrimeiroErro } from '@/shared/lib'
 import { Botao, CampoAreaTexto, CampoTexto, Faixa, useToast } from '@/shared/ui'
 import { FotoProduto } from '@/entities/produto'
 import { useCadastrarProduto } from '../model/useCadastrarProduto'
@@ -90,6 +91,8 @@ export function FormCadastroProduto() {
     const { cadastrar, enviando } = useCadastrarProduto();
     const toast = useToast();
     const navegar = useNavigate();
+    // Recusou o envio? O foco vai ao primeiro campo com erro e o leitor de tela lê a mensagem.
+    const { refFormulario, focarPrimeiroErro } = useFocoNoPrimeiroErro();
 
     function alterar(campo) {
 
@@ -110,6 +113,7 @@ export function FormCadastroProduto() {
         setErros(encontrados);
 
         if (Object.keys(encontrados).length > 0) {
+            focarPrimeiroErro();
             return;
         }
 
@@ -126,11 +130,13 @@ export function FormCadastroProduto() {
 
             if (Object.keys(errosDoBack).length > 0) {
                 setErros(errosDoBack);
+                focarPrimeiroErro();
                 return;
             }
 
             if (e.response?.status === 409) {
                 setErros({ sku: obterMensagemErro(e) });
+                focarPrimeiroErro();
                 return;
             }
 
@@ -148,7 +154,7 @@ export function FormCadastroProduto() {
     }
 
     return (
-        <form className={estilos.formulario} noValidate onSubmit={aoEnviar}>
+        <form ref={refFormulario} className={estilos.formulario} noValidate onSubmit={aoEnviar}>
             <div className={estilos.corpo}>
                 <FotoProduto
                     produto={{ fotoUrl: campos.fotoUrl.trim(), nome: campos.nome.trim() }}

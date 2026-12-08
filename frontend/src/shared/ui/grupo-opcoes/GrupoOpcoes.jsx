@@ -8,17 +8,22 @@ export function GrupoOpcoes({ legenda, obrigatorio, opcoes, valor, aoMudar, erro
     const idErro = nome + '-erro';
 
     return (
-        <fieldset className={estilos.grupo} aria-describedby={erro ? idErro : undefined}>
+        <fieldset className={estilos.grupo}>
             <legend className={estilos.legenda}>{legenda + (obrigatorio ? ' (obrigatório)' : '')}</legend>
             <div className={estilos.opcoes}>
                 {opcoes.map((opcao) => (
                     <label key={opcao.valor} className={estilos.opcao}>
+                        {/* O erro fica em cada rádio, não no fieldset: o aria-describedby no
+                            fieldset não é lido por todos os leitores de tela. Com aria-invalid,
+                            o useFocoNoPrimeiroErro também consegue achar o grupo e focar nele. */}
                         <input
                             type="radio"
                             name={nome}
                             value={opcao.valor}
                             checked={valor === opcao.valor}
                             onChange={() => aoMudar(opcao.valor)}
+                            aria-invalid={erro ? true : undefined}
+                            aria-describedby={erro ? idErro : undefined}
                         />
                         {opcao.rotulo}
                     </label>

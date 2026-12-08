@@ -3,6 +3,7 @@ import { CampoTexto, CampoSenha, Botao } from '@/shared/ui'
 import { ArrowRight, TriangleAlert } from 'lucide-react'
 import { useSessao } from '@/entities/sessao'
 import { obterErrosDeCampo, obterMensagemErro } from '@/shared/api'
+import { useFocoNoPrimeiroErro } from '@/shared/lib'
 
 import estilos from './FormLogin.module.css'
 
@@ -32,6 +33,8 @@ export function FormLogin() {
 
 
     const { entrar } = useSessao()
+    // Recusou o envio? O foco vai ao primeiro campo com erro e o leitor de tela lê a mensagem.
+    const { refFormulario, focarPrimeiroErro } = useFocoNoPrimeiroErro()
 
     async function aoEnviar(evento) {
         evento.preventDefault()
@@ -43,6 +46,7 @@ export function FormLogin() {
         setErrosDeCampo(encontrados)
 
         if (Object.keys(encontrados).length > 0) {
+            focarPrimeiroErro()
             return
         }
 
@@ -54,6 +58,7 @@ export function FormLogin() {
             const doBack = obterErrosDeCampo(e)
             if (Object.keys(doBack).length > 0) {
                 setErrosDeCampo(doBack)
+                focarPrimeiroErro()
             } else {
                 setErro(obterMensagemErro(e))
             }
@@ -64,7 +69,7 @@ export function FormLogin() {
 
 
     return (
-        <form className={estilos.formulario} noValidate onSubmit={aoEnviar}>
+        <form ref={refFormulario} className={estilos.formulario} noValidate onSubmit={aoEnviar}>
             <CampoTexto rotulo='E-mail' tipo='email' placeholder='Seu email' erro={errosDeCampo.email} value={email} onChange={e => setEmail(e.target.value)} />
             <CampoSenha rotulo='Senha' erro={errosDeCampo.senha} value={senha} onChange={e => setSenha(e.target.value)} />
             {erro && <p className={estilos.erro} role="alert"><TriangleAlert size={16} aria-hidden="true" />{erro}</p>}

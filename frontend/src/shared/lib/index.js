@@ -3,3 +3,5 @@ export { formatarQuantidade, formatarMoeda, formatarHora, formatarDataHora, form
 export { normalizarTexto, nomeProduto } from './texto'
 export { useRequisicao } from './useRequisicao'
 export { useTituloDocumento } from './useTituloDocumento'
+export { useFocoNoPrimeiroErro } from './useFocoNoPrimeiroErro'
+export { useFocoAoTrocarDePagina } from './useFocoAoTrocarDePagina'

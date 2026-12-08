@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { obterErrosDeCampo, obterMensagemErro } from '@/shared/api'
+import { useFocoNoPrimeiroErro } from '@/shared/lib'
 import { Botao, CampoSenha, Faixa, useToast } from '@/shared/ui'
 import { useSessao } from '@/entities/sessao'
 import { useAlterarSenha } from '../model/useAlterarSenha'
@@ -38,6 +39,8 @@ export function FormAlterarSenha() {
     const [campos, setCampos] = useState(CAMPOS_VAZIOS)
     const [erros, setErros] = useState({})
     const [erroGeral, setErroGeral] = useState(false)
+    // Recusou o envio? O foco vai ao primeiro campo com erro e o leitor de tela lê a mensagem.
+    const { refFormulario, focarPrimeiroErro } = useFocoNoPrimeiroErro()
 
     function alterar(campo, valor) {
         setCampos({ ...campos, [campo]: valor })
@@ -53,6 +56,7 @@ export function FormAlterarSenha() {
         setErroGeral(false)
 
         if (Object.keys(encontrados).length > 0) {
+            focarPrimeiroErro()
             return
         }
 
@@ -64,11 +68,13 @@ export function FormAlterarSenha() {
             const errosDoBack = obterErrosDeCampo(e)
             setErros(errosDoBack)
             setErroGeral(Object.keys(errosDoBack).length === 0)
+            // Sem erro de campo, não há nada para focar: o erro geral já tem role="alert".
+            focarPrimeiroErro()
         }
     }
 
     return (
-        <form className={estilos.formulario} noValidate onSubmit={aoEnviar}>
+        <form ref={refFormulario} className={estilos.formulario} noValidate onSubmit={aoEnviar}>
             <CampoSenha
                 rotulo="Senha atual"
                 caixaAlta={false}
