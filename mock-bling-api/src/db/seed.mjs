@@ -22,5 +22,18 @@ export async function loadSeed() {
     }
     ids.add(produto.id);
   }
+  if (!Array.isArray(data.depositos) || data.depositos.length === 0) {
+    throw new Error('Seed inválido: esperada a lista "depositos" com ao menos um depósito.');
+  }
+  const idsDepositos = new Set();
+  for (const deposito of data.depositos) {
+    if (!Number.isSafeInteger(deposito.id) || deposito.id < 1 || idsDepositos.has(deposito.id)) {
+      throw new Error(`Seed com ID de depósito inválido ou duplicado: ${deposito.id}`);
+    }
+    idsDepositos.add(deposito.id);
+  }
+  if (data.depositos.filter((deposito) => deposito.padrao).length !== 1) {
+    throw new Error('Seed inválido: exatamente um depósito deve ter "padrao": true.');
+  }
   return data;
 }

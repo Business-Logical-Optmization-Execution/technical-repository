@@ -18,9 +18,9 @@ public class AvisoFaltaMapper {
 
 		MovimentacaoResponseDto.ProdutoResumoResponseDto produto =
 				new MovimentacaoResponseDto.ProdutoResumoResponseDto();
-		produto.setId(entity.getProduto().getId());
-		produto.setSku(entity.getProduto().getSku());
-		produto.setNome(entity.getProduto().getNome());
+		produto.setId(entity.getProdutoId());
+		produto.setSku(entity.getProdutoSku());
+		produto.setNome(entity.getProdutoNome());
 		dto.setProduto(produto);
 
 		MovimentacaoResponseDto.UsuarioResumoResponseDto usuario =

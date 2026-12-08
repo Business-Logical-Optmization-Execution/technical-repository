@@ -1,11 +1,20 @@
 package com.portalblox.service;
 
-import com.portalblox.entity.MotivoMovimentacao;
+import com.portalblox.bling.BlingClient;
+import com.portalblox.bling.BlingException;
+import com.portalblox.bling.BlingLancamento;
+import com.portalblox.bling.DepositoService;
+import com.portalblox.dto.ProdutoResponseDto;
+import com.portalblox.dto.MovimentacaoFiltro;
+import com.portalblox.entity.DadosMovimentacao;
 import com.portalblox.entity.MovimentacaoEstoque;
-import com.portalblox.entity.OrigemMovimentacao;
-import com.portalblox.entity.Produto;
+import com.portalblox.entity.ProdutoCopia;
+import com.portalblox.entity.SaldoCalculado;
 import com.portalblox.entity.TipoMovimentacao;
 import com.portalblox.entity.Usuario;
+import com.portalblox.exception.DepositoPadraoNaoConfiguradoException;
+import com.portalblox.exception.EscritaBlingIncertaException;
+import com.portalblox.exception.EscritaNaoAplicadaException;
 import com.portalblox.exception.ProdutoInativoException;
 import com.portalblox.exception.ProdutoNaoEncontradoException;
 import com.portalblox.exception.SaldoInsuficienteException;
@@ -13,179 +22,201 @@ import com.portalblox.exception.UsuarioInativoException;
 import com.portalblox.exception.UsuarioNaoEncontradoException;
 import com.portalblox.exception.ValidacaoException;
 import com.portalblox.repository.MovimentacaoEstoqueRepository;
-import com.portalblox.repository.ProdutoRepository;
 import com.portalblox.repository.UsuarioRepository;
+import com.portalblox.service.movimentacao.ChaveTrava;
+import com.portalblox.service.movimentacao.ContextoMovimentacao;
+import com.portalblox.service.movimentacao.LancamentoConfirmado;
+import com.portalblox.service.movimentacao.MovimentacaoCriada;
+import com.portalblox.service.movimentacao.PedidoMovimentacao;
+import com.portalblox.service.movimentacao.PedidoValidado;
+import com.portalblox.service.movimentacao.TextoLancamento;
+import com.portalblox.service.movimentacao.TravaMovimentacao;
+import com.portalblox.service.movimentacao.ValidadorMovimentacao;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.EnumSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MovimentacaoService {
 
-	private static final Set<TipoMovimentacao> TIPOS_ACEITOS =
-			EnumSet.of(TipoMovimentacao.ENTRADA, TipoMovimentacao.SAIDA, TipoMovimentacao.AJUSTE);
+	private static final Logger log = LoggerFactory.getLogger(MovimentacaoService.class);
 
 	private final MovimentacaoEstoqueRepository movimentacaoRepository;
-	private final ProdutoRepository produtoRepository;
+
+	private final ValidadorMovimentacao validador;
+
+	private final TravaMovimentacao trava;
+
+	private final BlingClient blingClient;
+
+	private final DepositoService depositoService;
+
+	private final ProdutoService produtoService;
+
 	private final UsuarioRepository usuarioRepository;
+
 	private final MovimentacaoEstoqueService movimentacaoEstoqueService;
 
 	public MovimentacaoService(MovimentacaoEstoqueRepository movimentacaoRepository,
-			ProdutoRepository produtoRepository,
+			ValidadorMovimentacao validador,
+			TravaMovimentacao trava,
+			BlingClient blingClient,
+			DepositoService depositoService,
+			ProdutoService produtoService,
 			UsuarioRepository usuarioRepository,
 			MovimentacaoEstoqueService movimentacaoEstoqueService) {
 		this.movimentacaoRepository = movimentacaoRepository;
-		this.produtoRepository = produtoRepository;
+		this.validador = validador;
+		this.trava = trava;
+		this.blingClient = blingClient;
+		this.depositoService = depositoService;
+		this.produtoService = produtoService;
 		this.usuarioRepository = usuarioRepository;
 		this.movimentacaoEstoqueService = movimentacaoEstoqueService;
 	}
 
-	@Transactional
-	public MovimentacaoEstoque criar(Integer produtoId, Integer usuarioId, String tipoTexto, Integer quantidade,
-			String motivo, String observacao, String documento) {
-		Produto produto = produtoRepository.findByIdParaAtualizacao(produtoId)
-				.orElseThrow(ProdutoNaoEncontradoException::new);
-		if (!Boolean.TRUE.equals(produto.getAtivo())) {
-			throw new ProdutoInativoException();
-		}
-
-		Usuario usuario = usuarioRepository.findById(usuarioId)
-				.orElseThrow(UsuarioNaoEncontradoException::new);
-		if (!Boolean.TRUE.equals(usuario.getAtivo())) {
-			throw new UsuarioInativoException();
-		}
-
-		TipoMovimentacao tipo = validar(tipoTexto, quantidade, motivo, observacao, documento);
-
-		int quantidadeAntes = produto.getQuantidade();
-		int quantidadeDepois;
-		if (tipo == TipoMovimentacao.ENTRADA) {
-			quantidadeDepois = quantidadeAntes + quantidade;
-		} else if (tipo == TipoMovimentacao.SAIDA) {
-			if (quantidade > quantidadeAntes) {
-				throw new SaldoInsuficienteException(quantidade, quantidadeAntes);
-			}
-			quantidadeDepois = quantidadeAntes - quantidade;
-		} else {
-			quantidadeDepois = quantidade;
-		}
-
-		int variacao = quantidadeDepois - quantidadeAntes;
-		produto.setQuantidade(quantidadeDepois);
-		produtoRepository.save(produto);
-
-		return movimentacaoEstoqueService.registrar(produto, usuario, tipo,
-				Math.abs(variacao), variacao, quantidadeAntes, quantidadeDepois,
-				motivoDe(motivo), textoOuNulo(observacao),
-				textoOuNulo(documento), OrigemMovimentacao.MANUAL);
+	public MovimentacaoCriada criar(PedidoMovimentacao pedido) {
+		return recusaViraNaoAplicada(() -> criarMovimentacao(pedido));
 	}
 
-	public List<MovimentacaoEstoque> listar(Integer produtoId, Integer usuarioId, TipoMovimentacao tipo,
-			LocalDate de, LocalDate ate, Integer limite) {
-		LocalDateTime inicio = de == null ? null : de.atStartOfDay();
-		LocalDateTime fimExclusivo = ate == null ? null : ate.plusDays(1).atStartOfDay();
-		Pageable paginacao = limite == null ? Pageable.unpaged() : PageRequest.of(0, limite);
-		return movimentacaoRepository.buscarComFiltros(produtoId, usuarioId, tipo, inicio, fimExclusivo, paginacao);
+	public List<ProdutoCopia> listarProdutosMovimentados() {
+		return movimentacaoRepository.buscarProdutosMovimentados().stream()
+				.map(produto -> new ProdutoCopia(produto.getId(), produto.getSku(), produto.getNome()))
+				.toList();
+	}
+
+	public List<MovimentacaoEstoque> listar(MovimentacaoFiltro filtro) {
+		return movimentacaoRepository.buscarComFiltros(filtro.produtoId(), filtro.usuarioId(),
+				filtro.tipo(), inicioDoDia(filtro.de()), fimExclusivo(filtro.ate()),
+				paginacao(filtro.limite()));
+	}
+
+	/** De e Ate sao inclusivos: o fim vira o inicio do dia seguinte, exclusivo. */
+	private LocalDateTime inicioDoDia(LocalDate dia) {
+		return dia == null ? null : dia.atStartOfDay();
+	}
+
+	private LocalDateTime fimExclusivo(LocalDate dia) {
+		return dia == null ? null : dia.plusDays(1).atStartOfDay();
+	}
+
+	private Pageable paginacao(Integer limite) {
+		return limite == null ? Pageable.unpaged() : PageRequest.of(0, limite);
 	}
 
 	/**
-	 * Valida tipo, quantidade, motivo, observacao e documento e devolve o tipo
-	 * convertido. Reune todos os campos invalidos em uma unica resposta 400.
+	 * Recusas acontecem antes de qualquer efeito no Bling, entao viram NAO_APLICADO.
+	 * EscritaBlingIncertaException nao esta na lista: passa direto (INCERTO).
 	 */
-	private TipoMovimentacao validar(String tipoTexto, Integer quantidade, String motivoInformado,
-			String observacaoInformada, String documento) {
-		Map<String, String> erros = new LinkedHashMap<>();
-
-		TipoMovimentacao tipo = converterTipo(tipoTexto, erros);
-
-		if (quantidade == null) {
-			erros.putIfAbsent("quantidade", "Informe a quantidade.");
-		} else if (tipo == TipoMovimentacao.AJUSTE && quantidade < 0) {
-			erros.putIfAbsent("quantidade", "Use um inteiro igual ou maior que zero.");
-		} else if ((tipo == TipoMovimentacao.ENTRADA || tipo == TipoMovimentacao.SAIDA)
-				&& quantidade <= 0) {
-			erros.putIfAbsent("quantidade", "Use um inteiro maior que zero.");
+	private MovimentacaoCriada recusaViraNaoAplicada(Supplier<MovimentacaoCriada> operacao) {
+		try {
+			return operacao.get();
 		}
-
-		String motivoTexto = textoOuNulo(motivoInformado);
-		MotivoMovimentacao motivo = converterMotivo(motivoTexto, erros);
-		if (tipo == TipoMovimentacao.SAIDA && motivoTexto == null) {
-			erros.putIfAbsent("motivo", "Escolha o motivo da saída.");
+		catch (ValidacaoException | UsuarioNaoEncontradoException | UsuarioInativoException
+				| ProdutoNaoEncontradoException | ProdutoInativoException | SaldoInsuficienteException
+				| DepositoPadraoNaoConfiguradoException | BlingException excecao) {
+			throw new EscritaNaoAplicadaException(excecao);
 		}
-
-		String observacao = textoOuNulo(observacaoInformada);
-		if (motivo == MotivoMovimentacao.OUTRO && observacao == null) {
-			erros.putIfAbsent("observacao", "Descreva o motivo na observação.");
-		}
-		if (tipo == TipoMovimentacao.AJUSTE
-				&& (observacao == null || observacao.length() < 10)) {
-			erros.putIfAbsent("observacao",
-					"Escreva uma justificativa com pelo menos 10 caracteres.");
-		}
-		if (observacao != null && observacao.length() > 255) {
-			erros.putIfAbsent("observacao", "Use no máximo 255 caracteres.");
-		}
-		if (documento != null && documento.trim().length() > 120) {
-			erros.putIfAbsent("documento", "Use no máximo 120 caracteres.");
-		}
-
-		if (!erros.isEmpty()) {
-			throw new ValidacaoException("Confira os campos destacados.", erros);
-		}
-		return tipo;
 	}
 
-	private TipoMovimentacao converterTipo(String valor, Map<String, String> erros) {
-		String normalizado = textoOuNulo(valor);
-		if (normalizado == null) {
-			erros.putIfAbsent("tipo", "Use ENTRADA, SAIDA ou AJUSTE.");
-			return null;
+	private MovimentacaoCriada criarMovimentacao(PedidoMovimentacao pedido) {
+		PedidoValidado validado = validador.validar(pedido);
+		Usuario usuario = usuarioAtivo(validado.usuarioId());
+		Long depositoId = depositoService.depositoPadrao().id();
+		ContextoMovimentacao contexto = new ContextoMovimentacao(validado, usuario, depositoId);
+		return trava.executar(new ChaveTrava(depositoId, validado.produtoId()), () -> movimentar(contexto));
+	}
+
+	private MovimentacaoCriada movimentar(ContextoMovimentacao contexto) {
+		PedidoValidado pedido = contexto.pedido();
+		ProdutoResponseDto produto = produtoAtivo(pedido.produtoId());
+		exigirSaldoParaSaida(pedido, produto.getQuantidade());
+		SaldoCalculado saldo = pedido.calcularSaldo(produto.getQuantidade());
+		Long lancamentoId = lancar(contexto);
+		return registrarHistorico(contexto, new LancamentoConfirmado(copiaDo(produto), saldo, lancamentoId));
+	}
+
+	private Usuario usuarioAtivo(Integer usuarioId) {
+		Usuario usuario = usuarioRepository.findById(usuarioId)
+				.orElseThrow(UsuarioNaoEncontradoException::new);
+		if (Boolean.TRUE.equals(usuario.getAtivo())) {
+			return usuario;
 		}
+		throw new UsuarioInativoException();
+	}
+
+	private ProdutoResponseDto produtoAtivo(Long produtoId) {
+		ProdutoResponseDto produto = produtoService.buscarPorId(produtoId);
+		if (Boolean.TRUE.equals(produto.getAtivo())) {
+			return produto;
+		}
+		throw new ProdutoInativoException("Produto inativo não aceita movimentação de estoque.");
+	}
+
+	private void exigirSaldoParaSaida(PedidoValidado pedido, int saldoAtual) {
+		if (pedido.tipo() != TipoMovimentacao.SAIDA || pedido.quantidade() <= saldoAtual) {
+			return;
+		}
+		throw new SaldoInsuficienteException(pedido.quantidade(), saldoAtual);
+	}
+
+	private Long lancar(ContextoMovimentacao contexto) {
+		BlingLancamento lancamento = enviarAoBling(contexto);
+		return idConfirmado(contexto.pedido().produtoId(), lancamento);
+	}
+
+	/** Timeout depois do envio vira EscritaBlingIncertaException; as outras falhas seguem como estao. */
+	private BlingLancamento enviarAoBling(ContextoMovimentacao contexto) {
+		PedidoValidado pedido = contexto.pedido();
 		try {
-			TipoMovimentacao tipo = TipoMovimentacao.valueOf(normalizado.toUpperCase(Locale.ROOT));
-			if (!TIPOS_ACEITOS.contains(tipo)) {
-				erros.putIfAbsent("tipo", "Use ENTRADA, SAIDA ou AJUSTE.");
-				return null;
+			return blingClient.lancarEstoque(pedido.produtoId(), contexto.depositoId(),
+					pedido.operacao().codigoBling(), pedido.quantidade(),
+					TextoLancamento.montar(pedido, contexto.usuario().getNome()));
+		}
+		catch (BlingException excecao) {
+			if (excecao.getTipo() == BlingException.Tipo.SEM_CONFIRMACAO) {
+				throw new EscritaBlingIncertaException(pedido.produtoId());
 			}
-			return tipo;
-		} catch (IllegalArgumentException excecao) {
-			erros.putIfAbsent("tipo", "Use ENTRADA, SAIDA ou AJUSTE.");
-			return null;
+			throw excecao;
 		}
 	}
 
-	private MotivoMovimentacao converterMotivo(String valor, Map<String, String> erros) {
-		if (valor == null) {
-			return null;
+	/** Resposta sem id nao confirma o lancamento: nunca tratar como sucesso. */
+	private Long idConfirmado(Long produtoId, BlingLancamento lancamento) {
+		if (lancamento == null || lancamento.id() == null) {
+			throw new EscritaBlingIncertaException(produtoId);
 		}
+		return lancamento.id();
+	}
+
+	/** Se a gravacao falhar depois da confirmacao do Bling, devolve PARCIAL em vez de erro. */
+	private MovimentacaoCriada registrarHistorico(ContextoMovimentacao contexto, LancamentoConfirmado lancamento) {
+		DadosMovimentacao dados = dadosPara(contexto, lancamento);
 		try {
-			return MotivoMovimentacao.valueOf(valor.toUpperCase(Locale.ROOT));
-		} catch (IllegalArgumentException excecao) {
-			erros.putIfAbsent("motivo", "Escolha um motivo válido.");
-			return null;
+			return MovimentacaoCriada.registrada(movimentacaoEstoqueService.registrar(dados));
+		}
+		catch (RuntimeException excecao) {
+			log.error("Lançamento {} confirmado no Bling para o produto {} não foi gravado no histórico.",
+					lancamento.blingLancamentoId(), lancamento.produto().id(), excecao);
+			return MovimentacaoCriada.parcial(dados);
 		}
 	}
 
-	private MotivoMovimentacao motivoDe(String valor) {
-		String normalizado = textoOuNulo(valor);
-		return normalizado == null ? null : MotivoMovimentacao.valueOf(normalizado.toUpperCase(Locale.ROOT));
+	private DadosMovimentacao dadosPara(ContextoMovimentacao contexto, LancamentoConfirmado lancamento) {
+		PedidoValidado pedido = contexto.pedido();
+		return new DadosMovimentacao(lancamento.produto(), contexto.usuario(), pedido.tipo(),
+				pedido.quantidade(), lancamento.saldo(), pedido.motivo(), pedido.observacao(),
+				pedido.documento(), lancamento.blingLancamentoId());
 	}
 
-	private String textoOuNulo(String valor) {
-		if (valor == null) {
-			return null;
-		}
-		String normalizado = valor.trim();
-		return normalizado.isEmpty() ? null : normalizado;
+	private ProdutoCopia copiaDo(ProdutoResponseDto produto) {
+		return new ProdutoCopia(produto.getId(), produto.getSku(), produto.getNome());
 	}
 
 }

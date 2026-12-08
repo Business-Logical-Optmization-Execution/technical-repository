@@ -3,19 +3,17 @@ import { obterMensagemErro } from '@/shared/api'
 import { useRequisicao } from '@/shared/lib'
 import { Botao, EstadoVazio, Skeleton } from '@/shared/ui'
 import { useExibirFotos } from '@/entities/configuracao'
-import { CardProdutoBaixo, calcularSituacao, listarProdutos, ordenarPorCriticidade } from '@/entities/produto'
+import { CardProdutoBaixo, listarAnaliseEstoque } from '@/entities/produto'
 import estilos from './PainelBaixoEstoque.module.css'
 
 const MAXIMO_CARDS = 6;
 
 export function PainelBaixoEstoque() {
 
-    const { dados: produtos, carregando, erro, recarregar } = useRequisicao(listarProdutos);
+    const { dados: produtos, carregando, erro, recarregar } = useRequisicao(listarAnaliseEstoque);
     const { exibirFotos, carregando: carregandoConfiguracao } = useExibirFotos();
 
-    const produtosBaixos = produtos
-        ? ordenarPorCriticidade(produtos.filter((produto) => calcularSituacao(produto) !== 'OK')).slice(0, MAXIMO_CARDS)
-        : [];
+    const produtosBaixos = produtos ? produtos.slice(0, MAXIMO_CARDS) : [];
 
     function conteudo() {
 
@@ -54,7 +52,7 @@ export function PainelBaixoEstoque() {
         <section className={estilos.painel} aria-labelledby="titulo-baixo-estoque">
             <div className={estilos.cabecalho}>
                 <h2 id="titulo-baixo-estoque" className={estilos.titulo}>Produtos com baixo estoque</h2>
-                <p className={estilos.legenda}>Abaixo da qtd. mínima</p>
+                <p className={estilos.legenda}>Igual ou abaixo da qtd. mínima</p>
             </div>
             {conteudo()}
         </section>

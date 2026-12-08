@@ -11,6 +11,8 @@ public class DashboardResumoResponseDto {
 
 	private long produtosZerados;
 
+	private long produtosNegativos;
+
 	private long movimentacoesHoje;
 
 	private List<EntradasSaidasDia> entradasSaidas7Dias;
@@ -57,15 +59,15 @@ public class DashboardResumoResponseDto {
 
 	public static class ProdutoResumo {
 
-		private Integer id;
+		private Long id;
 
 		private String sku;
 
 		private String nome;
 
-		public Integer getId() { return id; }
+		public Long getId() { return id; }
 
-		public void setId(Integer id) { this.id = id; }
+		public void setId(Long id) { this.id = id; }
 
 		public String getSku() { return sku; }
 
@@ -88,6 +90,10 @@ public class DashboardResumoResponseDto {
 	public long getProdutosZerados() { return produtosZerados; }
 
 	public void setProdutosZerados(long produtosZerados) { this.produtosZerados = produtosZerados; }
+
+	public long getProdutosNegativos() { return produtosNegativos; }
+
+	public void setProdutosNegativos(long produtosNegativos) { this.produtosNegativos = produtosNegativos; }
 
 	public long getMovimentacoesHoje() { return movimentacoesHoje; }
 

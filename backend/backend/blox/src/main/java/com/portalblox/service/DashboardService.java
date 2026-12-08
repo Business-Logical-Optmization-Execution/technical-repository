@@ -1,10 +1,7 @@
 package com.portalblox.service;
 
-import com.portalblox.entity.Produto;
 import com.portalblox.repository.MovimentacaoEstoqueRepository;
 import com.portalblox.repository.MovimentacaoEstoqueRepository.VariacaoNoTempo;
-import com.portalblox.repository.ProdutoRepository;
-import com.portalblox.repository.ProdutoRepository.EstoqueDeProduto;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,38 +16,24 @@ public class DashboardService {
 	private static final int DIAS_DA_SERIE = 7;
 	private static final int LIMITE_MAIS_MOVIMENTADOS = 5;
 
-	private final ProdutoRepository produtoRepository;
 	private final MovimentacaoEstoqueRepository movimentacaoRepository;
-	private final ConfiguracaoService configuracaoService;
 
-	public DashboardService(ProdutoRepository produtoRepository,
-			MovimentacaoEstoqueRepository movimentacaoRepository,
-			ConfiguracaoService configuracaoService) {
-		this.produtoRepository = produtoRepository;
+	private final AnaliseEstoqueService analiseEstoqueService;
+
+	public DashboardService(MovimentacaoEstoqueRepository movimentacaoRepository,
+			AnaliseEstoqueService analiseEstoqueService) {
 		this.movimentacaoRepository = movimentacaoRepository;
-		this.configuracaoService = configuracaoService;
+		this.analiseEstoqueService = analiseEstoqueService;
 	}
 
 	public DashboardResumo obterResumo() {
+		AnaliseEstoqueService.ContagemEstoque contagem = analiseEstoqueService.contar();
 		LocalDate hoje = LocalDate.now();
-		int estoqueMinimoGlobal = configuracaoService.obterEstoqueMinimoGlobal();
-		List<EstoqueDeProduto> estoques = produtoRepository.buscarEstoqueDeAtivos();
-
-		long baixoEstoque = 0;
-		long zerados = 0;
-		for (EstoqueDeProduto estoque : estoques) {
-			int minimoEfetivo = Produto.calcularEstoqueMinimoEfetivo(estoque.getEstoqueMinimo(), estoqueMinimoGlobal);
-			if (estoque.getQuantidade() <= 0) {
-				zerados++;
-			} else if (estoque.getQuantidade() <= minimoEfetivo) {
-				baixoEstoque++;
-			}
-		}
-
 		long movimentacoesHoje = movimentacaoRepository.contarNoPeriodo(
 				hoje.atStartOfDay(), hoje.plusDays(1).atStartOfDay());
-		return new DashboardResumo(estoques.size(), baixoEstoque, zerados, movimentacoesHoje,
-				montarSerie(hoje), buscarMaisMovimentados());
+		return new DashboardResumo(contagem.total(), contagem.baixos(), contagem.zerados(),
+				contagem.negativos(), movimentacoesHoje, montarSerie(hoje),
+				buscarMaisMovimentados());
 	}
 
 	private List<DashboardResumo.EntradasSaidasDia> montarSerie(LocalDate hoje) {

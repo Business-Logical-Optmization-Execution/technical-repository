@@ -50,20 +50,82 @@ Rode com o mock parado, ou reinicie o `npm run dev:mock` depois.
 
 ## Apontar rotas para o Spring
 
-Quando uma rota ficar pronta no backend, liste-a em `ROTAS_NO_SPRING` no `.env.local` (separadas por vírgula, sem `/api`):
+O front sempre chama `/api/...`. Quem decide o destino de cada chamada é o proxy do Vite
+(`vite.config.js`), lendo o `.env.local`. Assim cada rota passa do mock para o Spring quando o
+exercício do back correspondente fica pronto.
+
+### Ambientes
+
+| Ambiente | Como sobe | Para onde vai `/api` |
+|---|---|---|
+| Front com mock | `npm run dev:mock` | Tudo para o json-server (`:3001`), exceto as rotas de `ROTAS_NO_SPRING` |
+| Front com Spring local | `npm run dev:mock` + back na `:8080` + mock do Bling na `:3002` | Rotas de `ROTAS_NO_SPRING` para o Spring; o resto, para o json-server |
+| Só o Vite | `npm run dev` + back na `:8080` | Só funcionam as rotas de `ROTAS_NO_SPRING`; serve para conferir o destino |
+| Stack do Docker | Compose da raiz, front em http://localhost:8081 | Tudo para o Spring, pelo nginx (o `.env.local` não vale aqui) |
+
+### Como o proxy escolhe
+
+Cada nome em `ROTAS_NO_SPRING` (separados por vírgula, sem `/api`) vira o prefixo `/api/<rota>`
+apontado para `SPRING_API_URL`. Todo o resto vai para `MOCK_API_URL`. Vazio = tudo no mock.
 
 ```bash
-# .env.local
+# .env.local (não versionado)
 MOCK_API_URL=http://localhost:3001
 SPRING_API_URL=http://localhost:8080
-ROTAS_NO_SPRING=auth,produtos,movimentacoes
+ROTAS_NO_SPRING=auth,usuarios,perfis-acesso,produtos
 ```
 
-- Rotas listadas → Spring (8080). Todo o resto → mock (3001).
-- Vazio = tudo no mock.
-- Reinicie o `npm run dev:mock` depois de mudar o `.env.local`.
-- O stack completo (banco + backend + frontend) sobe com `docker compose up --build` na raiz do
-  repositório.
+Com esse arquivo, `GET /api/produtos?termo=nivel` vai para o Spring e `GET /api/movimentacoes`
+continua no mock.
+
+O Vite lê o `.env.local` só ao iniciar: **reinicie** o `npm run dev:mock` depois de editar.
+
+### Como confirmar o destino
+
+A aba Network mostra sempre `localhost:5173/api/...`, sem dizer para onde o proxy mandou. Para
+conferir, rode **só o Vite** com o Spring no ar:
+
+```bash
+npm run dev
+```
+
+O que ainda depende do mock falha com erro de proxy; o que já está no Spring responde. Não pare o
+json-server dentro do `npm run dev:mock` para isso: o `concurrently -k` derruba o Vite junto.
+
+### Jornada com duas rotas
+
+Uma rota sozinha pode ser testada assim que fica pronta. Uma jornada que passa por duas rotas só
+vale quando **as duas** vão para o mesmo destino:
+
+| `ROTAS_NO_SPRING` | Passos | Conclusão |
+|---|---|---|
+| `movimentacoes` | Entrada de 5 no Nível vai ao Spring (Bling: 2 → 7); o Detalhe lê `produtos` no mock | Não prova nada: o Detalhe mostra o saldo do mock |
+| `produtos,movimentacoes` | Entrada e Detalhe no Spring | O Detalhe mostra 7 un. |
+
+### E2E contra o mock
+
+`npm run e2e` sem `PW_BASE_URL` sobe mock e Vite com `ROTAS_NO_SPRING` vazio, mesmo que o
+`.env.local` liste rotas (veja `playwright.config.js`). Para rodar a suíte contra o stack do
+Docker, use `PW_BASE_URL=http://localhost:8081 npm run e2e` (no PowerShell:
+`$env:PW_BASE_URL='http://localhost:8081'; npm run e2e`).
+
+### Rotas por exercício do back
+
+No stack do Docker todas as rotas vão para o Spring, então a suíte do I2 testa as linhas de uma vez. Os autores ainda podem retestar a sua linha pelo Vite.
+
+"Testada em" e "Por quem" só são preenchidos depois de executar: acrescente a rota, reinicie o
+Vite, confirme o destino, abra as telas da linha e confira na aba Network que a resposta tem o
+formato do Apêndice A do plano.
+
+| Pronto | Rotas | Telas | Testada em | Por quem |
+|---|---|---|---|---|
+| E.4 | `auth`, `usuarios`, `perfis-acesso` | Login, Usuários | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B4 e B5 | `produtos` | Busca, Detalhe, Cadastrar, Editar, Inativar | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B6 | `movimentacoes` | Entrada, Saída, Ajuste, Histórico | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B7 | `analise-estoque`, `dashboard`, `configuracoes` | Início, Análise, Dashboard, Configurações | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B8 | `avisos-falta` | Avisos de falta | 07/12/2026 | Mauro, suíte I2 no Docker: passou depois de alinhar o aviso do seed do banco ao do mock (1ª execução falhou: o banco tinha o aviso aberto da Fita Métrica, o mock o da Broca 6 mm) |
+| B9 | `auditoria` (retestar `usuarios`) | Auditoria, Usuários | 07/12/2026 | Mauro, suíte I2 no Docker: passou |
+| B1 | `bling` | Conferência do I1 (`/api/bling/status`) | 07/12/2026 | Mauro, I1 em `blox-demo`: 200 com o Depósito Geral |
 
 ## Rodar em container
 

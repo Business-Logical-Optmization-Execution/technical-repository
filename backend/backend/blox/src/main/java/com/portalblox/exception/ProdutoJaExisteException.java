@@ -7,7 +7,13 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 public class ProdutoJaExisteException extends RuntimeException {
 
 	public ProdutoJaExisteException() {
-		super("Produto já cadastrado com este SKU.");
+		this(null);
+	}
+
+	public ProdutoJaExisteException(String codigo) {
+		super(codigo == null || codigo.isBlank()
+				? "Já existe um produto com este código."
+				: "Já existe um produto com o código " + codigo + ".");
 	}
 
 }

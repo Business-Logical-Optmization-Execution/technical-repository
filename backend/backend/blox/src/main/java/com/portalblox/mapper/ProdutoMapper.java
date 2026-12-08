@@ -1,103 +1,140 @@
 package com.portalblox.mapper;
 
+import com.portalblox.bling.BlingProduto;
 import com.portalblox.dto.ProdutoAtualizacaoRequestDto;
 import com.portalblox.dto.ProdutoRequestDto;
 import com.portalblox.dto.ProdutoResponseDto;
-import com.portalblox.entity.Produto;
-import com.portalblox.entity.ProdutoLocalizacao;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
+/**
+ * Refeito em B4: o produto passa a ser montado a partir do detalhe do Bling,
+ * do saldo do deposito padrao e do minimo global. Em B5 tambem monta os corpos
+ * de escrita do Portal para o Bling (A.4).
+ */
 public class ProdutoMapper {
 
-	public static Produto toEntity(ProdutoRequestDto dto) {
-		if (dto == null) {
-			return null;
-		}
-		Produto produto = new Produto();
-		produto.setSku(texto(dto.getSku()));
-		produto.setNome(texto(dto.getNome()));
-		produto.setQuantidade(dto.getQuantidade());
-		produto.setPeso(dto.getPeso());
-		produto.setTamanho(texto(dto.getTamanho()));
-		produto.setDescricao(texto(dto.getDescricao()));
-		produto.setPreco(dto.getPreco());
-		produto.setMarca(texto(dto.getMarca()));
-		produto.setFotoUrl(texto(dto.getFotoUrl()));
-		produto.setEstoqueMinimo(dto.getEstoqueMinimo());
+	private static final String UNIDADE_PADRAO = "UN";
 
-		return produto;
-	}
-
-	public static Produto toEntity(ProdutoAtualizacaoRequestDto dto) {
-		if (dto == null) {
-			return null;
-		}
-		Produto produto = new Produto();
-		produto.setSku(texto(dto.getSku()));
-		produto.setNome(texto(dto.getNome()));
-		produto.setPeso(dto.getPeso());
-		produto.setTamanho(texto(dto.getTamanho()));
-		produto.setDescricao(texto(dto.getDescricao()));
-		produto.setPreco(dto.getPreco());
-		produto.setMarca(texto(dto.getMarca()));
-		produto.setFotoUrl(texto(dto.getFotoUrl()));
-		produto.setEstoqueMinimo(dto.getEstoqueMinimo());
-
-		return produto;
-	}
-
-	public static ProdutoResponseDto toResponseDto(Produto entity, int estoqueMinimoGlobal) {
-		if (entity == null) {
-			return null;
-		}
+	public static ProdutoResponseDto toResponseDto(BlingProduto produto, Integer quantidade,
+			int estoqueMinimoGlobal) {
 		ProdutoResponseDto dto = new ProdutoResponseDto();
-		dto.setId(entity.getId());
-		dto.setSku(entity.getSku());
-		dto.setNome(entity.getNome());
-		dto.setPeso(entity.getPeso());
-		dto.setTamanho(entity.getTamanho());
-		dto.setDescricao(entity.getDescricao());
-		dto.setPreco(entity.getPreco());
-		dto.setMarca(entity.getMarca());
-		dto.setFotoUrl(entity.getFotoUrl());
-		dto.setEstoqueMinimo(entity.getEstoqueMinimo());
-		dto.setEstoqueMinimoEfetivo(
-				Produto.calcularEstoqueMinimoEfetivo(entity.getEstoqueMinimo(), estoqueMinimoGlobal));
-		dto.setQuantidade(entity.getQuantidade());
-		dto.setAtivo(entity.getAtivo());
+		dto.setId(produto.id());
+		dto.setSku(produto.codigo());
+		dto.setNome(produto.nome());
+		dto.setPreco(produto.preco());
+		dto.setDescricao(produto.descricaoCurta());
+		dto.setMarca(produto.marca());
+		dto.setUnidade(produto.unidade());
+		dto.setFotoUrl(textoOuNulo(produto.imagemURL()));
 
-		if (entity.getCategoria() != null) {
-			ProdutoResponseDto.CategoriaResponseDto categoriaDto =
-					new ProdutoResponseDto.CategoriaResponseDto();
-			categoriaDto.setId(entity.getCategoria().getId());
-			categoriaDto.setNome(entity.getCategoria().getNome());
-			dto.setCategoria(categoriaDto);
-		}
-
-		if (entity.getFornecedor() != null) {
-			ProdutoResponseDto.FornecedorResumoResponseDto fornecedorDto =
-					new ProdutoResponseDto.FornecedorResumoResponseDto();
-			fornecedorDto.setId(entity.getFornecedor().getId());
-			fornecedorDto.setNome(entity.getFornecedor().getNome());
-			fornecedorDto.setCnpj(entity.getFornecedor().getCnpj());
-			dto.setFornecedor(fornecedorDto);
-		}
-
-		dto.setLocalizacoes(entity.getLocalizacoes().stream()
-				.map(ProdutoLocalizacao::getNome)
-				.sorted(String.CASE_INSENSITIVE_ORDER)
-				.toList());
+		BlingProduto.Estoque estoque = produto.estoque();
+		Integer estoqueMinimo = estoque == null || estoque.minimo() == null || estoque.minimo() == 0
+				? null
+				: estoque.minimo();
+		dto.setLocalizacao(estoque == null ? null : textoOuNulo(estoque.localizacao()));
+		dto.setEstoqueMinimo(estoqueMinimo);
+		dto.setEstoqueMinimoEfetivo(estoqueMinimo == null ? estoqueMinimoGlobal : estoqueMinimo);
+		dto.setQuantidade(quantidade == null ? 0 : quantidade);
+		dto.setAtivo("A".equals(produto.situacao()));
 		return dto;
 	}
 
-	public static List<ProdutoResponseDto> toResponseDto(List<Produto> entities, int estoqueMinimoGlobal) {
-		return entities.stream()
-				.map(entity -> toResponseDto(entity, estoqueMinimoGlobal))
-				.toList();
+	/** Corpo do POST /produtos: tipo simples, formato simples e situação ativa (R2). */
+	public static Map<String, Object> toBlingCreate(ProdutoRequestDto dto) {
+		Map<String, Object> corpo = new LinkedHashMap<>();
+		corpo.put("nome", dto.getNome());
+		corpo.put("codigo", dto.getSku());
+		corpo.put("tipo", "P");
+		corpo.put("formato", "S");
+		corpo.put("situacao", "A");
+		if (dto.getPreco() != null) {
+			corpo.put("preco", dto.getPreco());
+		}
+		corpo.put("unidade", textoOuPadrao(dto.getUnidade(), UNIDADE_PADRAO));
+		if (dto.getMarca() != null) {
+			corpo.put("marca", dto.getMarca());
+		}
+		if (dto.getDescricao() != null) {
+			corpo.put("descricaoCurta", dto.getDescricao());
+		}
+
+		Map<String, Object> estoque = new LinkedHashMap<>();
+		estoque.put("minimo", dto.getEstoqueMinimo() == null ? 0 : dto.getEstoqueMinimo());
+		if (dto.getLocalizacao() != null) {
+			estoque.put("localizacao", dto.getLocalizacao());
+		}
+		corpo.put("estoque", estoque);
+
+		if (textoOuNulo(dto.getFotoUrl()) != null) {
+			corpo.put("midia", midia(dto.getFotoUrl()));
+		}
+		return corpo;
 	}
 
-	private static String texto(String valor) {
-		return valor == null ? null : valor.trim();
+	/** Corpo do PATCH /produtos/{id}: somente os campos que vieram no corpo (R4). */
+	public static Map<String, Object> toBlingPatch(ProdutoAtualizacaoRequestDto dto) {
+		Map<String, Object> corpo = new LinkedHashMap<>();
+		Map<String, Object> estoque = new LinkedHashMap<>();
+		boolean temEstoque = false;
+
+		if (dto.informou("sku")) {
+			corpo.put("codigo", dto.getSku());
+		}
+		if (dto.informou("nome")) {
+			corpo.put("nome", dto.getNome());
+		}
+		if (dto.informou("preco")) {
+			corpo.put("preco", dto.getPreco());
+		}
+		if (dto.informou("descricao")) {
+			corpo.put("descricaoCurta", textoOuVazio(dto.getDescricao()));
+		}
+		if (dto.informou("marca")) {
+			corpo.put("marca", textoOuVazio(dto.getMarca()));
+		}
+		if (dto.informou("unidade")) {
+			corpo.put("unidade", textoOuVazio(dto.getUnidade()));
+		}
+		if (dto.informou("localizacao")) {
+			estoque.put("localizacao", textoOuVazio(dto.getLocalizacao()));
+			temEstoque = true;
+		}
+		if (dto.informou("estoqueMinimo")) {
+			// Nulo no Portal volta ao mínimo global: o Bling recebe 0 (R4).
+			estoque.put("minimo", dto.getEstoqueMinimo() == null ? 0 : dto.getEstoqueMinimo());
+			temEstoque = true;
+		}
+		if (temEstoque) {
+			corpo.put("estoque", estoque);
+		}
+		if (dto.informou("fotoUrl")) {
+			corpo.put("midia", midia(dto.getFotoUrl()));
+		}
+		return corpo;
+	}
+
+	private static Map<String, Object> midia(String fotoUrl) {
+		Map<String, Object> imagens = new LinkedHashMap<>();
+		imagens.put("imagensURL", textoOuNulo(fotoUrl) == null
+				? List.of()
+				: List.of(Map.of("link", fotoUrl)));
+		Map<String, Object> midia = new LinkedHashMap<>();
+		midia.put("imagens", imagens);
+		return midia;
+	}
+
+	private static String textoOuPadrao(String valor, String padrao) {
+		return textoOuNulo(valor) == null ? padrao : valor;
+	}
+
+	private static String textoOuVazio(String valor) {
+		return valor == null ? "" : valor;
+	}
+
+	private static String textoOuNulo(String valor) {
+		return valor == null || valor.isBlank() ? null : valor;
 	}
 
 }

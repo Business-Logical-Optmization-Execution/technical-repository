@@ -4,9 +4,9 @@ import { obterMensagemErro } from '@/shared/api'
 import { formatarHora, useRequisicao } from '@/shared/lib'
 import { Botao, Card, Skeleton, TituloPagina } from '@/shared/ui'
 import { listarMovimentacoes } from '@/entities/movimentacao'
-import { listarProdutos } from '@/entities/produto'
+import { listarAnaliseEstoque } from '@/entities/produto'
 import { buscarResumo } from '../api/dashboardApi'
-import { calcularReposicao, calcularTempoZerado } from '../lib/indicadoresEstoque'
+import { calcularReposicao, calcularUltimaMovimentacao } from '../lib/indicadoresEstoque'
 import { CardIndicador } from './CardIndicador'
 import { GraficoEntradasSaidas } from './GraficoEntradasSaidas'
 import { ListaMaisMovimentados } from './ListaMaisMovimentados'
@@ -14,12 +14,14 @@ import { ListaReposicao } from './ListaReposicao'
 import { ListaTempoZerado } from './ListaTempoZerado'
 import estilos from './DashboardPage.module.css'
 
+// Uma chamada por fonte: a análise é buscada uma vez e repartida entre as duas listas,
+// para que reposição e última movimentação nunca mostrem classificações diferentes.
 function buscarComHorario() {
-  return Promise.all([buscarResumo(), listarProdutos(), listarMovimentacoes()])
-    .then(([resumo, produtos, movimentacoes]) => ({
+  return Promise.all([buscarResumo(), listarAnaliseEstoque(), listarMovimentacoes()])
+    .then(([resumo, analise, movimentacoes]) => ({
       resumo,
-      tempoZerado: calcularTempoZerado(produtos, movimentacoes),
-      reposicao: calcularReposicao(produtos),
+      ultimaMovimentacao: calcularUltimaMovimentacao(analise, movimentacoes),
+      reposicao: calcularReposicao(analise),
       atualizadoEm: new Date(),
     }))
 }
@@ -27,6 +29,14 @@ function buscarComHorario() {
 export function DashboardPage() {
 
   const { dados, carregando, erro, recarregar } = useRequisicao(buscarComHorario)
+
+  function formatarTextoZerados(resumo) {
+    const { produtosZerados, produtosNegativos } = resumo
+    if (produtosNegativos > 0) {
+      return `${produtosZerados} zerados · ${produtosNegativos} negativo${produtosNegativos > 1 ? 's' : ''}`
+    }
+    return `${produtosZerados} zerados`
+  }
 
   function conteudo() {
 
@@ -58,7 +68,7 @@ export function DashboardPage() {
         <div className={estilos.indicadores}>
           <CardIndicador rotulo="Produtos ativos" valor={resumo.totalProdutosAtivos} />
           <CardIndicador rotulo="Com estoque baixo" valor={resumo.produtosBaixoEstoque} icone={TriangleAlert} tom="alerta" />
-          <CardIndicador rotulo="Zerados" valor={resumo.produtosZerados} tom="erro" />
+          <CardIndicador rotulo="Zerados" valor={formatarTextoZerados(resumo)} tom="erro" />
           <CardIndicador rotulo="Movimentações hoje" valor={resumo.movimentacoesHoje} />
         </div>
         <div className={estilos.paineis}>
@@ -74,14 +84,14 @@ export function DashboardPage() {
         </div>
         <div className={estilos.paineisIguais}>
           <Card>
-            <h2 className={estilos.tituloPainel}>Reposição por fornecedor</h2>
-            <p className={estilos.explicacao}>Unidades que faltam para cada produto voltar ao estoque mínimo.</p>
-            <ListaReposicao grupos={dados.reposicao} />
+            <h2 className={estilos.tituloPainel}>Reposição</h2>
+            <p className={estilos.explicacao}>Unidades que faltam, pelo saldo registrado, para cada produto atingir o estoque mínimo.</p>
+            <ListaReposicao itens={dados.reposicao} />
           </Card>
           <Card>
-            <h2 className={estilos.tituloPainel}>Tempo zerado</h2>
-            <p className={estilos.explicacao}>Contado a partir do último registro que mudou a quantidade.</p>
-            <ListaTempoZerado itens={dados.tempoZerado} />
+            <h2 className={estilos.tituloPainel}>Sem saldo</h2>
+            <p className={estilos.explicacao}>Produtos zerados ou negativos e a última movimentação feita pelo Portal. Vendas no Bling não aparecem aqui.</p>
+            <ListaTempoZerado itens={dados.ultimaMovimentacao} />
           </Card>
         </div>
       </>

@@ -1,11 +1,11 @@
-# Mock da API de Produtos do Bling v3
+# Mock da API do Bling v3: Produtos, Depósitos e Estoques
 
-Serviço local que simula as **nove operações da tag `Produtos`** do Bling v3 para o Portal Óttimos. O Portal troca apenas a URL base e as credenciais; nenhuma rota do backend ou do frontend precisa mudar.
+Serviço local que simula as **nove operações da tag `Produtos`**, as **quatro de `Depósitos`** e as **quatro de `Estoques`** do Bling v3 para o Portal Óttimos. O mock segue a especificação oficial à risca: para usar o Bling real, o backend implementa o OAuth2 e troca a URL base; nenhuma rota precisa mudar.
 
 - Base padrão: `http://127.0.0.1:3002/Api/v3`
 - Token de teste: `bling-test-token`
 - Persistência: `db.json` (criado a partir de `db.seed.json`)
-- Contrato de referência: [`../tests/contract/bling-produtos/`](../tests/contract/bling-produtos/)
+- Contratos de referência: [`../tests/contract/bling-produtos/`](../tests/contract/bling-produtos/) e [`../tests/contract/bling-estoques/`](../tests/contract/bling-estoques/)
 - Manual completo: [`../docs/mock-bling-api.md`](../docs/mock-bling-api.md)
 
 > Escopo da V1: apenas **produtos simples** (`tipo: "P"` + `formato: "S"`). Sem variações, composições, serviços ou integrações fiscais.
@@ -22,7 +22,7 @@ Serviço local que simula as **nove operações da tag `Produtos`** do Bling v3 
 | `node:test` | nativo | Suíte de testes, sem dependências de framework. |
 | `fetch` | nativo | Cliente HTTP usado pelos testes de integração. |
 
-Não há banco de dados, Docker, ORM ou dependência do Portal. O único estado é um arquivo JSON local.
+Não há banco de dados, ORM ou dependência do Portal. O único estado é um arquivo JSON local. No Docker, o mock é o serviço `bling-mock` do compose da raiz (ver "Rodar no Docker").
 
 ## Requisitos
 
@@ -56,7 +56,7 @@ curl.exe -H "Authorization: Bearer bling-test-token" "http://127.0.0.1:3002/Api/
 | --- | --- |
 | `npm start` | Sobe o servidor com a configuração do ambiente. |
 | `npm run reset` | Copia `db.seed.json` sobre a base configurada. **Exige o servidor parado.** |
-| `npm test` | Roda os 49 testes de integração e unitários. |
+| `npm test` | Roda os 67 testes de integração e unitários. |
 
 ### Configuração
 
@@ -79,6 +79,12 @@ $env:BLING_MOCK_DB_PATH = "$env:TEMP\bling-mock\db.json"
 npm start
 ```
 
+### Rodar no Docker
+
+Na raiz do repositório, `docker compose up --build bling-mock` sobe só o mock (ou `docker compose up --build` para o stack inteiro). O container escuta em `0.0.0.0:3002`, guarda a base no volume `bling-data` e aceita o token de `BLING_API_TOKEN` (padrão `bling-test-token`). Na rede do compose, o backend usa `http://bling-mock:3002/Api/v3`; a porta 3002 fica publicada no host só para depuração.
+
+Para voltar ao seed: `docker compose down -v` apaga os volumes do banco e do mock juntos. Para zerar só o mock, pare o serviço e remova o volume `bling-data`.
+
 ---
 
 ## Endpoints
@@ -96,6 +102,14 @@ Tudo sob `/Api/v3` exige `Authorization: Bearer <token>`. `/health` fica fora do
 | 7 | `PATCH` | `/produtos/{idProduto}` | `200` `{ data: { id } }` | Corpo parcial |
 | 8 | `DELETE` | `/produtos/{idProduto}` | `204` | — |
 | 9 | `PATCH` | `/produtos/{idProduto}/situacoes` | `204` | Corpo: `situacao` |
+| 10 | `GET` | `/depositos` | `200` `{ data: [...] }` | Query: `pagina`, `limite`, `descricao`, `situacao` (padrão `1`) |
+| 11 | `POST` | `/depositos` | `201` `{ data: { id } }` | Corpo: `descricao`, `situacao`, `padrao`, `desconsiderarSaldo` |
+| 12 | `GET` | `/depositos/{idDeposito}` | `200` `{ data: {...} }` | — |
+| 13 | `PUT` | `/depositos/{idDeposito}` | `200` `{ id, alertas }` (sem `data`, como declara a especificação) | Corpo completo |
+| 14 | `GET` | `/estoques/saldos` | `200` `{ data: [...] }`, com `depositos` em cada item | Query: `idsProdutos[]` (obrigatório), `codigos[]`, `filtroSaldoEstoque` |
+| 15 | `GET` | `/estoques/saldos/{idDeposito}` | `200` `{ data: [...] }` | Os mesmos |
+| 16 | `POST` | `/estoques` | `201` `{ data: { id } }` | Corpo: `produto.id`, `deposito.id`, `operacao` (`E`, `S`, `B`), `quantidade`; opcionais `preco`, `custo`, `observacoes` |
+| 17 | `PUT` | `/estoques/{idEstoque}` | `204` | Corpo: `preco`, `precoCusto`, `observacoes` |
 
 Extra: `GET /health` → `200 { "status": "ok" }`.
 
@@ -124,7 +138,9 @@ Arrays usam colchetes na chave (`codigos[]`). Os filtros são combinados com **E
 | Operação negada por configuração | `403` | `insufficient_scope` |
 | Campo obrigatório ausente | `400` | `MISSING_REQUIRED_FIELD_ERROR` |
 | Valor inválido | `400` | `VALIDATION_ERROR` |
-| Produto inexistente | `404` | `RESOURCE_NOT_FOUND` |
+| Produto, depósito ou lançamento inexistente na rota | `404` | `RESOURCE_NOT_FOUND` |
+| Produto ou depósito inexistente no corpo de `POST /estoques` | `400` | `VALIDATION_ERROR` (a operação só declara 201 e 400) |
+| `PUT /estoques/{idEstoque}` sem campos | `400` | `EMPTY_REQUEST_BODY` |
 | Cota simulada ativa | `429` | `TOO_MANY_REQUESTS` |
 
 Envelope único:
@@ -145,7 +161,8 @@ Envelope único:
 
 ```text
 mock-bling-api/
-├── db.seed.json              # carga inicial de ferragens (13 produtos)
+├── db.seed.json              # carga inicial: 13 produtos, 2 depósitos, lançamentos vazios
+├── Dockerfile                # imagem do serviço bling-mock do compose
 ├── db.json                   # estado persistido (gerado, ignorado pelo Git)
 ├── package.json              # scripts e dependências do pacote
 ├── scripts/
@@ -163,16 +180,23 @@ mock-bling-api/
 │   │   └── guard.mjs         # 403 por operação e 429 de cota
 │   ├── routes/
 │   │   ├── health.mjs        # GET /health
-│   │   └── produtos.mjs      # as 9 rotas, validação de entrada e status
+│   │   ├── handle.mjs        # leva exceções ao tratador central
+│   │   ├── produtos.mjs      # as 9 rotas, validação de entrada e status
+│   │   ├── depositos.mjs     # as 4 rotas de depósitos
+│   │   └── estoques.mjs      # as 4 rotas de estoques
 │   └── domain/
 │       ├── dates.mjs         # datas do Bling em UTC
 │       ├── errors.mjs        # ApiProblem + fábricas de erro
+│       ├── depositos/
+│       │   └── service.mjs   # listagem, cadastro, alteração e depósito padrão
+│       ├── estoques/
+│       │   └── service.mjs   # saldos e lançamentos E, S e B
 │       └── produtos/
 │           ├── service.mjs   # regras de negócio e lotes
 │           ├── filters.mjs   # query, filtros e paginação
 │           ├── validation.mjs# normalização e merge de campos
 │           └── projections.mjs# DTO de resumo e de detalhe
-├── test/                     # 49 testes (node:test)
+├── test/                     # 67 testes (node:test)
 └── test-support/             # sobe o mock em processo separado
 ```
 
@@ -241,7 +265,8 @@ Estado interno, invisível na API:
 }
 ```
 
-- `_local.saldos` guarda o saldo por depósito; `saldoVirtualTotal` é a soma.
+- `_local.saldos` guarda o saldo por depósito, indexado pelo id da coleção `depositos`; `saldoVirtualTotal` é a soma. `POST /estoques` altera esse saldo.
+- A coleção `depositos` tem os depósitos da conta, com exatamente um `padrao: true` no seed. A coleção `estoques` guarda cada lançamento, com o saldo anterior e o posterior em `_local`.
 - `_local.lojas` alimenta o filtro `idLoja`.
 - `_local.excluido` é a exclusão lógica.
 - `PUT` substitui o registro (campo omitido deixa de existir); `PATCH` faz merge profundo, preservando o que não foi enviado.
@@ -256,6 +281,10 @@ Estado interno, invisível na API:
 - Produto recém-criado nasce com saldo zero: aparece com `filtroSaldoEstoque=0`, não na busca padrão.
 - Lotes: `204` quando todos os IDs existem; `200` com `data.alertas` em sucesso parcial; `400` para entrada inválida, sem mutação.
 - Exclusão em lote lê `idsProdutos[]` da **query**; situação em lote lê `idsProdutos` do **corpo**.
+- **Saldos:** `filtroSaldoEstoque` também tem padrão `1` (positivo). Para ler o saldo de qualquer produto, consulte com `1` e com `2` e trate como 0 o que não vier. Produto inexistente ou excluído não aparece. Sem reservas, `saldoVirtualTotal` é igual a `saldoFisicoTotal`, e `saldoMultiempresa` não aparece.
+- **Lançamentos:** `E` soma, `S` subtrai (o saldo pode ficar negativo) e `B` define o saldo. A quantidade é maior que zero em `E` e `S` e maior ou igual a zero em `B`. Depósito inativo é recusado.
+- **Depósitos:** marcar um depósito como padrão desmarca o anterior. Até 100 depósitos podem ser criados.
+- **Fornecedor:** 11 produtos do seed têm `fornecedor` no formato `ProdutoFornecedorDTO`; ele aparece só no detalhe.
 
 ## Testes
 
@@ -275,6 +304,11 @@ Os testes sobem o mock em **processo separado**, com base temporária (`os.tmpdi
 | `test/seed.test.mjs` | 4 | Carga, validação e reset da base |
 | `test/server.test.mjs` | 4 | Início, `/health`, 404 e shutdown |
 | `test/situacoes-lotes.test.mjs` | 4 | Situações e exclusões em lote |
+| `test/estoques.test.mjs` | 10 | Saldos, filtro de saldo, lançamentos E, S e B, alteração, persistência e cota |
+| `test/depositos.test.mjs` | 7 | Listagem, filtros, detalhe, cadastro, alteração, depósito padrão, token e cota |
+| `test/fornecedor.test.mjs` | 1 | Fornecedor no detalhe e fora da listagem |
+
+A conformidade com a especificação oficial de Depósitos e Estoques fica em [`../tests/contract/bling-estoques/`](../tests/contract/bling-estoques/): a suíte chama cada operação e valida o status e o corpo contra os schemas do recorte.
 
 ## Exemplos
 
@@ -287,6 +321,15 @@ curl.exe -X POST -H "Authorization: Bearer bling-test-token" -H "Content-Type: a
 # listar produtos simples com saldo zero
 curl.exe -H "Authorization: Bearer bling-test-token" `
   "http://127.0.0.1:3002/Api/v3/produtos?tipo=PS&filtroSaldoEstoque=0&limite=10"
+
+# lançar uma entrada de 5 unidades no depósito padrão
+curl.exe -X POST -H "Authorization: Bearer bling-test-token" -H "Content-Type: application/json" `
+  -d '{\"produto\":{\"id\":6423817762},\"deposito\":{\"id\":1},\"operacao\":\"E\",\"quantidade\":5}' `
+  http://127.0.0.1:3002/Api/v3/estoques
+
+# saldo negativo no depósito padrão
+curl.exe -H "Authorization: Bearer bling-test-token" `
+  "http://127.0.0.1:3002/Api/v3/estoques/saldos/1?idsProdutos[]=6423817753&filtroSaldoEstoque=2"
 
 # excluir em lote (IDs na query)
 curl.exe -X DELETE -H "Authorization: Bearer bling-test-token" `
@@ -320,7 +363,12 @@ Mais exemplos, tabela de cota e detalhes de `duns` e sucesso parcial: [`../docs/
 - Omissão de `filtroSaldoEstoque` tratada como `1` — decisão baseada no snapshot, pendente de homologação em conta real.
 - `PUT`/`PATCH` com ID inexistente respondem `400` (hipótese local; o snapshot lista `400` sem associar a causa).
 - Detalhe de produto excluído responde `404` e o resumo preserva a última situação `A`/`I` (convenções locais).
-- Sem variações, composições, serviços, fiscais ou estoque real; sem upload de mídia.
+- Sem variações, composições, serviços, fiscais, reservas de estoque, lotes ou multiempresa; sem upload de mídia.
+- `POST /estoques` com produto ou depósito inexistente responde `400 VALIDATION_ERROR` (hipótese local: a operação só declara 201 e 400). Depósito inativo também é recusado com 400.
+- Saída que deixa o saldo negativo é aceita (hipótese local: no Bling, isso depende da configuração da conta).
+- Depósitos com `desconsiderarSaldo: true` não entram no total de `GET /estoques/saldos` (hipótese local). A listagem de produtos continua somando todos os depósitos.
+- A especificação não define listagem de lançamentos, então o mock não expõe uma.
+- Uma base `db.json` criada antes das rotas de estoque não tem as coleções `depositos` e `estoques`: rode `npm run reset` com o servidor parado, ou recrie o volume no Docker.
 - `db.json` é estado de uso manual e não deve ser editado com o servidor rodando: o JSON Server mantém o estado em memória e a próxima gravação sobrescreve alterações externas.
 
 ## Problemas comuns

@@ -1,52 +1,91 @@
 package com.portalblox.controller.docs;
 
+import com.portalblox.dto.MovimentacaoConsulta;
 import com.portalblox.dto.MovimentacaoRequestDto;
 import com.portalblox.dto.MovimentacaoResponseDto;
+import com.portalblox.dto.ProdutoMovimentadoResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 
 @Tag(name = "Movimentações", description = "Registro e consulta das movimentações de estoque")
 public interface MovimentacaoApi {
 
 	@Operation(summary = "Registrar movimentação",
-			description = "Registra ENTRADA (soma), SAIDA (subtrai) ou AJUSTE (substitui o saldo) "
-					+ "na mesma transação em que atualiza produtos.quantidade. A resposta traz a "
-					+ "variação assinada em `quantidade` e os saldos antes e depois.")
+			description = "Registra ENTRADA (soma), SAIDA (subtrai) ou AJUSTE (substitui o saldo) no estoque "
+					+ "do depósito padrão do Bling. O lançamento é feito no Bling antes da gravação no histórico. "
+					+ "Saldos e variação vêm do saldo físico do Bling. Respostas de erro com `resultado` "
+					+ "NAO_APLICADO não lançaram nada no Bling; `INCERTO` significa que o Bling pode ter "
+					+ "aplicado o lançamento e não deve ser repetido sem conferência.")
 	@ApiResponses({
-			@ApiResponse(responseCode = "201", description = "Movimentação registrada",
+			@ApiResponse(responseCode = "201", description = "Movimentação registrada. Com `aviso` PARCIAL, "
+					+ "o Bling confirmou o lançamento mas o histórico não foi gravado: `id` vem nulo e "
+					+ "não reenvie a movimentação.",
 					content = @Content(mediaType = "application/json",
-							examples = @ExampleObject(name = "entradaRegistrada",
-									value = """
-										{
-										  "id": 5,
-										  "tipo": "ENTRADA",
-										  "quantidade": 5,
-										  "quantidadeAntes": 10,
-										  "quantidadeDepois": 15,
-										  "motivo": null,
-										  "observacao": null,
-										  "documento": "NF 12345",
-										  "origem": "MANUAL",
-										  "dataMov": "2026-11-03T10:00:00",
-										  "produto": {
-										    "id": 7,
-										    "sku": "1020",
-										    "nome": "Parafuso sextavado 6 mm"
-										  },
-										  "usuario": {
-										    "id": 3,
-										    "nome": "Ronaldo"
-										  }
-										}
-										"""))),
-			@ApiResponse(responseCode = "400", description = "Payload inválido ou regra de campo violada",
+							examples = {
+									@ExampleObject(name = "entradaRegistrada",
+											value = """
+												{
+												  "id": 2,
+												  "tipo": "ENTRADA",
+												  "quantidade": 5,
+												  "quantidadeAntes": 2,
+												  "quantidadeDepois": 7,
+												  "motivo": null,
+												  "observacao": null,
+												  "documento": "NF 12345",
+												  "blingLancamentoId": 1,
+												  "dataMov": "2026-11-05T10:00:00",
+												  "produto": {
+												    "id": 6423817762,
+												    "sku": "000402",
+												    "nome": "Nível de Alumínio 60 cm"
+												  },
+												  "usuario": {
+												    "id": 3,
+												    "nome": "Ronaldo"
+												  }
+												}
+												"""),
+									@ExampleObject(name = "entradaComAviso",
+											value = """
+												{
+												  "id": null,
+												  "tipo": "ENTRADA",
+												  "quantidade": 5,
+												  "quantidadeAntes": 2,
+												  "quantidadeDepois": 7,
+												  "motivo": null,
+												  "observacao": null,
+												  "documento": "NF 12345",
+												  "blingLancamentoId": 1,
+												  "dataMov": "2026-11-05T10:00:00",
+												  "produto": {
+												    "id": 6423817762,
+												    "sku": "000402",
+												    "nome": "Nível de Alumínio 60 cm"
+												  },
+												  "usuario": {
+												    "id": 3,
+												    "nome": "Ronaldo"
+												  },
+												  "aviso": {
+												    "resultado": "PARCIAL",
+												    "mensagem": "Lançado no Bling, mas o histórico do Portal não foi gravado. Não registre de novo."
+												  }
+												}
+												""")
+							})),
+			@ApiResponse(responseCode = "400", description = "Payload inválido ou regra de campo violada. "
+					+ "Todos os campos inválidos vêm juntos. `resultado` NAO_APLICADO.",
 					content = @Content(mediaType = "application/json",
 							examples = @ExampleObject(name = "erroDeCampo",
 									value = """
@@ -58,18 +97,38 @@ public interface MovimentacaoApi {
 										      "campo": "quantidade",
 										      "mensagem": "Use um inteiro maior que zero."
 										    }
-										  ]
+										  ],
+										  "resultado": "NAO_APLICADO"
 										}
 										"""))),
-			@ApiResponse(responseCode = "404", description = "Produto ou usuário não encontrado"),
-			@ApiResponse(responseCode = "422", description = "Produto/usuário inativo ou saldo insuficiente",
+			@ApiResponse(responseCode = "404", description = "Produto ou usuário não encontrado. "
+					+ "`resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "422", description = "Produto/usuário inativo ou saldo insuficiente. "
+					+ "`resultado` NAO_APLICADO.",
 					content = @Content(mediaType = "application/json",
 							examples = @ExampleObject(name = "saldoInsuficiente",
 									value = """
 										{
 										  "status": 422,
-										  "mensagem": "Não dá para tirar 5 un.: a quantidade atual é 2 un.",
-										  "erros": []
+										  "mensagem": "Não dá para tirar 100 un.: a quantidade atual é 2 un.",
+										  "erros": [],
+										  "resultado": "NAO_APLICADO"
+										}
+										"""))),
+			@ApiResponse(responseCode = "429", description = "Cota do Bling atingida. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "502", description = "Falha de integração com o Bling. "
+					+ "`resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "503", description = "Bling indisponível (`resultado` NAO_APLICADO) "
+					+ "ou tempo esgotado depois do envio (`resultado` INCERTO, com `produtoId`).",
+					content = @Content(mediaType = "application/json",
+							examples = @ExampleObject(name = "lancamentoIncerto",
+									value = """
+										{
+										  "status": 503,
+										  "mensagem": "O Bling não confirmou o lançamento. Confira a quantidade antes de registrar de novo.",
+										  "erros": [],
+										  "resultado": "INCERTO",
+										  "produtoId": 6423817762
 										}
 										""")))
 	})
@@ -79,7 +138,7 @@ public interface MovimentacaoApi {
 					examples = @ExampleObject(name = "entrada",
 							value = """
 								{
-								  "produtoId": 7,
+								  "produtoId": 6423817762,
 								  "usuarioId": 3,
 								  "tipo": "ENTRADA",
 								  "quantidade": 5,
@@ -89,7 +148,30 @@ public interface MovimentacaoApi {
 								}
 								""")))
 	ResponseEntity<MovimentacaoResponseDto> criar(
-			MovimentacaoRequestDto dto);
+			MovimentacaoRequestDto dto,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = false,
+					description = "Usuário autor da requisição. Se informado, precisa ser igual a usuarioId.",
+					example = "3")
+			String usuarioCabecalho);
+
+	@Operation(summary = "Listar produtos movimentados",
+			description = "Produtos com pelo menos uma movimentação, em ordem de nome. "
+					+ "Alimenta o filtro de produto da tela de histórico.")
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "Lista de produtos movimentados",
+					content = @Content(mediaType = "application/json",
+							examples = @ExampleObject(name = "produtosMovimentados",
+									value = """
+										[
+										  {
+										    "id": 6423817762,
+										    "sku": "000402",
+										    "nome": "Nível de Alumínio 60 cm"
+										  }
+										]
+										""")))
+	})
+	ResponseEntity<List<ProdutoMovimentadoResponseDto>> listarProdutosMovimentados();
 
 	@Operation(summary = "Listar movimentações",
 			description = "Lista da mais recente para a mais antiga. Filtros opcionais: produtoId, "
@@ -98,28 +180,28 @@ public interface MovimentacaoApi {
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Lista de movimentações",
 					content = @Content(mediaType = "application/json",
-							examples = @ExampleObject(name = "saidaComSinal",
+							examples = @ExampleObject(name = "entradaDoSeed",
 									value = """
 										[
 										  {
-										    "id": 2,
-										    "tipo": "SAIDA",
-										    "quantidade": -1,
-										    "quantidadeAntes": 1,
-										    "quantidadeDepois": 0,
-										    "motivo": "AVARIA",
-										    "observacao": "Lâmina quebrada",
-										    "documento": null,
-										    "origem": "MANUAL",
-										    "dataMov": "2026-10-29T15:40:00",
+										    "id": 1,
+										    "tipo": "ENTRADA",
+										    "quantidade": 2,
+										    "quantidadeAntes": 0,
+										    "quantidadeDepois": 2,
+										    "motivo": null,
+										    "observacao": null,
+										    "documento": "NF 12345",
+										    "blingLancamentoId": null,
+										    "dataMov": "2026-10-28T09:12:00",
 										    "produto": {
-										      "id": 3,
-										      "sku": "1003",
-										      "nome": "Serrote"
+										      "id": 6423817762,
+										      "sku": "000402",
+										      "nome": "Nível de Alumínio 60 cm"
 										    },
 										    "usuario": {
-										      "id": 4,
-										      "nome": "Valdir"
+										      "id": 3,
+										      "nome": "Ronaldo"
 										    }
 										  }
 										]
@@ -141,17 +223,6 @@ public interface MovimentacaoApi {
 										""")))
 	})
 	ResponseEntity<List<MovimentacaoResponseDto>> listar(
-			@Parameter(description = "Filtra por produto", example = "7")
-			String produtoId,
-			@Parameter(description = "Filtra por usuário autor", example = "3")
-			String usuarioId,
-			@Parameter(description = "Filtra por tipo", example = "ENTRADA")
-			String tipo,
-			@Parameter(description = "Data inicial inclusiva (AAAA-MM-DD)", example = "2026-10-01")
-			String de,
-			@Parameter(description = "Data final inclusiva (AAAA-MM-DD)", example = "2026-10-31")
-			String ate,
-			@Parameter(description = "Máximo de itens retornados", example = "10")
-			String limite);
+			@ParameterObject MovimentacaoConsulta consulta);
 
 }

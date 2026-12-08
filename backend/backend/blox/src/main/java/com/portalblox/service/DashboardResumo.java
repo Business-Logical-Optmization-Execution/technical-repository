@@ -11,16 +11,18 @@ public class DashboardResumo {
 	private final long totalProdutosAtivos;
 	private final long produtosBaixoEstoque;
 	private final long produtosZerados;
+	private final long produtosNegativos;
 	private final long movimentacoesHoje;
 	private final List<EntradasSaidasDia> entradasSaidas7Dias;
 	private final List<ProdutoMovimentado> maisMovimentados;
 
 	public DashboardResumo(long totalProdutosAtivos, long produtosBaixoEstoque, long produtosZerados,
-			long movimentacoesHoje, List<EntradasSaidasDia> entradasSaidas7Dias,
+			long produtosNegativos, long movimentacoesHoje, List<EntradasSaidasDia> entradasSaidas7Dias,
 			List<ProdutoMovimentado> maisMovimentados) {
 		this.totalProdutosAtivos = totalProdutosAtivos;
 		this.produtosBaixoEstoque = produtosBaixoEstoque;
 		this.produtosZerados = produtosZerados;
+		this.produtosNegativos = produtosNegativos;
 		this.movimentacoesHoje = movimentacoesHoje;
 		this.entradasSaidas7Dias = entradasSaidas7Dias;
 		this.maisMovimentados = maisMovimentados;
@@ -31,6 +33,8 @@ public class DashboardResumo {
 	public long getProdutosBaixoEstoque() { return produtosBaixoEstoque; }
 
 	public long getProdutosZerados() { return produtosZerados; }
+
+	public long getProdutosNegativos() { return produtosNegativos; }
 
 	public long getMovimentacoesHoje() { return movimentacoesHoje; }
 
@@ -60,19 +64,19 @@ public class DashboardResumo {
 
 	public static class ProdutoMovimentado {
 
-		private final Integer id;
+		private final Long id;
 		private final String sku;
 		private final String nome;
 		private final long totalMovimentado;
 
-		public ProdutoMovimentado(Integer id, String sku, String nome, long totalMovimentado) {
+		public ProdutoMovimentado(Long id, String sku, String nome, long totalMovimentado) {
 			this.id = id;
 			this.sku = sku;
 			this.nome = nome;
 			this.totalMovimentado = totalMovimentado;
 		}
 
-		public Integer getId() { return id; }
+		public Long getId() { return id; }
 
 		public String getSku() { return sku; }
 

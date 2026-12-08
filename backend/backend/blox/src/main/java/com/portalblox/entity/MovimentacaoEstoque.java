@@ -24,9 +24,16 @@ public class MovimentacaoEstoque {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer id;
 
-	@ManyToOne(optional = false)
-	@JoinColumn(name = "produto_id", nullable = false)
-	private Produto produto;
+	// ID do produto no Bling, sem chave estrangeira: o produto nao existe no banco local.
+	@Column(name = "produto_id", nullable = false)
+	private Long produtoId;
+
+	// Copia do codigo e do nome no momento da operacao.
+	@Column(name = "produto_sku", nullable = false, length = 60)
+	private String produtoSku;
+
+	@Column(name = "produto_nome", nullable = false, length = 150)
+	private String produtoNome;
 
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "usuario_id", nullable = false)
@@ -60,17 +67,9 @@ public class MovimentacaoEstoque {
 	@Column(length = 120)
 	private String documento;
 
-	@Column(length = 255)
-	private String justificativa;
-
-	@Enumerated(EnumType.STRING)
-	@JdbcTypeCode(SqlTypes.VARCHAR)
-	@Column(nullable = false, length = 20)
-	private OrigemMovimentacao origem;
-
-	@ManyToOne
-	@JoinColumn(name = "estorno_de_id")
-	private MovimentacaoEstoque estornoDe;
+	// ID do lancamento no Bling, quando houver.
+	@Column(name = "bling_lancamento_id")
+	private Long blingLancamentoId;
 
 	@Column(nullable = false)
 	private LocalDateTime criadoEm;
@@ -78,22 +77,20 @@ public class MovimentacaoEstoque {
 	protected MovimentacaoEstoque() {
 	}
 
-	public MovimentacaoEstoque(Produto produto, Usuario usuario, TipoMovimentacao tipo,
-			Integer quantidade, Integer variacao, Integer quantidadeAntes, Integer quantidadeDepois,
-			MotivoMovimentacao motivo, String observacao, String documento,
-			OrigemMovimentacao origem) {
-		this.produto = produto;
-		this.usuario = usuario;
-		this.tipo = tipo;
-		this.quantidade = quantidade;
-		this.variacao = variacao;
-		this.quantidadeAntes = quantidadeAntes;
-		this.quantidadeDepois = quantidadeDepois;
-		this.motivo = motivo;
-		this.observacao = observacao;
-		this.documento = documento;
-		this.justificativa = null;
-		this.origem = origem;
+	public MovimentacaoEstoque(DadosMovimentacao dados) {
+		this.produtoId = dados.produto().id();
+		this.produtoSku = dados.produto().sku();
+		this.produtoNome = dados.produto().nome();
+		this.usuario = dados.usuario();
+		this.tipo = dados.tipo();
+		this.quantidade = dados.quantidade();
+		this.variacao = dados.saldo().variacao();
+		this.quantidadeAntes = dados.saldo().antes();
+		this.quantidadeDepois = dados.saldo().depois();
+		this.motivo = dados.motivo();
+		this.observacao = dados.observacao();
+		this.documento = dados.documento();
+		this.blingLancamentoId = dados.blingLancamentoId();
 	}
 
 	@PrePersist
@@ -104,7 +101,11 @@ public class MovimentacaoEstoque {
 
 	public Integer getId() { return id; }
 
-	public Produto getProduto() { return produto; }
+	public Long getProdutoId() { return produtoId; }
+
+	public String getProdutoSku() { return produtoSku; }
+
+	public String getProdutoNome() { return produtoNome; }
 
 	public Usuario getUsuario() { return usuario; }
 
@@ -124,11 +125,7 @@ public class MovimentacaoEstoque {
 
 	public String getDocumento() { return documento; }
 
-	public String getJustificativa() { return justificativa; }
-
-	public OrigemMovimentacao getOrigem() { return origem; }
-
-	public MovimentacaoEstoque getEstornoDe() { return estornoDe; }
+	public Long getBlingLancamentoId() { return blingLancamentoId; }
 
 	public LocalDateTime getCriadoEm() { return criadoEm; }
 

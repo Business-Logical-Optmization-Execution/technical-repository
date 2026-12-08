@@ -7,7 +7,13 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 public class ProdutoJaInativoException extends RuntimeException {
 
 	public ProdutoJaInativoException() {
-		super("Produto já está inativo.");
+		this(null);
+	}
+
+	public ProdutoJaInativoException(String nome) {
+		super(nome == null || nome.isBlank()
+				? "Produto já está inativo."
+				: nome + " já está inativa.");
 	}
 
 }

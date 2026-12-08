@@ -6,6 +6,15 @@ export function SeloSituacao({ produto, mostrarNome = false }) {
 
     const situacao = calcularSituacao(produto);
 
+    if (situacao === 'NEGATIVO') {
+        return (
+            <Selo variante="erro" icone={TriangleAlert}>
+                {mostrarNome ? 'Negativo' : '−' + Math.abs(produto.quantidade) + ' un.'}
+                {!mostrarNome && <span className="visualmente-oculto"> (estoque negativo)</span>}
+            </Selo>
+        )
+    }
+
     if (situacao === 'ZERADO') {
         return (
             <Selo variante="erro">

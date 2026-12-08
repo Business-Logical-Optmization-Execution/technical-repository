@@ -11,3 +11,9 @@ export function criarMovimentacao(dados) {
     return http.post('/movimentacoes', dados).then((r) => r.data);
 
 }
+
+export function listarProdutosMovimentados() {
+
+    return http.get('/movimentacoes/produtos').then((r) => r.data);
+
+}

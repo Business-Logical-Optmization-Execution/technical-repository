@@ -6,9 +6,9 @@ import jakarta.validation.constraints.Size;
 
 public class AvisoFaltaRequestDto {
 
-	@Schema(example = "1")
+	@Schema(description = "ID do produto no Bling", example = "6423817762")
 	@NotNull(message = "Informe o produto.")
-	private Integer produtoId;
+	private Long produtoId;
 
 	@Schema(example = "3")
 	@NotNull(message = "Informe o usuário.")
@@ -18,9 +18,9 @@ public class AvisoFaltaRequestDto {
 	@Size(max = 255, message = "A observação deve ter no máximo 255 caracteres.")
 	private String observacao;
 
-	public Integer getProdutoId() { return produtoId; }
+	public Long getProdutoId() { return produtoId; }
 
-	public void setProdutoId(Integer produtoId) { this.produtoId = produtoId; }
+	public void setProdutoId(Long produtoId) { this.produtoId = produtoId; }
 
 	public Integer getUsuarioId() { return usuarioId; }
 

@@ -24,6 +24,26 @@ services:
     # ports:
     #   - "3307:3306"
 
+  bling-mock:
+    build: ./mock-bling-api
+    image: blox-bling-mock
+    environment:
+      # O token aceito pelo mock é o mesmo que o backend envia (BLING_API_TOKEN).
+      BLING_MOCK_TOKEN: ${BLING_API_TOKEN:-bling-test-token}
+    volumes:
+      - bling-data:/data
+    ports:
+      # Publicado só para depuração (curl, Postman); o backend usa http://bling-mock:3002/Api/v3.
+      - "3002:3002"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3002/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - blox-net
+
   backend:
     build: ./backend/backend/blox
     image: blox-backend
@@ -31,12 +51,16 @@ services:
       DB_URL: ${DB_URL:-jdbc:mysql://db:3306/controle_estoque}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
+      BLING_API_URL: ${BLING_API_URL:-http://bling-mock:3002/Api/v3}
+      BLING_API_TOKEN: ${BLING_API_TOKEN:-bling-test-token}
       # Datas da API e o "hoje" do dashboard no horario local da loja
       TZ: America/Sao_Paulo
     ports:
       - "8080:8080"
     depends_on:
       db:
+        condition: service_healthy
+      bling-mock:
         condition: service_healthy
     restart: unless-stopped
     networks:
@@ -58,6 +82,7 @@ services:
 
 volumes:
   db-data:
+  bling-data:
 
 networks:
   blox-net:

@@ -10,6 +10,7 @@ public class DashboardMapper {
 		dto.setTotalProdutosAtivos(resumo.getTotalProdutosAtivos());
 		dto.setProdutosBaixoEstoque(resumo.getProdutosBaixoEstoque());
 		dto.setProdutosZerados(resumo.getProdutosZerados());
+		dto.setProdutosNegativos(resumo.getProdutosNegativos());
 		dto.setMovimentacoesHoje(resumo.getMovimentacoesHoje());
 		dto.setEntradasSaidas7Dias(resumo.getEntradasSaidas7Dias().stream()
 				.map(DashboardMapper::toResponseDto)

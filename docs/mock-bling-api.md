@@ -1,13 +1,15 @@
-# Mock local da API de Produtos do Bling v3
+# Mock local da API do Bling v3: Produtos, Depósitos e Estoques
 
-Serviço isolado que simula as nove operações da tag `Produtos` do Bling v3 para o
-Portal Óttimos. O Portal troca apenas a URL base e as credenciais; nenhuma rota do
+Serviço isolado que simula as nove operações da tag `Produtos`, as quatro de
+`Depósitos` e as quatro de `Estoques` do Bling v3 para o Portal Óttimos. O Portal troca apenas a URL base e as credenciais; nenhuma rota do
 backend ou do frontend do Portal precisa mudar.
 
 - Pacote: `technical-repository/mock-bling-api/`
 - Base padrão: `http://127.0.0.1:3002/Api/v3`
 - Persistência: `db.json` (JSON Server 0.17.4)
-- Contrato de referência: `technical-repository/tests/contract/bling-produtos/`
+- Contratos de referência: `technical-repository/tests/contract/bling-produtos/` e
+  `technical-repository/tests/contract/bling-estoques/`
+- Docker: serviço `bling-mock` do compose da raiz (`http://bling-mock:3002/Api/v3` na rede interna)
 
 ## Requisitos
 
@@ -191,30 +193,30 @@ Esse fluxo confirma:
 
 - cadastro de produto simples no formato esperado da V1;
 - retorno de `data.id` no `POST`;
-- altera��o de pre�o por `PATCH` no mesmo ID;
+- alteração de preço por `PATCH` no mesmo ID;
 - busca do mesmo item em `GET /produtos?tipo=PS&filtroSaldoEstoque=0`.
 
-## Exce��o `duns` na conta simulada
+## Exceção `duns` na conta simulada
 
-Na V1, a conta simulada est� sem Checkin de Recebimentos. Por isso:
+Na V1, a conta simulada está sem Checkin de Recebimentos. Por isso:
 
-- `POST`, `PUT` e `PATCH` ignoram `duns` (omitido, `null`, `[]` ou lista v�lida);
-- os demais campos v�lidos continuam sendo processados normalmente;
+- `POST`, `PUT` e `PATCH` ignoram `duns` (omitido, `null`, `[]` ou lista válida);
+- os demais campos válidos continuam sendo processados normalmente;
 - o detalhe (`GET /produtos/{idProduto}`) sempre devolve `duns: []`;
-- a lista (`GET /produtos`) n�o exp�e o campo `duns`.
+- a lista (`GET /produtos`) não expõe o campo `duns`.
 
-## Sucesso parcial em opera��es em lote
+## Sucesso parcial em operações em lote
 
-As opera��es de lote de Produtos da V1 s�o:
+As operações de lote de Produtos da V1 são:
 
 - `DELETE /Api/v3/produtos?idsProdutos[]=...` (IDs na **query**);
 - `POST /Api/v3/produtos/situacoes` com `idsProdutos` + `situacao` no **corpo**.
 
-Resultados poss�veis:
+Resultados possíveis:
 
-- `204` sem corpo: todos os IDs v�lidos foram aplicados;
+- `204` sem corpo: todos os IDs válidos foram aplicados;
 - `200` com `data.alertas`: sucesso parcial (alguns IDs aplicados, outros rejeitados);
-- `400` com `error`: entrada inv�lida, sem muta��o.
+- `400` com `error`: entrada inválida, sem mutação.
 
 Exemplo de sucesso parcial:
 
@@ -226,8 +228,8 @@ Exemplo de sucesso parcial:
         "id": 999999,
         "error": {
           "type": "RESOURCE_NOT_FOUND",
-          "message": "Produto n�o encontrado",
-          "description": "O produto 999999 n�o existe ou j� foi exclu�do para exclus�o."
+          "message": "Produto não encontrado",
+          "description": "O produto 999999 não existe ou já foi excluído para exclusão."
         }
       }
     ]
@@ -235,15 +237,47 @@ Exemplo de sucesso parcial:
 }
 ```
 
-Como consultar exclu�dos ap�s remo��o/situa��o `E`:
+Como consultar excluídos após remoção/situação `E`:
 
-- `criterio=4`: somente exclu�dos;
-- `criterio=5`: todos (inclui exclu�dos, respeitando os demais filtros).
+- `criterio=4`: somente excluídos;
+- `criterio=5`: todos (inclui excluídos, respeitando os demais filtros).
 
-Conven��es locais da V1 (pendentes de homologa��o em conta real):
+Convenções locais da V1 (pendentes de homologação em conta real):
 
-- o resumo de exclu�dos mant�m a �ltima situa��o `A`/`I`;
-- `GET /produtos/{idProduto}` retorna `404` para item exclu�do.
+- o resumo de excluídos mantém a última situação `A`/`I`;
+- `GET /produtos/{idProduto}` retorna `404` para item excluído.
+## Depósitos e Estoques
+
+O saldo de cada produto é por depósito. O Portal movimenta o depósito marcado como
+padrão (`padrao: true` em `GET /depositos`); no seed, é o depósito `1`, "Depósito Geral".
+
+| Operação | Uso no Portal |
+| --- | --- |
+| `GET /depositos` | Descobrir o depósito padrão. Por padrão, lista só os ativos (`situacao=1`). |
+| `GET /estoques/saldos/{idDeposito}` | Ler o saldo físico de até 100 produtos por chamada (`idsProdutos[]` é obrigatório). |
+| `POST /estoques` | Entrada (`E`), saída (`S`) ou ajuste por contagem (`B`, balanço). |
+| `POST /depositos`, `PUT /depositos/{id}`, `GET /depositos/{id}`, `GET /estoques/saldos`, `PUT /estoques/{id}` | Simulados para cobrir as tags inteiras; o Portal não usa na V1. |
+
+**Atenção ao filtro de saldo:** como na listagem de produtos, `filtroSaldoEstoque`
+tem padrão `1` (só saldo positivo). Para ler o saldo de qualquer produto, consulte com
+`filtroSaldoEstoque=1` e com `filtroSaldoEstoque=2`; o que não vier em nenhuma das
+duas tem saldo 0.
+
+```powershell
+# entrada de 5 unidades do Nível de Alumínio no depósito padrão
+curl.exe -X POST -H "Authorization: Bearer bling-test-token" -H "Content-Type: application/json" `
+  -d '{\"produto\":{\"id\":6423817762},\"deposito\":{\"id\":1},\"operacao\":\"E\",\"quantidade\":5,\"observacoes\":\"Portal Óttimos · Ronaldo\"}' `
+  http://127.0.0.1:3002/Api/v3/estoques
+# → 201 {"data":{"id":1}}
+
+curl.exe -H "Authorization: Bearer bling-test-token" `
+  "http://127.0.0.1:3002/Api/v3/estoques/saldos/1?idsProdutos[]=6423817762"
+# → 200 {"data":[{"produto":{"id":6423817762,"codigo":"000402"},"saldoFisicoTotal":7,"saldoVirtualTotal":7}]}
+```
+
+As regras, os erros e as hipóteses locais estão no README do pacote, nas seções
+"Regras da V1" e "Limitações e pendências".
+
 ## Testes
 
 ```powershell

@@ -1,144 +1,163 @@
+
 package com.portalblox.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
-import java.util.List;
 
+@Schema(name = "Produto", description = "Produto do catálogo do Bling (A.4)")
 public class ProdutoResponseDto {
 
-	private Integer id;
-
+	private Long id;
 	private String sku;
-
 	private String nome;
-
-	private BigDecimal peso;
-
-	private String tamanho;
-
-	private String descricao;
-
 	private BigDecimal preco;
-
+	private String descricao;
 	private String marca;
-
+	private String unidade;
 	private String fotoUrl;
-
+	private String localizacao;
 	private Integer estoqueMinimo;
-
 	private Integer estoqueMinimoEfetivo;
-
 	private Integer quantidade;
-
 	private Boolean ativo;
 
-	private CategoriaResponseDto categoria;
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	private AvisoResponseDto aviso;
 
-	private FornecedorResumoResponseDto fornecedor;
-
-	private List<String> localizacoes;
-
-	public static class CategoriaResponseDto {
-
-		private Integer id;
-
-		private String nome;
-
-		public Integer getId() { return id; }
-
-		public void setId(Integer id) { this.id = id; }
-
-		public String getNome() { return nome; }
-
-		public void setNome(String nome) { this.nome = nome; }
-
+	public Long getId() {
+		return id;
 	}
 
-	public static class FornecedorResumoResponseDto {
-
-		private Integer id;
-
-		private String nome;
-
-		private String cnpj;
-
-		public Integer getId() { return id; }
-
-		public void setId(Integer id) { this.id = id; }
-
-		public String getNome() { return nome; }
-
-		public void setNome(String nome) { this.nome = nome; }
-
-		public String getCnpj() { return cnpj; }
-
-		public void setCnpj(String cnpj) { this.cnpj = cnpj; }
-
+	public void setId(Long id) {
+		this.id = id;
 	}
 
-	public Integer getId() { return id; }
+	public String getSku() {
+		return sku;
+	}
 
-	public void setId(Integer id) { this.id = id; }
+	public void setSku(String sku) {
+		this.sku = sku;
+	}
 
-	public String getSku() { return sku; }
+	public String getNome() {
+		return nome;
+	}
 
-	public void setSku(String sku) { this.sku = sku; }
+	public void setNome(String nome) {
+		this.nome = nome;
+	}
 
-	public String getNome() { return nome; }
+	public BigDecimal getPreco() {
+		return preco;
+	}
 
-	public void setNome(String nome) { this.nome = nome; }
+	public void setPreco(BigDecimal preco) {
+		this.preco = preco;
+	}
 
-	public BigDecimal getPeso() { return peso; }
+	public String getDescricao() {
+		return descricao;
+	}
 
-	public void setPeso(BigDecimal peso) { this.peso = peso; }
+	public void setDescricao(String descricao) {
+		this.descricao = descricao;
+	}
 
-	public String getTamanho() { return tamanho; }
+	public String getMarca() {
+		return marca;
+	}
 
-	public void setTamanho(String tamanho) { this.tamanho = tamanho; }
+	public void setMarca(String marca) {
+		this.marca = marca;
+	}
 
-	public String getDescricao() { return descricao; }
+	public String getUnidade() {
+		return unidade;
+	}
 
-	public void setDescricao(String descricao) { this.descricao = descricao; }
+	public void setUnidade(String unidade) {
+		this.unidade = unidade;
+	}
 
-	public BigDecimal getPreco() { return preco; }
+	public String getFotoUrl() {
+		return fotoUrl;
+	}
 
-	public void setPreco(BigDecimal preco) { this.preco = preco; }
+	public void setFotoUrl(String fotoUrl) {
+		this.fotoUrl = fotoUrl;
+	}
 
-	public String getMarca() { return marca; }
+	public String getLocalizacao() {
+		return localizacao;
+	}
 
-	public void setMarca(String marca) { this.marca = marca; }
+	public void setLocalizacao(String localizacao) {
+		this.localizacao = localizacao;
+	}
 
-	public String getFotoUrl() { return fotoUrl; }
+	public Integer getEstoqueMinimo() {
+		return estoqueMinimo;
+	}
 
-	public void setFotoUrl(String fotoUrl) { this.fotoUrl = fotoUrl; }
+	public void setEstoqueMinimo(Integer estoqueMinimo) {
+		this.estoqueMinimo = estoqueMinimo;
+	}
 
-	public Integer getEstoqueMinimo() { return estoqueMinimo; }
-
-	public void setEstoqueMinimo(Integer estoqueMinimo) { this.estoqueMinimo = estoqueMinimo; }
-
-	public Integer getEstoqueMinimoEfetivo() { return estoqueMinimoEfetivo; }
+	public Integer getEstoqueMinimoEfetivo() {
+		return estoqueMinimoEfetivo;
+	}
 
 	public void setEstoqueMinimoEfetivo(Integer estoqueMinimoEfetivo) {
 		this.estoqueMinimoEfetivo = estoqueMinimoEfetivo;
 	}
 
-	public Integer getQuantidade() { return quantidade; }
+	public Integer getQuantidade() {
+		return quantidade;
+	}
 
-	public void setQuantidade(Integer quantidade) { this.quantidade = quantidade; }
+	public void setQuantidade(Integer quantidade) {
+		this.quantidade = quantidade;
+	}
 
-	public Boolean getAtivo() { return ativo; }
+	public Boolean getAtivo() {
+		return ativo;
+	}
 
-	public void setAtivo(Boolean ativo) { this.ativo = ativo; }
+	public void setAtivo(Boolean ativo) {
+		this.ativo = ativo;
+	}
 
-	public CategoriaResponseDto getCategoria() { return categoria; }
+	public AvisoResponseDto getAviso() {
+		return aviso;
+	}
 
-	public void setCategoria(CategoriaResponseDto categoria) { this.categoria = categoria; }
+	public void setAviso(AvisoResponseDto aviso) {
+		this.aviso = aviso;
+	}
 
-	public FornecedorResumoResponseDto getFornecedor() { return fornecedor; }
+	@Schema(name = "AvisoEscrita", description = "Aviso de escrita confirmada com passo local incompleto (A.1)")
+	public static class AvisoResponseDto {
 
-	public void setFornecedor(FornecedorResumoResponseDto fornecedor) { this.fornecedor = fornecedor; }
+		private ResultadoEscrita resultado;
+		private String mensagem;
 
-	public List<String> getLocalizacoes() { return localizacoes; }
+		public AvisoResponseDto() {
+		}
 
-	public void setLocalizacoes(List<String> localizacoes) { this.localizacoes = localizacoes; }
+		public AvisoResponseDto(ResultadoEscrita resultado, String mensagem) {
+			this.resultado = resultado;
+			this.mensagem = mensagem;
+		}
 
+		public ResultadoEscrita getResultado() { return resultado; }
+
+		public void setResultado(ResultadoEscrita resultado) { this.resultado = resultado; }
+
+		public String getMensagem() { return mensagem; }
+
+		public void setMensagem(String mensagem) { this.mensagem = mensagem; }
+
+	}
 }

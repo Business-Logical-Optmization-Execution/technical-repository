@@ -43,3 +43,18 @@ export function notFound(description = 'O produto informado não existe ou foi e
     description,
   });
 }
+
+// Variantes genéricas para os recursos além de Produtos (depósitos, estoques).
+
+export function resourceNotFound(message, description) {
+  return new ApiProblem(404, { type: 'RESOURCE_NOT_FOUND', message, description });
+}
+
+export function requiredField(name, context) {
+  return new ApiProblem(400, {
+    type: 'MISSING_REQUIRED_FIELD_ERROR',
+    message: `Campo obrigatório ausente: ${name}`,
+    description: `O campo ${name} é obrigatório ${context}.`,
+    fields: [{ code: 400, msg: 'Campo obrigatório', element: name }],
+  });
+}

@@ -1,8 +1,8 @@
 package com.portalblox.dto;
 
 import com.portalblox.entity.MotivoMovimentacao;
-import com.portalblox.entity.OrigemMovimentacao;
 import com.portalblox.entity.TipoMovimentacao;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
@@ -16,13 +16,13 @@ public class MovimentacaoResponseDto {
 	@Schema(description = "Tipo da movimentação", example = "ENTRADA")
 	private TipoMovimentacao tipo;
 
-	@Schema(description = "Variação assinada do saldo", example = "10")
+	@Schema(description = "Variação assinada do saldo", example = "2")
 	private Integer quantidade;
 
 	@Schema(description = "Saldo antes da movimentação", example = "0")
 	private Integer quantidadeAntes;
 
-	@Schema(description = "Saldo depois da movimentação", example = "10")
+	@Schema(description = "Saldo depois da movimentação", example = "2")
 	private Integer quantidadeDepois;
 
 	@Schema(description = "Motivo informado, quando houver", example = "AVARIA")
@@ -34,9 +34,6 @@ public class MovimentacaoResponseDto {
 	@Schema(description = "Documento de referência", example = "NF 12345")
 	private String documento;
 
-	@Schema(description = "Origem da movimentação", example = "MANUAL")
-	private OrigemMovimentacao origem;
-
 	@Schema(description = "Data e hora da movimentação", example = "2026-10-28T09:12:00")
 	private LocalDateTime dataMov;
 
@@ -44,17 +41,48 @@ public class MovimentacaoResponseDto {
 
 	private UsuarioResumoResponseDto usuario;
 
+	@Schema(description = "Identificador do lançamento no Bling", example = "1")
+	private Long blingLancamentoId;
+
+	@Schema(description = "Aviso sobre a escrita, quando houver")
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	private AvisoResponseDto aviso;
+
+	public static class AvisoResponseDto {
+
+		private ResultadoEscrita resultado;
+
+		private String mensagem;
+
+		public ResultadoEscrita getResultado() { return resultado; }
+
+		public void setResultado(ResultadoEscrita resultado) { this.resultado = resultado; }
+
+		public String getMensagem() { return mensagem; }
+
+		public void setMensagem(String mensagem) { this.mensagem = mensagem; }
+
+	}
+
+	public Long getBlingLancamentoId() { return blingLancamentoId; }
+
+	public void setBlingLancamentoId(Long blingLancamentoId) { this.blingLancamentoId = blingLancamentoId; }
+
+	public AvisoResponseDto getAviso() { return aviso; }
+
+	public void setAviso(AvisoResponseDto aviso) { this.aviso = aviso; }
+
 	public static class ProdutoResumoResponseDto {
 
-		private Integer id;
+		private Long id;
 
 		private String sku;
 
 		private String nome;
 
-		public Integer getId() { return id; }
+		public Long getId() { return id; }
 
-		public void setId(Integer id) { this.id = id; }
+		public void setId(Long id) { this.id = id; }
 
 		public String getSku() { return sku; }
 
@@ -113,10 +141,6 @@ public class MovimentacaoResponseDto {
 	public String getDocumento() { return documento; }
 
 	public void setDocumento(String documento) { this.documento = documento; }
-
-	public OrigemMovimentacao getOrigem() { return origem; }
-
-	public void setOrigem(OrigemMovimentacao origem) { this.origem = origem; }
 
 	public LocalDateTime getDataMov() { return dataMov; }
 

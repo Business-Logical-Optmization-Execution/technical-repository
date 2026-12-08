@@ -1,12 +1,11 @@
 package com.portalblox.controller.docs;
 
 import com.portalblox.dto.ProdutoAtualizacaoRequestDto;
-import com.portalblox.dto.ProdutoQuantidadeRequestDto;
 import com.portalblox.dto.ProdutoRequestDto;
 import com.portalblox.dto.ProdutoResponseDto;
-import com.portalblox.entity.Produto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -15,273 +14,228 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 
-@Tag(name = "Produtos", description = "Gestão de produtos do estoque: cadastro, consulta, listagem, "
-		+ "atualização cadastral, ajuste auditado de quantidade e inativação lógica")
+@Tag(name = "Produtos", description = "Catálogo do Bling: consulta, cadastro, edição e inativação")
 public interface ProdutoApi {
 
 	@Operation(summary = "Listar produtos",
-			description = "Retorna somente produtos ativos por padrão; use ?incluirInativos=true "
-					+ "para incluir também os inativos (RN-04).")
+			description = "Retorna uma página do catálogo do Bling. Por padrão lista somente produtos "
+					+ "ativos; aceita busca por termo, situação, página e limite.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Lista de produtos retornada",
 					content = @Content(mediaType = "application/json",
-							examples = @ExampleObject(name = "produtoComMinimoProprio",
+							examples = @ExampleObject(name = "produtoDaPagina",
 									value = """
 										[
 										  {
-										    "id": 1,
-										    "sku": "1001",
-										    "nome": "Martelo",
-										    "peso": null,
-										    "tamanho": null,
-										    "descricao": "Martelo de unha 27 mm, cabo de madeira.",
-										    "preco": 34.90,
-										    "marca": null,
+										    "id": 6423817762,
+										    "sku": "000402",
+										    "nome": "Nível de Alumínio 60 cm",
+										    "preco": 49.9,
+										    "descricao": "Nível com três bolhas",
+										    "marca": "Ferragens Óttimos",
+										    "unidade": "UN",
 										    "fotoUrl": null,
-										    "estoqueMinimo": 10,
-										    "estoqueMinimoEfetivo": 10,
+										    "localizacao": "D2",
+										    "estoqueMinimo": 3,
+										    "estoqueMinimoEfetivo": 3,
 										    "quantidade": 2,
-										    "ativo": true,
-										    "categoria": {
-										      "id": 1,
-										      "nome": "Ferragens"
-										    },
-										    "fornecedor": {
-										      "id": 1,
-										      "nome": "Ferragens Silva",
-										      "cnpj": "11222333000181"
-										    },
-										    "localizacoes": ["C3-P2"]
+										    "ativo": true
 										  }
 										]
-										""")))
+										"""))),
+			@ApiResponse(responseCode = "400", description = "Filtros inválidos"),
+			@ApiResponse(responseCode = "429", description = "O Bling atingiu o limite de requisições"),
+			@ApiResponse(responseCode = "502", description = "A integração com o Bling não está configurada corretamente"),
+			@ApiResponse(responseCode = "503", description = "Não foi possível falar com o Bling")
 	})
 	ResponseEntity<List<ProdutoResponseDto>> listar(
-			@Parameter(description = "Inclui os registros inativos", example = "false")
-			boolean incluirInativos);
+			@Parameter(description = "Busca por nome, SKU ou localização", example = "broca")
+			String termo,
+			@Parameter(description = "Situação do produto", example = "ATIVOS")
+			String situacao,
+			@Parameter(description = "Página a partir de 1", example = "1")
+			Integer pagina,
+			@Parameter(description = "Itens por página, de 1 a 100", example = "25")
+			Integer limite);
 
 	@Operation(summary = "Buscar produto por id",
-			description = "Retorna o produto com sua categoria, fornecedor e localizações. "
-					+ "O saldo é global e aparece uma única vez em `quantidade`.")
+			description = "Retorna o produto do Bling, inclusive quando estiver inativo.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Produto encontrado",
 					content = @Content(mediaType = "application/json",
 							examples = @ExampleObject(name = "produtoSemMinimoProprio",
 									value = """
 										{
-										  "id": 2,
-										  "sku": "1002",
-										  "nome": "Chave de fenda",
-										  "peso": null,
-										  "tamanho": null,
-										  "descricao": null,
-										  "preco": 12.50,
-										  "marca": null,
+										  "id": 6423817762,
+										  "sku": "000402",
+										  "nome": "Nível de Alumínio 60 cm",
+										  "preco": 49.9,
+										  "descricao": "Nível com três bolhas",
+										  "marca": "Ferragens Óttimos",
+										  "unidade": "UN",
 										  "fotoUrl": null,
-										  "estoqueMinimo": null,
-										  "estoqueMinimoEfetivo": 5,
+										  "localizacao": "D2",
+										  "estoqueMinimo": 3,
+										  "estoqueMinimoEfetivo": 3,
 										  "quantidade": 2,
-										  "ativo": true,
-										  "categoria": {
-										    "id": 1,
-										    "nome": "Ferragens"
-										  },
-										  "fornecedor": {
-										    "id": 2,
-										    "nome": "Distribuidora Central",
-										    "cnpj": "22333444000172"
-										  },
-										  "localizacoes": ["C3-P2"]
+										  "ativo": true
 										}
 										"""))),
-			@ApiResponse(responseCode = "404", description = "Produto não encontrado")
+			@ApiResponse(responseCode = "404", description = "Produto não encontrado"),
+			@ApiResponse(responseCode = "429", description = "O Bling atingiu o limite de requisições"),
+			@ApiResponse(responseCode = "502", description = "A integração com o Bling não está configurada corretamente"),
+			@ApiResponse(responseCode = "503", description = "Não foi possível falar com o Bling")
 	})
 	ResponseEntity<ProdutoResponseDto> buscarPorId(
-			@Parameter(description = "Identificador do produto", example = "1") Integer id);
+			@Parameter(description = "Identificador do produto no Bling", example = "6423817762")
+			Long id);
 
 	@Operation(summary = "Cadastrar produto",
-			description = "Cria o produto com categoria única, fornecedor opcional, localizações livres, "
-					+ "`fotoUrl` e `estoqueMinimo` opcionais. `usuarioId` é obrigatório mesmo com quantidade "
-					+ "zero. Quando a quantidade inicial é maior que zero, registra uma movimentação "
-					+ "SALDO_INICIAL com observação fixa.")
+			description = "Confere o SKU nos três filtros de saldo, cria no Bling como produto simples "
+					+ "ativo e, quando `quantidadeInicial` é maior que zero, lança um balanço e registra "
+					+ "o SALDO_INICIAL. Exige X-Usuario-Id. Se o balanço falhar, responde 201 com `aviso` "
+					+ "PARCIAL e não repete o cadastro; tempo esgotado depois do envio é 503 INCERTO com o `sku`.")
 	@ApiResponses({
-			@ApiResponse(responseCode = "201", description = "Produto criado",
+			@ApiResponse(responseCode = "201", description = "Produto criado (com `aviso` quando o saldo inicial não foi lançado ou confirmado)",
 					content = @Content(mediaType = "application/json",
-							examples = @ExampleObject(name = "produtoCriado",
+							examples = {
+									@ExampleObject(name = "produtoCriado",
+											value = """
+												{
+												  "id": 6423817770,
+												  "sku": "000403",
+												  "nome": "Trena 3 m",
+												  "preco": 24.9,
+												  "descricao": "Trena com trava",
+												  "marca": "Ferragens Óttimos",
+												  "unidade": "UN",
+												  "fotoUrl": null,
+												  "localizacao": "D3",
+												  "estoqueMinimo": null,
+												  "estoqueMinimoEfetivo": 5,
+												  "quantidade": 4,
+												  "ativo": true
+												}
+												"""),
+									@ExampleObject(name = "cadastroParcial",
+											value = """
+												{
+												  "id": 6423817770,
+												  "sku": "000403",
+												  "nome": "Trena 3 m",
+												  "quantidade": 0,
+												  "ativo": true,
+												  "aviso": {
+												    "resultado": "PARCIAL",
+												    "mensagem": "Produto cadastrado; saldo inicial não lançado."
+												  }
+												}
+												""")})),
+			@ApiResponse(responseCode = "400", description = "Payload inválido, X-Usuario-Id ausente ou de usuário inexistente. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "409", description = "SKU já cadastrado. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "422", description = "Autor da ação inativo. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "429", description = "Cota do Bling atingida. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "502", description = "Falha de integração com o Bling. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "503", description = "Bling indisponível (`NAO_APLICADO`) ou sem confirmação do cadastro (`INCERTO`, com `sku`).",
+					content = @Content(mediaType = "application/json",
+							examples = @ExampleObject(name = "cadastroIncerto",
 									value = """
 										{
-										  "id": 13,
-										  "sku": "3001",
-										  "nome": "Martelo de bola",
-										  "peso": null,
-										  "tamanho": null,
-										  "descricao": "Cabo de madeira.",
-										  "preco": 27.5,
-										  "marca": null,
-										  "fotoUrl": "https://exemplo.com/martelo.jpg",
-										  "estoqueMinimo": 2,
-										  "estoqueMinimoEfetivo": 2,
-										  "quantidade": 4,
-										  "ativo": true,
-										  "categoria": {
-										    "id": 1,
-										    "nome": "Ferragens"
-										  },
-										  "fornecedor": null,
-										  "localizacoes": ["C3-P2"]
+										  "status": 503,
+										  "mensagem": "O Bling não confirmou o cadastro. Confira o código antes de cadastrar de novo.",
+										  "erros": [],
+										  "resultado": "INCERTO",
+										  "sku": "000403"
 										}
-										"""))),
-			@ApiResponse(responseCode = "400", description = "Payload inválido ou localização duplicada"),
-			@ApiResponse(responseCode = "404", description = "Categoria, fornecedor ou usuário inexistente"),
-			@ApiResponse(responseCode = "409", description = "SKU já cadastrado"),
-			@ApiResponse(responseCode = "422", description = "Fornecedor ou usuário inativo")
-	})
+										""")))})
 	@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Dados do novo produto",
 			required = true,
 			content = @Content(mediaType = "application/json",
-					examples = @ExampleObject(name = "cadastroComMinimoEFoto",
+					examples = @ExampleObject(name = "cadastroComSaldoInicial",
 							value = """
 								{
-								  "sku": "3001",
-								  "nome": "Martelo de bola",
-								  "categoriaId": 1,
-								  "quantidade": 4,
-								  "usuarioId": 1,
-								  "preco": 27.5,
-								  "estoqueMinimo": 2,
-								  "descricao": "Cabo de madeira.",
-								  "fotoUrl": "https://exemplo.com/martelo.jpg",
-								  "localizacoes": ["C3-P2"]
+								  "sku": "000403",
+								  "nome": "Trena 3 m",
+								  "preco": 24.9,
+								  "descricao": "Trena com trava",
+								  "marca": "Ferragens Óttimos",
+								  "unidade": "UN",
+								  "localizacao": "D3",
+								  "estoqueMinimo": null,
+								  "fotoUrl": "https://exemplo.local/imagens/trena.jpg",
+								  "quantidadeInicial": 4
 								}
 								""")))
 	ResponseEntity<ProdutoResponseDto> cadastrar(
-			ProdutoRequestDto dto);
+			ProdutoRequestDto dto,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = true,
+					description = "Usuário que faz a ação; fica registrado na auditoria.", example = "1")
+			String autor);
 
-	@Operation(summary = "Atualizar cadastro do produto",
-			description = "Substitui os dados cadastrais, a categoria, o fornecedor, as localizações, "
-					+ "`fotoUrl` e `estoqueMinimo`. Não altera a quantidade nem o estado ativo: o campo "
-					+ "`quantidade` é ignorado. Lista de localizações ausente ou nula limpa as localizações; "
-					+ "`fornecedorId` nulo remove o vínculo. Produto inativo responde 422.")
+	@Operation(summary = "Editar produto",
+			description = "Envia ao Bling somente os campos recebidos. `estoqueMinimo: null` volta ao mínimo "
+					+ "global. Produto inativo responde 422; SKU de outro produto responde 409. Exige X-Usuario-Id.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Produto atualizado",
 					content = @Content(mediaType = "application/json",
 							examples = @ExampleObject(name = "produtoAtualizado",
 									value = """
 										{
-										  "id": 1,
-										  "sku": "1001",
-										  "nome": "Martelo",
-										  "peso": null,
-										  "tamanho": null,
-										  "descricao": "Martelo de unha 27 mm, cabo de madeira.",
-										  "preco": 39.9,
-										  "marca": null,
+										  "id": 6423817762,
+										  "sku": "000402",
+										  "nome": "Nível de Alumínio 60 cm",
+										  "preco": 49.9,
+										  "descricao": "Nível com três bolhas",
+										  "marca": "Ferragens Óttimos",
+										  "unidade": "UN",
 										  "fotoUrl": null,
-										  "estoqueMinimo": 12,
-										  "estoqueMinimoEfetivo": 12,
+										  "localizacao": "D2",
+										  "estoqueMinimo": 6,
+										  "estoqueMinimoEfetivo": 6,
 										  "quantidade": 2,
-										  "ativo": true,
-										  "categoria": {
-										    "id": 1,
-										    "nome": "Ferragens"
-										  },
-										  "fornecedor": {
-										    "id": 1,
-										    "nome": "Ferragens Silva",
-										    "cnpj": "11222333000181"
-										  },
-										  "localizacoes": ["C3-P2"]
+										  "ativo": true
 										}
 										"""))),
-			@ApiResponse(responseCode = "400", description = "Payload inválido ou localização duplicada"),
-			@ApiResponse(responseCode = "404",
-					description = "Produto, categoria ou fornecedor inexistente"),
-			@ApiResponse(responseCode = "409", description = "SKU já cadastrado a outro produto"),
-			@ApiResponse(responseCode = "422", description = "Produto ou fornecedor inativo")
+			@ApiResponse(responseCode = "400", description = "Payload inválido, X-Usuario-Id ausente ou de usuário inexistente. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "404", description = "Produto não encontrado. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "409", description = "SKU já cadastrado a outro produto. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "422", description = "Produto ou autor inativo. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "429", description = "Cota do Bling atingida. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "502", description = "Falha de integração com o Bling. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "503", description = "Bling indisponível (`NAO_APLICADO`) ou sem confirmação da edição (`INCERTO`, com `produtoId`).")
 	})
-	@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Dados cadastrais atualizados",
+	@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Campos a alterar",
 			required = true,
 			content = @Content(mediaType = "application/json",
-					examples = @ExampleObject(name = "atualizacaoComMinimo",
+					examples = @ExampleObject(name = "editarMinimo",
 							value = """
 								{
-								  "sku": "1001",
-								  "nome": "Martelo",
-								  "categoriaId": 1,
-								  "preco": 39.9,
-								  "estoqueMinimo": 12,
-								  "fotoUrl": null,
-								  "localizacoes": ["C3-P2"]
+								  "estoqueMinimo": 6
 								}
 								""")))
 	ResponseEntity<ProdutoResponseDto> atualizar(
-			@Parameter(description = "Identificador do produto", example = "1") Integer id,
-			ProdutoAtualizacaoRequestDto dto);
-
-	@Operation(summary = "Ajustar quantidade do produto (compatibilidade)",
-			description = "Caminho de compatibilidade para substituir o saldo pelo valor informado, "
-					+ "exigindo autor e justificativa. A justificativa é gravada em `observacao` e uma "
-					+ "movimentação AJUSTE é registrada na mesma transação, inclusive quando o valor não "
-					+ "muda (variação zero). Para entradas, saídas e motivos, use POST /movimentacoes. "
-					+ "Produto ou usuário inativo responde 422.")
-	@ApiResponses({
-			@ApiResponse(responseCode = "200", description = "Quantidade atualizada",
-					content = @Content(mediaType = "application/json",
-							examples = @ExampleObject(name = "produtoAjustado",
-									value = """
-										{
-										  "id": 1,
-										  "sku": "1001",
-										  "nome": "Martelo",
-										  "peso": null,
-										  "tamanho": null,
-										  "descricao": "Martelo de unha 27 mm, cabo de madeira.",
-										  "preco": 34.9,
-										  "marca": null,
-										  "fotoUrl": null,
-										  "estoqueMinimo": 10,
-										  "estoqueMinimoEfetivo": 10,
-										  "quantidade": 6,
-										  "ativo": true,
-										  "categoria": {
-										    "id": 1,
-										    "nome": "Ferragens"
-										  },
-										  "fornecedor": {
-										    "id": 1,
-										    "nome": "Ferragens Silva",
-										    "cnpj": "11222333000181"
-										  },
-										  "localizacoes": ["C3-P2"]
-										}
-										"""))),
-			@ApiResponse(responseCode = "400", description = "Quantidade negativa, ausente ou justificativa vazia"),
-			@ApiResponse(responseCode = "404", description = "Produto ou usuário não encontrado"),
-			@ApiResponse(responseCode = "422", description = "Produto ou usuário inativo")
-	})
-	@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Novo saldo e justificativa",
-			required = true,
-			content = @Content(mediaType = "application/json",
-					examples = @ExampleObject(name = "ajusteDeSaldo",
-							value = """
-								{
-								  "quantidade": 6,
-								  "usuarioId": 1,
-								  "justificativa": "Contagem da prateleira C3-P2"
-								}
-								""")))
-	ResponseEntity<ProdutoResponseDto> ajustarQuantidade(
-			@Parameter(description = "Identificador do produto", example = "1") Integer id,
-			ProdutoQuantidadeRequestDto dto);
+			@Parameter(description = "Identificador do produto", example = "6423817762") Long id,
+			ProdutoAtualizacaoRequestDto dto,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = true,
+					description = "Usuário que faz a ação; fica registrado na auditoria.", example = "1")
+			String autor);
 
 	@Operation(summary = "Inativar produto",
-			description = "Exclusão lógica (RN-03): define ativo=false; o registro permanece no banco.")
+			description = "Altera a situação para \"I\" no Bling. Já inativo responde 422. Exige X-Usuario-Id.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "204", description = "Produto inativado"),
-			@ApiResponse(responseCode = "404", description = "Produto não encontrado"),
-			@ApiResponse(responseCode = "422", description = "Produto já inativo (RN-05)")
+			@ApiResponse(responseCode = "200", description = "Inativação confirmada, mas a auditoria não foi registrada. Corpo `Produto` com `aviso` PARCIAL."),
+			@ApiResponse(responseCode = "400", description = "X-Usuario-Id ausente ou de usuário inexistente. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "404", description = "Produto não encontrado. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "422", description = "Produto já inativo ou autor inativo. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "429", description = "Cota do Bling atingida. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "502", description = "Falha de integração com o Bling. `resultado` NAO_APLICADO."),
+			@ApiResponse(responseCode = "503", description = "Bling indisponível (`NAO_APLICADO`) ou sem confirmação da inativação (`INCERTO`, com `produtoId`).")
 	})
-	ResponseEntity<Void> inativar(
-			@Parameter(description = "Identificador do produto", example = "11") Integer id);
+	ResponseEntity<ProdutoResponseDto> inativar(
+			@Parameter(description = "Identificador do produto", example = "6423817762") Long id,
+			@Parameter(in = ParameterIn.HEADER, name = "X-Usuario-Id", required = true,
+					description = "Usuário que faz a ação; fica registrado na auditoria.", example = "1")
+			String autor);
 
 }
