@@ -23,9 +23,28 @@
     color: var(--cor-primaria);
 }
 
+/* Nome e selo dividem a coluna da esquerda; o selo desce para baixo do nome quando falta espaço. */
+.grupo {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-8);
+    min-width: 0;
+}
+
 .valor {
     margin-left: auto;
+    text-align: right;
     font-weight: var(--texto-rotulo-peso);
+}
+
+.complemento {
+    display: block;
+    color: var(--cor-texto-secundario);
+    font-size: var(--texto-legenda-tamanho);
+    font-weight: var(--texto-base-peso);
+    line-height: var(--texto-legenda-altura);
 }
 
 .vazio {

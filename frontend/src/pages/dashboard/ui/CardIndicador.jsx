@@ -1,7 +1,7 @@
 import { Card } from '@/shared/ui'
 import estilos from './CardIndicador.module.css'
 
-export function CardIndicador({ rotulo, valor, icone, tom }) {
+export function CardIndicador({ rotulo, valor, complemento, icone, tom }) {
 
     const Icone = icone;
 
@@ -11,6 +11,7 @@ export function CardIndicador({ rotulo, valor, icone, tom }) {
             <p className={estilos.valor + (tom ? ' ' + estilos[tom] : '')}>
                 {icone && <Icone size={24} aria-hidden="true" />}
                 {valor}
+                {complemento && <span className={estilos.complemento}>{complemento}</span>}
             </p>
         </Card>
     )
