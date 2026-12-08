@@ -163,7 +163,7 @@ exercitar a API:
 | Perfis | `Administrador` (1) e `Operador` (2) |
 | Usuários | `marcia@ottimos.com` e `carlos@ottimos.com` (Administrador), `ronaldo@ottimos.com` e `valdir@ottimos.com` (Operador) — senha `123456` |
 | Configuração | `estoque_minimo_global = 5` e `exibir_fotos = 1` |
-| Movimentações | 1 entrada do Nível de Alumínio (2 unidades, Ronaldo, `NF 12345`, em `2026-10-28 09:12:00`) |
+| Movimentações | 1 entrada do Nível de Alumínio (2 unidades, Ronaldo, `NF 12345`, em `2026-10-28 09:12:00`) e mais 15 (ids 1001–1015) de 6 dias atrás até ontem, relativas à data em que o volume é criado, para o gráfico do Dashboard. Cada produto entra e sai na mesma quantidade, então os saldos não mudam |
 | Avisos | 1 aviso ABERTO da Broca Aço Rápido 6 mm (Valdir, `2026-11-28 10:15:00`), igual ao mock do front |
 
 Os produtos vêm do seed do mock (`mock-bling-api/db.seed.json`): **13 produtos**, sendo **9 ativos
