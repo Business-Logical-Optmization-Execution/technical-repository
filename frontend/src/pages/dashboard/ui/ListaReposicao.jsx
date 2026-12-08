@@ -4,9 +4,8 @@ import { formatarQuantidade, nomeProduto } from '@/shared/lib'
 import { SeloSituacao } from '@/entities/produto'
 import estilos from './ListaIndicador.module.css'
 
-function textoFalta({ produto, falta }) {
-    const texto = (falta === 1 ? 'Falta ' : 'Faltam ') + formatarQuantidade(falta)
-    return produto.situacao === 'NEGATIVO' ? texto + ' para atingir o mínimo' : texto
+function textoFalta(falta) {
+    return (falta === 1 ? 'Falta ' : 'Faltam ') + formatarQuantidade(falta)
 }
 
 export function ListaReposicao({ itens }) {
@@ -17,15 +16,23 @@ export function ListaReposicao({ itens }) {
 
     return (
         <ul className={estilos.lista}>
-            {itens.map((item) => (
-                <li key={item.produto.id} className={estilos.item}>
-                    <Link to={ROTAS.produto(item.produto.id)} state={{ de: ROTAS.dashboard }} className={estilos.link}>
-                        {nomeProduto(item.produto)}
-                    </Link>
-                    {item.produto.situacao === 'NEGATIVO' && <SeloSituacao produto={item.produto} mostrarNome />}
-                    <span className={estilos.valor}>{textoFalta(item)}</span>
-                </li>
-            ))}
+            {itens.map(({ produto, falta }) => {
+                const negativo = produto.situacao === 'NEGATIVO'
+                return (
+                    <li key={produto.id} className={estilos.item}>
+                        <span className={estilos.grupo}>
+                            <Link to={ROTAS.produto(produto.id)} state={{ de: ROTAS.dashboard }} className={estilos.link}>
+                                {nomeProduto(produto)}
+                            </Link>
+                            {negativo && <SeloSituacao produto={produto} mostrarNome />}
+                        </span>
+                        <span className={estilos.valor}>
+                            {textoFalta(falta)}
+                            {negativo && <span className={estilos.complemento}> para atingir o mínimo</span>}
+                        </span>
+                    </li>
+                )
+            })}
         </ul>
     )
 }
