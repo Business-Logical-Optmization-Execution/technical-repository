@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ROTAS } from '@/shared/config'
 import { obterErrosDeCampo, obterMensagemErro } from '@/shared/api'
-import { formatarQuantidade } from '@/shared/lib'
+import { formatarQuantidade, useFocoNoPrimeiroErro } from '@/shared/lib'
 import { Botao, CampoAreaTexto, CampoTexto, GrupoOpcoes } from '@/shared/ui'
 import { MOTIVOS_SAIDA } from '@/entities/movimentacao'
 import { useConfirmacaoMovimentacao } from '../model/useConfirmacaoMovimentacao'
@@ -47,12 +47,20 @@ export function FormSaida({ produto, aoConcluir, aoCancelar }) {
     const location = useLocation();
     const [campos, setCampos] = useState({ quantidade: '', motivo: '', observacao: '' });
     const [erros, setErros] = useState({});
+    const { refFormulario, focarPrimeiroErro } = useFocoNoPrimeiroErro();
     const { abrir, confirmar, modal } = useConfirmacaoMovimentacao({
         produto,
         aoConcluir,
-        aoErrarCampos: setErros,
+        aoErrarCampos: mostrarErros,
         errosDeCampo: errosDaResposta,
     });
+
+    // Mostra os erros e leva o foco ao primeiro campo inválido, para o leitor de tela ler a mensagem.
+    // Serve para a validação daqui e para os erros que o back devolve (o modal fecha e o foco vem para o campo).
+    function mostrarErros(novosErros) {
+        setErros(novosErros);
+        focarPrimeiroErro();
+    }
 
     const quantidade = campos.quantidade.trim();
     const observacao = campos.motivo === 'OUTRO' ? campos.observacao.trim() : '';
@@ -73,10 +81,14 @@ export function FormSaida({ produto, aoConcluir, aoCancelar }) {
         evento.preventDefault();
 
         const encontrados = validar({ quantidade, motivo: campos.motivo, observacao });
-        setErros(encontrados);
 
         if (!acimaDoSaldo && Object.keys(encontrados).length === 0) {
+            setErros(encontrados);
             abrir();
+        } else {
+            // "Acima do saldo" não está em `encontrados`, mas já deixa o campo de quantidade
+            // com aria-invalid; o foco vai para ele do mesmo jeito.
+            mostrarErros(encontrados);
         }
     }
 
@@ -90,7 +102,7 @@ export function FormSaida({ produto, aoConcluir, aoCancelar }) {
     }
 
     return (
-        <form className={estilos.formulario} noValidate onSubmit={aoEnviar}>
+        <form ref={refFormulario} className={estilos.formulario} noValidate onSubmit={aoEnviar}>
             <ResumoProduto produto={produto} />
             <div className={estilos.campoComLink}>
                 <CampoTexto

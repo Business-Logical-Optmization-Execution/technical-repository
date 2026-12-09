@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FotoProduto } from '@/entities/produto'
 import { obterErrosDeCampo, obterMensagemErro } from '@/shared/api'
+import { useFocoNoPrimeiroErro } from '@/shared/lib'
 import { Botao, CampoAreaTexto, CampoTexto, useToast } from '@/shared/ui'
 import { useEditarProduto } from '../model/useEditarProduto'
 import estilos from './FormEdicaoProduto.module.css'
@@ -74,6 +75,8 @@ export function FormEdicaoProduto({ produtoOriginal, ehAdmin, onSalvar, onCancel
     const [salvando, setSalvando] = useState(false)
     const { editar } = useEditarProduto()
     const toast = useToast()
+    // Recusou o envio? O foco vai ao primeiro campo com erro e o leitor de tela lê a mensagem.
+    const { refFormulario, focarPrimeiroErro } = useFocoNoPrimeiroErro()
 
     const alteracoes = montarAlteracoes(campos, produtoOriginal)
 
@@ -92,7 +95,12 @@ export function FormEdicaoProduto({ produtoOriginal, ehAdmin, onSalvar, onCancel
         setErros(errosEncontrados)
         setErroGeral(null)
 
-        if (Object.keys(errosEncontrados).length > 0 || Object.keys(alteracoes).length === 0) {
+        if (Object.keys(errosEncontrados).length > 0) {
+            focarPrimeiroErro()
+            return
+        }
+
+        if (Object.keys(alteracoes).length === 0) {
             return
         }
 
@@ -109,6 +117,7 @@ export function FormEdicaoProduto({ produtoOriginal, ehAdmin, onSalvar, onCancel
 
             if (Object.keys(errosDoServidor).length > 0) {
                 setErros(errosDoServidor)
+                focarPrimeiroErro()
             } else {
                 setErroGeral(obterMensagemErro(erro))
             }
@@ -122,7 +131,7 @@ export function FormEdicaoProduto({ produtoOriginal, ehAdmin, onSalvar, onCancel
         : undefined
 
     return (
-        <form className={estilos.formulario} noValidate onSubmit={aoEnviar}>
+        <form ref={refFormulario} className={estilos.formulario} noValidate onSubmit={aoEnviar}>
             <div className={estilos.conteudo}>
                 <FotoProduto
                     produto={{ fotoUrl: campos.fotoUrl, nome: campos.nome }}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatarQuantidade } from '@/shared/lib'
+import { formatarQuantidade, useFocoNoPrimeiroErro } from '@/shared/lib'
 import { Botao, CampoAreaTexto, CampoTexto } from '@/shared/ui'
 import { useConfirmacaoMovimentacao } from '../model/useConfirmacaoMovimentacao'
 import { ModalConfirmarMovimentacao } from './ModalConfirmarMovimentacao'
@@ -44,7 +44,15 @@ export function FormAjuste({ produto, aoConcluir, aoCancelar }) {
 
     const [campos, setCampos] = useState({ quantidade: '', observacao: '' });
     const [erros, setErros] = useState({});
-    const { abrir, confirmar, modal } = useConfirmacaoMovimentacao({ produto, aoConcluir, aoErrarCampos: setErros });
+    const { refFormulario, focarPrimeiroErro } = useFocoNoPrimeiroErro();
+    const { abrir, confirmar, modal } = useConfirmacaoMovimentacao({ produto, aoConcluir, aoErrarCampos: mostrarErros });
+
+    // Mostra os erros e leva o foco ao primeiro campo inválido, para o leitor de tela ler a mensagem.
+    // Serve para a validação daqui e para os erros que o back devolve (o modal fecha e o foco vem para o campo).
+    function mostrarErros(novosErros) {
+        setErros(novosErros);
+        focarPrimeiroErro();
+    }
 
     const contada = campos.quantidade.trim();
     const justificativa = campos.observacao.trim();
@@ -62,10 +70,12 @@ export function FormAjuste({ produto, aoConcluir, aoCancelar }) {
         evento.preventDefault();
 
         const encontrados = validar({ contada, justificativa });
-        setErros(encontrados);
 
         if (Object.keys(encontrados).length === 0) {
+            setErros(encontrados);
             abrir();
+        } else {
+            mostrarErros(encontrados);
         }
     }
 
@@ -74,7 +84,7 @@ export function FormAjuste({ produto, aoConcluir, aoCancelar }) {
     }
 
     return (
-        <form className={estilos.formulario} noValidate onSubmit={aoEnviar}>
+        <form ref={refFormulario} className={estilos.formulario} noValidate onSubmit={aoEnviar}>
             <ResumoProduto produto={produto} mostrarQuantidade={false} />
             <p className={estilos.noSistema + (produto.quantidade < 0 ? ' ' + estilos.negativa : '')}>
                 Quantidade no sistema: {formatarQuantidade(produto.quantidade)}

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { TriangleAlert } from 'lucide-react'
 import { obterErrosDeCampo, obterMensagemErro } from '@/shared/api'
+import { useFocoNoPrimeiroErro } from '@/shared/lib'
 import { Botao, CaixaMarcar, Faixa, useToast } from '@/shared/ui'
 import { useSalvarConfiguracoes } from '../model/useSalvarConfiguracoes'
 import estilos from './FormConfiguracoes.module.css'
@@ -26,6 +27,8 @@ export function FormConfiguracoes({ configuracao }) {
     const [exibirFotos, setExibirFotos] = useState(configuracao.exibirFotos)
     const [erroMinimo, setErroMinimo] = useState(null)
     const [erroGeral, setErroGeral] = useState(false)
+    // Recusou o envio? O foco vai ao campo com erro e o leitor de tela lê a mensagem.
+    const { refFormulario, focarPrimeiroErro } = useFocoNoPrimeiroErro()
 
     async function aoEnviar(evento) {
 
@@ -36,6 +39,7 @@ export function FormConfiguracoes({ configuracao }) {
 
         if (!SOMENTE_DIGITOS.test(minimoLimpo)) {
             setErroMinimo('Use um número inteiro igual ou maior que zero.')
+            focarPrimeiroErro()
             return
         }
 
@@ -51,6 +55,7 @@ export function FormConfiguracoes({ configuracao }) {
 
             if (errosDoBack.estoqueMinimoGlobal) {
                 setErroMinimo(errosDoBack.estoqueMinimoGlobal)
+                focarPrimeiroErro()
             } else {
                 setErroGeral(true)
             }
@@ -58,7 +63,7 @@ export function FormConfiguracoes({ configuracao }) {
     }
 
     return (
-        <form className={estilos.formulario} noValidate onSubmit={aoEnviar}>
+        <form ref={refFormulario} className={estilos.formulario} noValidate onSubmit={aoEnviar}>
             <div className={estilos.secao}>
                 <div className={estilos.linhaMinimo}>
                     <div className={estilos.textos}>

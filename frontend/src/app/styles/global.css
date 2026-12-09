@@ -14,6 +14,16 @@ body {
   outline-offset: 2px;
 }
 
+/*
+ * Título e <main> recebem foco por código ao trocar de página (useFocoAoTrocarDePagina),
+ * só para o leitor de tela anunciar onde a pessoa está. Não são clicáveis,
+ * então o anel de foco aqui confundiria quem enxerga.
+ */
+h1[tabindex='-1']:focus,
+main[tabindex='-1']:focus {
+  outline: none;
+}
+
 /* Esconde o texto da tela, mas o leitor de tela continua lendo. */
 .visualmente-oculto {
   position: absolute;

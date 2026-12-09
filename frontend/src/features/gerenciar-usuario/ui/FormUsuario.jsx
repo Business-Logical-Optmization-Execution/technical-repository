@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { obterErrosDeCampo, obterMensagemErro } from '@/shared/api'
-import { useRequisicao } from '@/shared/lib'
+import { useFocoNoPrimeiroErro, useRequisicao } from '@/shared/lib'
 import { Botao, CampoTexto, Faixa, GrupoOpcoes, Skeleton, useToast } from '@/shared/ui'
 import { listarPerfis } from '@/entities/usuario'
 import { gerarSenhaProvisoria } from '../lib/gerarSenhaProvisoria'
@@ -46,6 +46,9 @@ export function FormUsuario({ usuario, perfilBloqueado, aoSalvar, aoFechar, aoTr
     const [erros, setErros] = useState({})
     const { salvar, enviando, erro: erroEnvio } = useSalvarUsuario()
     const [senhaProvisoria, setSenhaProvisoria] = useState(null)
+    // Recusou o envio? O foco vai ao primeiro campo com erro (inclusive o grupo "Perfil")
+    // e o leitor de tela lê a mensagem.
+    const { refFormulario, focarPrimeiroErro } = useFocoNoPrimeiroErro()
 
     const nome = campos.nome.trim()
     const email = campos.email.trim()
@@ -65,6 +68,7 @@ export function FormUsuario({ usuario, perfilBloqueado, aoSalvar, aoFechar, aoTr
         setErros(encontrados)
 
         if (Object.keys(encontrados).length > 0) {
+            focarPrimeiroErro()
             return
         }
 
@@ -90,6 +94,9 @@ export function FormUsuario({ usuario, perfilBloqueado, aoSalvar, aoFechar, aoTr
             } else {
                 setErros(obterErrosDeCampo(e))
             }
+
+            // Sem erro de campo, não há nada para focar: o erro geral já aparece no Faixa com role="alert".
+            focarPrimeiroErro()
         }
     }
 
@@ -151,7 +158,7 @@ export function FormUsuario({ usuario, perfilBloqueado, aoSalvar, aoFechar, aoTr
     }
 
     return (
-        <form className={estilos.formulario} noValidate onSubmit={aoEnviar}>
+        <form ref={refFormulario} className={estilos.formulario} noValidate onSubmit={aoEnviar}>
             <CampoTexto
                 rotulo="Nome"
                 caixaAlta={false}
